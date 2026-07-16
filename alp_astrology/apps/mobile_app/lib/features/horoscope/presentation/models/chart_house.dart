@@ -12,6 +12,8 @@ class ChartHouse {
     this.isLagnaHouse = false,
     this.bhavaNumber,
     this.highlightRed = false,
+    this.highlightBlue = false,
+    this.highlightSoonya = false,
   });
 
   /// Sign number (1–12).
@@ -37,4 +39,10 @@ class ChartHouse {
 
   /// Rule4/5 — red fill on highlighted sign boxes.
   final bool highlightRed;
+
+  /// Light blue fill for ALP's Navamsa (D9) sign on the Rasi chart.
+  final bool highlightBlue;
+
+  /// Rasi chart — grey fill (`#B0B0B0`) for birth-tithi soonya signs.
+  final bool highlightSoonya;
 }

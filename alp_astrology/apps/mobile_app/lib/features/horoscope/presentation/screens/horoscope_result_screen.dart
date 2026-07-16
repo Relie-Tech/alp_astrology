@@ -159,12 +159,13 @@ class HoroscopeChartSection extends StatelessWidget {
             ],
             if (hasNavamsa)
               _SouthIndianChartCard(
-                title: isEnglish ? 'Navamsa Chart' : 'நவாம்ச சக்கரம்',
                 chartData: ChartDataMapper.fromHoroscopeResult(
                   result,
                   type: ChartType.navamsa,
                   birthDetails: birthDetails,
                   eventMoment: eventMoment,
+                  centerTitle:
+                      isEnglish ? 'Navamsa Chart' : 'நவாம்ச சக்கரம்',
                 ),
                 useTamil: useTamil,
                 showPlanetDegrees: showRasiPlanetDegrees,
@@ -181,14 +182,14 @@ class HoroscopeChartSection extends StatelessWidget {
 
 class _SouthIndianChartCard extends StatelessWidget {
   const _SouthIndianChartCard({
-    required this.title,
+    this.title,
     required this.chartData,
     required this.useTamil,
     this.showPlanetDegrees = true,
     this.displayStyle = ChartDisplayStyle.standard,
   });
 
-  final String title;
+  final String? title;
   final ChartData chartData;
   final bool useTamil;
   final bool showPlanetDegrees;
@@ -197,6 +198,7 @@ class _SouthIndianChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasTitle = title != null && title!.trim().isNotEmpty;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -205,17 +207,19 @@ class _SouthIndianChartCard extends StatelessWidget {
       color: Colors.transparent,
       shadowColor: Colors.transparent,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
+        padding: EdgeInsets.fromLTRB(4, hasTitle ? 8 : 4, 4, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+            if (hasTitle) ...[
+              Text(
+                title!,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const SizedBox(height: 10),
+              const SizedBox(height: 10),
+            ],
             SouthIndianChartWidget(
               data: chartData,
               useTamil: useTamil,

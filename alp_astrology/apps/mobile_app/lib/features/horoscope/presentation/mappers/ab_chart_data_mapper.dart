@@ -52,6 +52,8 @@ abstract final class AbChartDataMapper {
             isLagnaHouse: house.isLagnaHouse,
             bhavaNumber: house.bhavaNumber,
             highlightRed: house.highlightRed,
+            highlightBlue: house.highlightBlue,
+            highlightSoonya: house.highlightSoonya,
           )
         else
           house,

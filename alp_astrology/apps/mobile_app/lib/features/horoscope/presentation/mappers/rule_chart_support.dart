@@ -57,6 +57,7 @@ abstract final class RuleChartSupport {
     required String alpSignName,
     required List<PlanetPosition> lordPositions,
     Set<String> highlightSignNames = const {},
+    bool redPlanetText = false,
   }) {
     final alpHouseNumber = _houseNumberForSign(rasiChart, alpSignName);
 
@@ -75,7 +76,7 @@ abstract final class RuleChartSupport {
       final planetsInHouse = <ChartPlanet>[
         for (final position in lordPositions)
           if (position.signName == house.signName)
-            planetFromPosition(position),
+            planetFromPosition(position, textRed: redPlanetText),
       ];
 
       if (house.signName == alpSignName &&
@@ -223,7 +224,10 @@ abstract final class RuleChartSupport {
     );
   }
 
-  static ChartPlanet planetFromPosition(PlanetPosition position) {
+  static ChartPlanet planetFromPosition(
+    PlanetPosition position, {
+    bool textRed = false,
+  }) {
     final abbrev = abbreviations[position.planetName] ??
         (en: position.planetName, ta: position.planetName);
 
@@ -233,6 +237,7 @@ abstract final class RuleChartSupport {
       tamilAbbreviation: abbrev.ta,
       isRetrograde: position.isRetrograde,
       degreeInSign: position.degree,
+      textRed: textRed,
     );
   }
 }

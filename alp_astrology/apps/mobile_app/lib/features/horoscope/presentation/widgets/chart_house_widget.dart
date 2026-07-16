@@ -40,14 +40,24 @@ class ChartHouseWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final isDesktop = displayStyle == ChartDisplayStyle.desktopCompact;
     final borderWidth = isDesktop ? 1.6 : 1.3;
-    final cellBorderColor = house.highlightRed
-        ? const Color(0xFFB71C1C)
-        : AlpBrandColors.homeGold.withValues(alpha: 0.5);
-    final cellFill = house.highlightRed
-        ? const Color(0xFFD32F2F)
-        : (isDesktop
-            ? Colors.white
-            : AlpBrandColors.homeCream.withValues(alpha: 0.25));
+    final Color cellBorderColor;
+    final Color cellFill;
+    if (house.highlightRed) {
+      cellBorderColor = const Color(0xFFB71C1C);
+      cellFill = const Color(0xFFD32F2F);
+    } else if (house.highlightBlue) {
+      // ALP's D9 sign — wins over soonya when both apply.
+      cellBorderColor = const Color(0xFF64B5F6);
+      cellFill = const Color(0xFFBBDEFB);
+    } else if (house.highlightSoonya) {
+      cellBorderColor = AlpBrandColors.soonyaRasiBorder;
+      cellFill = AlpBrandColors.soonyaRasiFill;
+    } else {
+      cellBorderColor = AlpBrandColors.homeGold.withValues(alpha: 0.5);
+      cellFill = isDesktop
+          ? Colors.white
+          : AlpBrandColors.homeCream.withValues(alpha: 0.25);
+    }
 
     final alpMarker =
         house.planets.where((planet) => planet.name == 'ALP').toList();

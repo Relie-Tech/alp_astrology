@@ -86,7 +86,8 @@ class _AlpTimeWithSecondsDialogState extends State<_AlpTimeWithSecondsDialog> {
     setState(() {
       _hour = _hourController.selectedItem;
       _minute = _minuteController.selectedItem;
-      _second = _secondController.selectedItem;
+      // Looping seconds wheel — selectedItem can exceed 0..59.
+      _second = _secondController.selectedItem % 60;
     });
   }
 
@@ -139,16 +140,20 @@ class _AlpTimeWithSecondsDialogState extends State<_AlpTimeWithSecondsDialog> {
                         _wheel(
                           controller: _hourController,
                           count: 24,
+                          looping: false,
                           onChanged: _syncSelection,
                         ),
                         _wheel(
                           controller: _minuteController,
                           count: 60,
+                          looping: false,
                           onChanged: _syncSelection,
                         ),
                         _wheel(
                           controller: _secondController,
                           count: 60,
+                          // Allow scrolling back past 00 → 59, 58, …
+                          looping: true,
                           onChanged: _syncSelection,
                         ),
                       ],
@@ -215,6 +220,7 @@ class _AlpTimeWithSecondsDialogState extends State<_AlpTimeWithSecondsDialog> {
   Widget _wheel({
     required FixedExtentScrollController controller,
     required int count,
+    required bool looping,
     required VoidCallback onChanged,
   }) {
     return Expanded(
@@ -224,6 +230,7 @@ class _AlpTimeWithSecondsDialogState extends State<_AlpTimeWithSecondsDialog> {
         magnification: 1.08,
         squeeze: 1.05,
         useMagnifier: true,
+        looping: looping,
         onSelectedItemChanged: (_) => onChanged(),
         selectionOverlay: const SizedBox.shrink(),
         children: List.generate(

@@ -39,7 +39,7 @@ abstract final class HoroscopeChartsSummaryMapper {
 
     return <String>[
       'பெயர்  ${result.clientName}, $date $time, $place',
-      'வயது: ${years}ஆ ${months}மி ${days}நா',
+      'வயது: ${years}ஆ ${months}மா ${days}நா',
     ];
   }
 }

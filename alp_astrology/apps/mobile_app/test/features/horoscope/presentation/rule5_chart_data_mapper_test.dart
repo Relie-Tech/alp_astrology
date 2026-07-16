@@ -9,7 +9,7 @@ import '../test_support/thiruvarur_ui_fixture.dart';
 
 void main() {
   group('Rule5ChartDataMapper', () {
-    test('shows planets in bhavas 6/8/10/12 without red highlighting', () {
+    test('shows planets in bhavas 6/8/10/12 with red planet text', () {
       final result = ThiruvarurUiFixture.horoscopeResult();
       final birthDetails = ThiruvarurUiFixture.birthDetails();
       final event = ThiruvarurUiFixture.eventMoment;
@@ -58,6 +58,16 @@ void main() {
       };
 
       expect(planetNames, expectedPlanets);
+
+      for (final house in data.houses) {
+        for (final planet in house.planets) {
+          if (planet.name == 'ALP') {
+            expect(planet.textRed, isFalse);
+          } else {
+            expect(planet.textRed, isTrue);
+          }
+        }
+      }
     });
 
     test('shows opposite node when only one shadow planet is in 6/8/10/12', () {

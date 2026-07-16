@@ -46,10 +46,19 @@ class ChartPlanetWidget extends StatelessWidget {
     final baseFontSize =
         useTamil ? (isDesktop ? 13.0 : 12.0) : (isDesktop ? 13.5 : 13.0);
 
+    final Color textColor;
+    if (lightText) {
+      textColor = Colors.white;
+    } else if (planet.textRed) {
+      textColor = const Color(0xFFD32F2F);
+    } else {
+      textColor = Colors.black;
+    }
+
     final mainStyle = TextStyle(
       fontSize: baseFontSize,
       fontWeight: FontWeight.w600,
-      color: lightText ? Colors.white : Colors.black,
+      color: textColor,
       height: 1.15,
     );
 
@@ -100,7 +109,9 @@ class ChartPlanetWidget extends StatelessWidget {
             fontWeight: FontWeight.w500,
             color: lightText
                 ? Colors.white.withValues(alpha: 0.9)
-                : Colors.black.withValues(alpha: 0.82),
+                : planet.textRed
+                    ? const Color(0xFFD32F2F).withValues(alpha: 0.9)
+                    : Colors.black.withValues(alpha: 0.82),
           ),
         ),
       );

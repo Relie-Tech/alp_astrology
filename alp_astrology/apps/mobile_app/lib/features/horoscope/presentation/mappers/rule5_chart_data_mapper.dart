@@ -52,6 +52,7 @@ abstract final class Rule5ChartDataMapper {
       centerTitle: isEnglish ? 'Rule 5' : 'Rule 5',
       alpSignName: alpSignName,
       lordPositions: planetsInBhavas,
+      redPlanetText: true,
     );
 
     return Rule5ChartOutput(

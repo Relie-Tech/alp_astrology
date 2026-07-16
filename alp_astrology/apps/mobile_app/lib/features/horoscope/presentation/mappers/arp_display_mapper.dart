@@ -30,6 +30,6 @@ abstract final class ArpDisplayMapper {
     if (isEnglish) {
       return '${y}y ${m.toString().padLeft(2, '0')}m ${d.toString().padLeft(2, '0')}d';
     }
-    return '${y}ஆ ${m}மி ${d}நா';
+    return '${y}ஆ ${m}மா ${d}நா';
   }
 }

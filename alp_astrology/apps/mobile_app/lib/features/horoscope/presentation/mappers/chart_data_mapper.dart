@@ -12,6 +12,7 @@ import '../../engine/utils/zodiac_sign.dart';
 import '../models/chart_data.dart';
 import '../models/chart_house.dart';
 import '../models/chart_planet.dart';
+import 'tithi_soonya_rasi.dart';
 
 /// Maps [HoroscopeResult] chart outputs to [ChartData].
 class ChartDataMapper {
@@ -52,6 +53,7 @@ class ChartDataMapper {
     required ChartType type,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    String? centerTitle,
   }) {
     switch (type) {
       case ChartType.rasi:
@@ -61,6 +63,15 @@ class ChartDataMapper {
           planets: result.planetResult,
           birthDetails: birthDetails,
           eventMoment: eventMoment,
+          centerTitle: centerTitle,
+          // ALP's Navamsa (D9) sign — e.g. Punarpoosam 3 → Mithuna.
+          d9SignName: _alpSignForChart(
+            type: ChartType.navamsa,
+            lagnam: result.lagnamResult,
+            birthDetails: birthDetails,
+            eventMoment: eventMoment,
+          ),
+          soonyaSignNames: _soonyaSignNames(result),
         );
       case ChartType.navamsa:
         return fromNavamsaChart(
@@ -68,6 +79,7 @@ class ChartDataMapper {
           lagnam: result.lagnamResult,
           birthDetails: birthDetails,
           eventMoment: eventMoment,
+          centerTitle: centerTitle,
         );
     }
   }
@@ -79,15 +91,20 @@ class ChartDataMapper {
     PlanetPositionCalculationResult? planets,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    String? centerTitle,
+    String? d9SignName,
+    Set<String> soonyaSignNames = const <String>{},
   }) {
     return _fromHouses(
       type: ChartType.rasi,
-      centerTitle: 'Rasi Chart',
+      centerTitle: centerTitle ?? 'Rasi Chart',
       houses: chart.houses,
       lagnam: lagnam,
       planets: planets,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      highlightBlueSignName: d9SignName,
+      highlightSoonyaSignNames: soonyaSignNames,
     );
   }
 
@@ -97,10 +114,11 @@ class ChartDataMapper {
     LagnamCalculationResult? lagnam,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    String? centerTitle,
   }) {
     return _fromHouses(
       type: ChartType.navamsa,
-      centerTitle: 'Navamsa Chart',
+      centerTitle: centerTitle ?? 'Navamsa Chart',
       houses: chart.houses,
       lagnam: lagnam,
       birthDetails: birthDetails,
@@ -116,6 +134,8 @@ class ChartDataMapper {
     PlanetPositionCalculationResult? planets,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    String? highlightBlueSignName,
+    Set<String> highlightSoonyaSignNames = const <String>{},
   }) {
     final chartHouses = <ChartHouse>[];
     final degreesByPlanet = _degreesByPlanet(
@@ -156,6 +176,9 @@ class ChartDataMapper {
           gridCol: grid.col,
           planets: planetsInHouse,
           isLagnaHouse: house.hasLagna,
+          highlightBlue: highlightBlueSignName != null &&
+              house.signName == highlightBlueSignName,
+          highlightSoonya: highlightSoonyaSignNames.contains(house.signName),
         ),
       );
     }
@@ -164,6 +187,27 @@ class ChartDataMapper {
       type: type,
       centerTitle: centerTitle,
       houses: chartHouses,
+    );
+  }
+
+  static Set<String> _soonyaSignNames(HoroscopeResult result) {
+    double? sunLongitude;
+    double? moonLongitude;
+    for (final position in result.planetResult.positions) {
+      if (position.planetName == 'Sun') {
+        sunLongitude = position.longitude;
+      } else if (position.planetName == 'Moon') {
+        moonLongitude = position.longitude;
+      }
+    }
+    if (sunLongitude == null || moonLongitude == null) {
+      return const <String>{};
+    }
+    // Uses Moon−Sun 12° tithi window (start/end elongation), then Drik Ganit
+    // soonya pairs for that tithi.
+    return TithiSoonyaRasi.signsForLongitudes(
+      sunLongitude: sunLongitude,
+      moonLongitude: moonLongitude,
     );
   }
 

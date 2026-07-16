@@ -20,6 +20,12 @@ abstract final class AlpBrandColors {
   static const Color homeGoldLight = Color(0xFFD4A853);
   static const Color homeGoldBorder = Color(0xFFE8D5B0);
 
+  /// Tithi soonya (விஷ சூன்யம்) rasi cell fill on charts.
+  static const Color soonyaRasiFill = Color(0xFFB0B0B0);
+
+  /// Slightly darker edge for soonya cells.
+  static const Color soonyaRasiBorder = Color(0xFF909090);
+
   static const LinearGradient homeGoldGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,

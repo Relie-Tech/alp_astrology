@@ -11,6 +11,7 @@ class ChartPlanet {
     this.isRetrograde = false,
     this.isLagna = false,
     this.degreeInSign,
+    this.textRed = false,
   });
 
   /// Canonical body name (Sun, Moon, Lagna).
@@ -30,6 +31,9 @@ class ChartPlanet {
 
   /// Sidereal degree within the current sign (0–30).
   final double? degreeInSign;
+
+  /// When true, planet label uses red text (e.g. Rule 5).
+  final bool textRed;
 
   /// Display label based on [useTamil] and [style].
   String label({
