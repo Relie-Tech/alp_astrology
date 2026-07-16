@@ -55,7 +55,7 @@ abstract final class AlpBoundaryDisplayMapper {
       nakshatraEnglish,
       isEnglish: isEnglish,
     );
-    return '$star,$nakshatraPada';
+    return '$star $nakshatraPada';
   }
 
   static String _padaSectionTitle({
@@ -68,9 +68,9 @@ abstract final class AlpBoundaryDisplayMapper {
       isEnglish: isEnglish,
     );
     if (isEnglish) {
-      return '$star Star, $nakshatraPada Pada';
+      return '$star Star $nakshatraPada Pada';
     }
-    return '$star நட்சத்திரம், $nakshatraPada-ஆம் பாதம்';
+    return '$star நட்சத்திரம் $nakshatraPada-ஆம் பாதம்';
   }
 
   static String _rashiSectionTitle({

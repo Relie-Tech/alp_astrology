@@ -19,7 +19,7 @@ import '../widgets/chart_graha_summary_table.dart';
 import '../widgets/horoscope_chart_meta_strips.dart';
 import '../widgets/south_indian_chart_widget.dart';
 
-/// ARP tab — age + ARP nakshatra, rasi chart (ALP + ARP), graha table, Hora/Dasha.
+/// ARP tab — nakshatra + pada, rasi chart (ALP + ARP), graha table, Hora/Dasha.
 class HoroscopeArpTab extends ConsumerWidget {
   const HoroscopeArpTab({
     required this.result,
@@ -33,8 +33,6 @@ class HoroscopeArpTab extends ConsumerWidget {
   final BirthDetails birthDetails;
   final DateTime eventMoment;
   final bool showPlanetDegrees;
-
-  static const _ageService = AgeCalculationService();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,13 +84,8 @@ class HoroscopeArpTab extends ConsumerWidget {
           arpResult: arpResult,
         );
 
-        final age = _ageService.calculate(
-          birthDateTime: birthDetails.dateTimeOfBirth,
-          currentDateTime: eventMoment,
-        );
         final labelFont = AlpTypography.forLanguage(isEnglish: isEnglish);
         final statusLine = ArpDisplayMapper.statusLine(
-          age: age,
           arpResult: arpResult,
           isEnglish: isEnglish,
         );

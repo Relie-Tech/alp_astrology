@@ -161,6 +161,21 @@ class _PanchangamContent extends StatelessWidget {
           isEnglish: isEnglish,
           rows: [
             PanchangamDetailRow(
+              label: isEnglish ? 'Tamil Year' : 'தமிழ் வருடம்',
+              value: PanchangamDisplayMapper.tamilYear(
+                result.tamilYear.primary,
+                isEnglish: isEnglish,
+              ),
+            ),
+            PanchangamDetailRow(
+              label: isEnglish ? 'Tamil Month' : 'தமிழ் மாதம்',
+              value: PanchangamDisplayMapper.tamilMonthWithDay(
+                englishMonth: result.tamilMonth.primary,
+                dayText: result.tamilMonth.secondary,
+                isEnglish: isEnglish,
+              ),
+            ),
+            PanchangamDetailRow(
               label: isEnglish ? 'Weekday' : 'கிழமை',
               value: PanchangamDisplayMapper.weekday(
                 result.weekday.primary,
@@ -233,14 +248,6 @@ class _PanchangamContent extends StatelessWidget {
                       isEnglish: false,
                     ),
             ),
-            PanchangamDetailRow(
-              label: isEnglish ? 'Tamil Month' : 'தமிழ் மாதம்',
-              value: PanchangamDisplayMapper.tamilMonthWithDay(
-                englishMonth: result.tamilMonth.primary,
-                dayText: result.tamilMonth.secondary,
-                isEnglish: isEnglish,
-              ),
-            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -295,13 +302,6 @@ class _PanchangamContent extends StatelessWidget {
               label: isEnglish ? 'Tithi Lord' : 'திதி அதிபதி',
               value: PanchangamDisplayMapper.planetLord(
                 result.tithiLord.primary,
-                isEnglish: isEnglish,
-              ),
-            ),
-            PanchangamDetailRow(
-              label: isEnglish ? 'Tamil Year' : 'தமிழ் வருடம்',
-              value: PanchangamDisplayMapper.tamilYear(
-                result.tamilYear.primary,
                 isEnglish: isEnglish,
               ),
             ),

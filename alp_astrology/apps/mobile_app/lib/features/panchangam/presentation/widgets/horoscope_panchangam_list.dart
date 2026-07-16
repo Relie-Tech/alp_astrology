@@ -24,6 +24,21 @@ class HoroscopePanchangamList extends StatelessWidget {
     final nakshatraEnglish = result.nakshatra.primary;
     final rows = <_HoroscopePanchangamRowData>[
       _HoroscopePanchangamRowData(
+        label: isEnglish ? 'Tamil Year' : 'தமிழ் வருடம்',
+        value: PanchangamDisplayMapper.tamilYear(
+          result.tamilYear.primary,
+          isEnglish: isEnglish,
+        ),
+      ),
+      _HoroscopePanchangamRowData(
+        label: isEnglish ? 'Tamil Month' : 'தமிழ் மாதம்',
+        value: PanchangamDisplayMapper.tamilMonthWithDay(
+          englishMonth: result.tamilMonth.primary,
+          dayText: result.tamilMonth.secondary,
+          isEnglish: isEnglish,
+        ),
+      ),
+      _HoroscopePanchangamRowData(
         label: isEnglish ? 'Weekday' : 'கிழமை',
         value: PanchangamDisplayMapper.weekday(
           result.weekday.primary,
@@ -89,14 +104,6 @@ class HoroscopePanchangamList extends StatelessWidget {
                 nakshatraEnglish,
                 isEnglish: false,
               ),
-      ),
-      _HoroscopePanchangamRowData(
-        label: isEnglish ? 'Tamil Month' : 'தமிழ் மாதம்',
-        value: PanchangamDisplayMapper.tamilMonthWithDay(
-          englishMonth: result.tamilMonth.primary,
-          dayText: result.tamilMonth.secondary,
-          isEnglish: isEnglish,
-        ),
       ),
     ];
 
