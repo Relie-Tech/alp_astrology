@@ -131,8 +131,9 @@ class _PurchasePageState extends State<PurchasePage> {
             child: ListView(
               padding: AlpResponsive.pagePadding(context).copyWith(top: 12),
               children: [
-              _SubscriptionHero(isEnglish: isEnglish),
-              const SizedBox(height: 16),
+              // TODO: Replace hero section — user will specify content later.
+              // _SubscriptionHero(isEnglish: isEnglish),
+              // const SizedBox(height: 16),
               _PlanSelector(
                 isEnglish: isEnglish,
                 selectedPlan: _selectedPlan,
@@ -194,6 +195,7 @@ class _PurchasePageState extends State<PurchasePage> {
   }
 }
 
+/*
 class _SubscriptionHero extends StatelessWidget {
   const _SubscriptionHero({required this.isEnglish});
 
@@ -275,6 +277,7 @@ class _SubscriptionHero extends StatelessWidget {
     );
   }
 }
+*/
 
 class _PlanSelector extends StatelessWidget {
   const _PlanSelector({
