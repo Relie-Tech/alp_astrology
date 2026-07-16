@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:alp_mobile_app/theme/alp_typography.dart';
+
+import '../../../../theme/alp_brand_colors.dart';
+import 'alp_home_layout_metrics.dart';
+
+/// Home grid tile — white card, gold icon outline (reference mock style).
+class AlpMenuCard extends StatefulWidget {
+  const AlpMenuCard({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+    required this.metrics,
+    this.isSelected = false,
+    this.isEnglish = false,
+    super.key,
+  });
+
+  final String title;
+  final IconData icon;
+  final AlpHomeLayoutMetrics metrics;
+  final Future<void> Function() onTap;
+  final bool isSelected;
+  final bool isEnglish;
+
+  @override
+  State<AlpMenuCard> createState() => _AlpMenuCardState();
+}
+
+class _AlpMenuCardState extends State<AlpMenuCard> {
+  bool _pressed = false;
+
+  Future<void> _handleTap() async {
+    HapticFeedback.lightImpact();
+    await widget.onTap();
+    if (mounted) {
+      setState(() => _pressed = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = widget.metrics;
+    final isSelected = widget.isSelected;
+    final cardScale = _pressed ? 0.97 : 1.0;
+
+    final titleStyle = AlpTypography.forLanguage(isEnglish: widget.isEnglish).copyWith(
+      fontSize: metrics.menuFontSize,
+      fontWeight: FontWeight.w600,
+      height: 1.2,
+      color: isSelected ? AlpBrandColors.primary : AlpBrandColors.homeGold,
+    );
+
+    return AnimatedScale(
+      scale: cardScale,
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOutCubic,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _handleTap,
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapCancel: () => setState(() => _pressed = false),
+          borderRadius: BorderRadius.circular(metrics.cardRadius),
+          splashColor: AlpBrandColors.homeGold.withValues(alpha: 0.08),
+          highlightColor: Colors.transparent,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            height: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(metrics.cardRadius),
+              border: Border.all(
+                color: isSelected
+                    ? AlpBrandColors.primary.withValues(alpha: 0.55)
+                    : AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
+                width: isSelected ? 1.5 : 1,
+              ),
+              boxShadow: isSelected
+                  ? AlpBrandColors.selectedCardShadow
+                  : AlpBrandColors.homeCardShadow,
+            ),
+            padding: EdgeInsets.symmetric(
+              horizontal: metrics.cardPaddingH,
+              vertical: metrics.cardPaddingV,
+            ),
+            child: Column(
+              children: [
+                Expanded(
+                  flex: 11,
+                  child: Center(
+                    child: SizedBox(
+                      width: metrics.iconBoxSize,
+                      height: metrics.iconBoxSize,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AlpBrandColors.homeCream,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: AlpBrandColors.homeGoldBorder,
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Icon(
+                          widget.icon,
+                          color: AlpBrandColors.homeGold,
+                          size: metrics.iconSize,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 9,
+                  child: Padding(
+                    padding: EdgeInsets.only(top: metrics.iconGap * 0.5),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: Text(
+                        widget.title,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: titleStyle,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

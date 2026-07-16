@@ -1,0 +1,263 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../shared/widgets/alp_gradient_app_bar.dart';
+import '../../../../shared/widgets/alp_responsive_screen.dart';
+import '../../../../shared/widgets/alp_screen_watermark.dart';
+import '../../../../shared/widgets/app_language_builder.dart';
+import '../../../settings/presentation/controllers/app_calculation_preferences_controller.dart';
+import '../../../../theme/alp_brand_colors.dart';
+import '../mappers/panchangam_display_mapper.dart';
+import '../models/panchangam_tab.dart';
+import '../providers/panchangam_day_provider.dart';
+import '../providers/panchangam_hora_provider.dart';
+import '../widgets/alp_premium_tab_bar.dart';
+import '../widgets/panchangam_date_navigator.dart';
+import '../widgets/panchangam_view_mode_toggle.dart';
+import '../widgets/tabs/panchangam_month_tab.dart';
+import '../widgets/tabs/panchangam_grid_tab.dart';
+import '../widgets/tabs/panchangam_hora_tab.dart';
+import '../widgets/tabs/panchangam_kundali_tab.dart';
+import '../widgets/tabs/panchangam_mukkuna_velai_tab.dart';
+import '../widgets/tabs/panchangam_pancha_pakshi_tab.dart';
+import '../widgets/tabs/panchangam_panchabhoota_tab.dart';
+
+/// Panchangam grid hub with day navigation and section tabs.
+class PanchangamPage extends ConsumerStatefulWidget {
+  const PanchangamPage({super.key});
+
+  @override
+  ConsumerState<PanchangamPage> createState() => _PanchangamPageState();
+}
+
+class _PanchangamPageState extends ConsumerState<PanchangamPage>
+    with SingleTickerProviderStateMixin {
+  late DateTime _selectedDate;
+  late DateTime _focusedMonth;
+  late bool _isMonthView;
+  late final TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _selectedDate = DateTime(now.year, now.month, now.day);
+    _focusedMonth = DateTime(now.year, now.month);
+    _isMonthView = false;
+    _tabController = TabController(
+      length: PanchangamTab.values.length,
+      vsync: this,
+    );
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  void _shiftDay(int delta) {
+    setState(() {
+      _selectedDate = _selectedDate.add(Duration(days: delta));
+    });
+  }
+
+  Future<void> _pickDate(bool isEnglish) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+      helpText: isEnglish ? 'Select date' : 'தேதி தேர்வு',
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: AlpBrandColors.homeGold,
+                  onPrimary: Colors.white,
+                ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _selectedDate = DateTime(picked.year, picked.month, picked.day);
+    });
+  }
+
+  void _openDayView(DateTime date) {
+    setState(() {
+      _selectedDate = DateTime(date.year, date.month, date.day);
+      _focusedMonth = DateTime(date.year, date.month);
+      _isMonthView = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppLanguageBuilder(
+      builder: (context, isEnglish) {
+        return Scaffold(
+          backgroundColor: AlpBrandColors.homeCream,
+          appBar: AlpGradientAppBar(
+            title: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்',
+          ),
+          body: AlpResponsiveScreen(
+            top: false,
+            child: Stack(
+              children: [
+                const AlpScreenWatermark(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+              PanchangamViewModeToggle(
+                isMonthView: _isMonthView,
+                isEnglish: isEnglish,
+                onChanged: (isMonth) {
+                  setState(() {
+                    _isMonthView = isMonth;
+                    if (isMonth) {
+                      _focusedMonth = DateTime(
+                        _selectedDate.year,
+                        _selectedDate.month,
+                      );
+                    }
+                  });
+                },
+              ),
+              if (_isMonthView)
+                Expanded(
+                  child: PanchangamMonthView(
+                    focusedMonth: _focusedMonth,
+                    isEnglish: isEnglish,
+                    onMonthChanged: (month) {
+                      setState(() {
+                        _focusedMonth = DateTime(month.year, month.month);
+                      });
+                    },
+                    onDateSelected: _openDayView,
+                  ),
+                )
+              else ...[
+              _PanchangamScreenHeader(
+                selectedDate: _selectedDate,
+                isEnglish: isEnglish,
+                onPreviousDay: () => _shiftDay(-1),
+                onNextDay: () => _shiftDay(1),
+                onPickDate: () => _pickDate(isEnglish),
+              ),
+              AlpPremiumTabBar(
+                controller: _tabController,
+                tabs: [
+                  for (final tab in PanchangamTab.values)
+                    Tab(text: tab.label(isEnglish: isEnglish)),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
+                    PanchangamGridTab(
+                      selectedDate: _selectedDate,
+                      isEnglish: isEnglish,
+                    ),
+                    PanchangamKundaliTab(
+                      selectedDate: _selectedDate,
+                      isEnglish: isEnglish,
+                    ),
+                    PanchangamHoraTab(
+                      selectedDate: _selectedDate,
+                      isEnglish: isEnglish,
+                    ),
+                    PanchangamPanchaPakshiTab(
+                      selectedDate: _selectedDate,
+                      isEnglish: isEnglish,
+                    ),
+                    PanchangamPanchabhootaTab(
+                      selectedDate: _selectedDate,
+                      isEnglish: isEnglish,
+                    ),
+                    PanchangamMukkunaVelaiTab(
+                      selectedDate: _selectedDate,
+                      isEnglish: isEnglish,
+                    ),
+                  ],
+                ),
+              ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    ),
+        );
+      },
+    );
+  }
+}
+
+class _PanchangamScreenHeader extends ConsumerWidget {
+  const _PanchangamScreenHeader({
+    required this.selectedDate,
+    required this.isEnglish,
+    required this.onPreviousDay,
+    required this.onNextDay,
+    required this.onPickDate,
+  });
+
+  final DateTime selectedDate;
+  final bool isEnglish;
+  final VoidCallback onPreviousDay;
+  final VoidCallback onNextDay;
+  final VoidCallback onPickDate;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ValueListenableBuilder<String>(
+      valueListenable: sunriseMethodNotifier,
+      builder: (context, sunriseMethod, _) {
+        return ValueListenableBuilder<String>(
+          valueListenable: horaFormulaNotifier,
+          builder: (context, formula, __) {
+            final timingsKey = panchangamTimingsKey(
+              selectedDate: selectedDate,
+              formula: formula,
+              sunriseMethod: sunriseMethod,
+            );
+            final dayAsync = ref.watch(panchangamDayProvider(timingsKey));
+
+            final tamilLine = dayAsync.maybeWhen(
+              data: (result) {
+                final weekday = PanchangamDisplayMapper.weekday(
+                  result.weekday.primary,
+                  isEnglish: isEnglish,
+                );
+                final monthDay = PanchangamDisplayMapper.tamilMonthWithDay(
+                  englishMonth: result.tamilMonth.primary,
+                  dayText: result.tamilMonth.secondary,
+                  isEnglish: isEnglish,
+                );
+                return '$monthDay · $weekday';
+              },
+              orElse: () => null,
+            );
+
+            return PanchangamDateNavigator(
+              selectedDate: selectedDate,
+              isEnglish: isEnglish,
+              tamilDateLine: tamilLine,
+              tamilDateLoading: dayAsync.isLoading,
+              onPreviousDay: onPreviousDay,
+              onNextDay: onNextDay,
+              onPickDate: onPickDate,
+            );
+          },
+        );
+      },
+    );
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "new_year_holiday",
+    "month": 1,
+    "day": 1,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "New Year Holiday",
+    "titleTa": "புத்தாண்டு விடுமுறை",
+    "description": "Government holiday",
+    "descriptionTa": "அரசு விடுமுறை",
+    "type": "holiday"
+  },
+  {
+    "id": "republic_day",
+    "month": 1,
+    "day": 26,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Republic Day",
+    "titleTa": "குடியரசு தினம்",
+    "description": "National holiday",
+    "descriptionTa": "தேசிய விடுமுறை",
+    "type": "holiday"
+  },
+  {
+    "id": "independence_day",
+    "month": 8,
+    "day": 15,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Independence Day",
+    "titleTa": "சுதந்திர தினம்",
+    "description": "National holiday",
+    "descriptionTa": "தேசிய விடுமுறை",
+    "type": "holiday"
+  },
+  {
+    "id": "gandhi_jayanti",
+    "month": 10,
+    "day": 2,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Gandhi Jayanti",
+    "titleTa": "காந்தி ஜயந்தி",
+    "description": "National holiday",
+    "descriptionTa": "தேசிய விடுமுறை",
+    "type": "holiday"
+  },
+  {
+    "id": "christmas_holiday",
+    "month": 12,
+    "day": 25,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Christmas Holiday",
+    "titleTa": "கிறிஸ்துமஸ் விடுமுறை",
+    "description": "Public holiday",
+    "descriptionTa": "பொது விடுமுறை",
+    "type": "holiday"
+  }
+]

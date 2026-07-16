@@ -1,0 +1,68 @@
+name: alp_mobile_app
+description: ALP Astrology mobile application
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.5.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  intl: ^0.20.2
+  path_provider: ^2.1.5
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  alp_domain:
+    path: ../../packages/alp_domain
+  alp_engine:
+    path: ../../packages/alp_engine
+  alp_database:
+    path: ../../packages/alp_database
+  alp_licensing:
+    path: ../../packages/alp_licensing
+  alp_reports:
+    path: ../../packages/alp_reports
+  google_fonts: ^6.2.1
+  google_sign_in: ^6.2.2
+  googleapis: ^13.2.0
+  extension_google_sign_in_as_googleapis_auth: ^2.0.12
+  http: ^1.2.2
+  shared_preferences: ^2.5.5
+  share_plus: ^10.1.4
+  url_launcher: ^6.3.1
+  wakelock_plus: ^1.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  isar_generator: ^3.1.0+1
+  build_runner: ^2.4.11
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/images/alp_logo.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/images/alp_logo.png
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/images/alp_logo.png
+    - assets/images/founder.JPG
+    - assets/locations/locations_seed.jsonl
+    - assets/data/calendar/festivals_tn.json
+    - assets/data/calendar/holidays_india.json
+    - assets/data/calendar/muhurtham_days.json
+    - assets/data/arp/dasha_rasi_map.json

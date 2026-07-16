@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/entities/birth_details.dart';
+import '../../domain/entities/horoscope_result.dart';
+import '../mappers/chart_data_mapper.dart';
+import '../models/chart_data.dart';
+import '../models/chart_display_style.dart';
+import 'south_indian_chart_widget.dart';
+
+/// Desktop-style rasi chart (no colored cells).
+class HoroscopeKundaliChartCard extends StatelessWidget {
+  const HoroscopeKundaliChartCard({
+    required this.result,
+    required this.isEnglish,
+    this.birthDetails,
+    this.eventMoment,
+    this.showPlanetDegrees = true,
+    super.key,
+  });
+
+  final HoroscopeResult result;
+  final bool isEnglish;
+  final BirthDetails? birthDetails;
+  final DateTime? eventMoment;
+  final bool showPlanetDegrees;
+
+  @override
+  Widget build(BuildContext context) {
+    final baseChart = ChartDataMapper.fromHoroscopeResult(
+      result,
+      type: ChartType.rasi,
+      birthDetails: birthDetails,
+      eventMoment: eventMoment,
+    );
+    final chartData = ChartData(
+      type: baseChart.type,
+      centerTitle: isEnglish ? 'Rasi Chart' : 'ராசி சக்கரம்',
+      houses: baseChart.houses,
+    );
+
+    return SouthIndianChartWidget(
+      data: chartData,
+      useTamil: !isEnglish,
+      showPlanetDegrees: showPlanetDegrees,
+      displayStyle: ChartDisplayStyle.desktopCompact,
+    );
+  }
+}

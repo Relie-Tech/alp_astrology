@@ -1,0 +1,74 @@
+[
+  {
+    "id": "pongal",
+    "month": 1,
+    "day": 14,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Pongal",
+    "titleTa": "பொங்கல்",
+    "description": "Tamil harvest festival",
+    "descriptionTa": "தமிழ் அறுவடை பண்டிகை",
+    "type": "festival"
+  },
+  {
+    "id": "thai_pongal",
+    "month": 1,
+    "day": 15,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Thai Pongal",
+    "titleTa": "தை பொங்கல்",
+    "description": "Main Pongal day",
+    "descriptionTa": "முக்கிய பொங்கல் நாள்",
+    "type": "festival"
+  },
+  {
+    "id": "mattu_pongal",
+    "month": 1,
+    "day": 16,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Mattu Pongal",
+    "titleTa": "மாட்டு பொங்கல்",
+    "description": "Cattle festival day",
+    "descriptionTa": "மாட்டு பொங்கல் நாள்",
+    "type": "festival"
+  },
+  {
+    "id": "tamil_new_year",
+    "month": 4,
+    "day": 14,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Tamil New Year",
+    "titleTa": "தமிழ் புத்தாண்டு",
+    "description": "Chithirai Tamil New Year (solar)",
+    "descriptionTa": "சித்திரை தமிழ் புத்தாண்டு",
+    "type": "festival"
+  },
+  {
+    "id": "may_day_festival",
+    "month": 5,
+    "day": 1,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "May Day",
+    "titleTa": "மே தினம்",
+    "description": "Labour day observance",
+    "descriptionTa": "தொழிலாளர் தினம்",
+    "type": "festival"
+  },
+  {
+    "id": "christmas_festival",
+    "month": 12,
+    "day": 25,
+    "yearFrom": 2020,
+    "yearTo": 2050,
+    "title": "Christmas",
+    "titleTa": "கிறிஸ்துமஸ்",
+    "description": "Christmas festival",
+    "descriptionTa": "கிறிஸ்துமஸ் பண்டிகை",
+    "type": "festival"
+  }
+]

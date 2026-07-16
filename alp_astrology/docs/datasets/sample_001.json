@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "sample_id": "sample_001",
+  "birth_input": {
+    "date_of_birth": "1990-08-17",
+    "birth_time": "14:35:00",
+    "birth_place": "Chennai, Tamil Nadu, India",
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "timezone": "Asia/Kolkata"
+  },
+  "expected_horoscope_result": {
+    "result_type": "placeholder",
+    "title": "Validation Output Placeholder",
+    "summary": "Expected structure only. No astrology calculation is included.",
+    "highlights": [
+      "Sample highlight A",
+      "Sample highlight B"
+    ],
+    "confidence_label": "not_computed",
+    "notes": "Use this file for parser and contract validation."
+  }
+}
+

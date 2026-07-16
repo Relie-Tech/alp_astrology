@@ -1,0 +1,34 @@
+name: alp_admin_app
+description: Internal ALP unlock code generator for admins only.
+publish_to: none
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  alp_licensing:
+    path: ../../packages/alp_licensing
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  image_path: assets/images/founder.JPG
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/images/founder.JPG
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/alp_logo.png
+    - assets/images/founder.JPG

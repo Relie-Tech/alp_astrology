@@ -1,0 +1,37 @@
+name: alp
+description: "ALP Astrology"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  intl: ^0.20.2
+  alp_mobile_app:
+    path: alp_astrology/apps/mobile_app
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: alp_astrology/apps/mobile_app/assets/images/alp_logo.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: alp_astrology/apps/mobile_app/assets/images/alp_logo.png
+
+flutter:
+  uses-material-design: true
+  generate: true

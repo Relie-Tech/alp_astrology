@@ -1,0 +1,36 @@
+name: alp_astrology
+repository: https://github.com/relietech/alp_astrology
+
+packages:
+  - apps/**
+  - packages/**
+  - tools/**
+
+command:
+  bootstrap:
+    runPubGetInParallel: true
+
+scripts:
+  analyze:
+    run: melos exec -- dart analyze .
+    description: Run static analysis in all packages.
+
+  test:
+    run: melos exec --fail-fast -- flutter test
+    description: Run tests where available.
+    packageFilters:
+      dirExists: test
+
+  format:
+    run: melos exec -- dart format .
+    description: Format Dart sources in all packages.
+
+  clean:
+    run: melos exec -- flutter clean
+    description: Clean Flutter build artifacts.
+    packageFilters:
+      flutter: true
+
+  pub:get:
+    run: melos exec -- flutter pub get
+    description: Resolve dependencies in all packages.

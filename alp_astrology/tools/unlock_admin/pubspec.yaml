@@ -1,0 +1,10 @@
+name: unlock_admin
+description: Offline unlock code generator for ALP Astrology admins
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  alp_licensing:
+    path: ../../packages/alp_licensing

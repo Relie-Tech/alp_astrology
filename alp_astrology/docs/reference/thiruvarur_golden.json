@@ -1,0 +1,69 @@
+{
+  "_comment": "REFERENCE ONLY — from old Akshaya Lagna Paddati app screenshots (Jul 2026). NOT used in production lib/.",
+  "_source": "User screenshots: Krithika / Thiruvarur / 26-DEC-1974 09:20 / event 02-JUL-2026 09:17:59",
+  "profileId": "krithika-thiruvarur-1974",
+  "birth": {
+    "date": "1974-12-26",
+    "timeLocal": "09:20:00",
+    "place": "THIRUVARUR",
+    "latitude": 10.77269,
+    "longitude": 79.6368,
+    "timezone": "Asia/Kolkata"
+  },
+  "event": {
+    "dateLocal": "2026-07-02",
+    "timeLocal": "09:17:59",
+    "note": "NOT 2026-07-01 — old app screenshot shows 02-07-2026 09:17:59"
+  },
+  "oldAppSettings": {
+    "chartStyle": "South Indian",
+    "bhavaStyle": "Sripathi Paddati",
+    "ayanamsa": "Lahiri",
+    "ayanamsaManualOffsetDegrees": 0,
+    "lunarNode": "True",
+    "horaFormula": "Sunrise to next Sunrise / 24",
+    "dashaYearLength": "Solar Year 365.2462 days/year",
+    "sunriseMethod": "Tip of the Disc"
+  },
+  "summaryAtEvent": {
+    "name": "KRITHIKA",
+    "age": "51y 06m 05d",
+    "alpRasi": "Mithunam (Gemini)",
+    "alpNakshatra": "Punarpoosam pada 3",
+    "alpRasiPeriod": "22-JUL-2017 18:08:14 → 23-JUL-2027 05:13:24",
+    "alpNakshatraPeriod": "12-JUN-2026 09:19:29 → 23-JUL-2027 05:13:24"
+  },
+  "longitudesAtBirth": {
+    "_format": "XXs = sign index 0=Aries … 9=Makara; longitude = XXs DD° MM' SS\"",
+    "lagnam": "09s 22° 16' 59\"",
+    "alpAtEvent": "02s 26° 49' 51\"",
+    "arp": "03s 00° 26' 37\"",
+    "ab": "02s 17° 44' 25\"",
+    "sun": "08s 10° 28' 42\"",
+    "moon": "01s 01° 08' 52\"",
+    "mars": "07s 17° 16' 58\"",
+    "mercury": "08s 14° 06' 36\"",
+    "jupiter": "10s 18° 51' 49\"",
+    "venus": "08s 22° 33' 06\"",
+    "saturn": "02s 22° 49' 52\""
+  },
+  "rasiChartAtBirth": {
+    "mesha": [],
+    "vrishabha": ["Moon", "Ketu"],
+    "mithuna": ["Saturn", "ALP-at-event-not-birth"],
+    "karka": [],
+    "simha": [],
+    "kanya": [],
+    "tula": [],
+    "vrischika": ["Mars", "Rahu"],
+    "dhanu": ["Sun", "Mercury", "Venus"],
+    "makara": ["Jupiter", "Mandi"],
+    "kumbha": [],
+    "meena": []
+  },
+  "notes": [
+    "V1 chart screenshot shows ALP+Saturn in Mithuna at EVENT time 02-JUL-2026.",
+    "Birth lagna is Makara 22°16'59\" per graha table.",
+    "Match engine settings — do NOT paste these numbers into lib/."
+  ]
+}

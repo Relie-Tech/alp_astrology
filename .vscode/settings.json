@@ -1,0 +1,16 @@
+{
+  "dart.projectSearchPaths": [
+    ".",
+    "alp_astrology/apps/mobile_app",
+    "alp_astrology/packages/alp_domain",
+    "alp_astrology/packages/alp_engine",
+    "alp_astrology/packages/alp_database",
+    "alp_astrology/packages/alp_licensing",
+    "alp_astrology/packages/alp_reports"
+  ],
+  "dart.flutterHotReloadOnSave": "all",
+  "search.exclude": {
+    "**/.dart_tool": true,
+    "**/build": true
+  }
+}

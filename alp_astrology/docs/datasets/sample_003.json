@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "sample_id": "sample_003",
+  "birth_input": {
+    "date_of_birth": "2001-11-29",
+    "birth_time": "23:50:00",
+    "birth_place": "Coimbatore, Tamil Nadu, India",
+    "latitude": 11.0168,
+    "longitude": 76.9558,
+    "timezone": "Asia/Kolkata"
+  },
+  "expected_horoscope_result": {
+    "result_type": "placeholder",
+    "title": "Validation Output Placeholder",
+    "summary": "Standard expected JSON shape for integration validation only.",
+    "highlights": [
+      "Sample highlight E",
+      "Sample highlight F"
+    ],
+    "confidence_label": "not_computed",
+    "notes": "Intended for schema and API contract checks."
+  }
+}
+

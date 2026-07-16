@@ -1,0 +1,20 @@
+name: validation_tool
+description: Engine validation pipeline for ALP astrology datasets.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  alp_domain:
+    path: ../../packages/alp_domain
+  alp_engine:
+    path: ../../packages/alp_engine
+
+dev_dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

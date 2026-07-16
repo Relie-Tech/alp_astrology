@@ -1,0 +1,20 @@
+name: alp_engine
+description: Astrology calculation engine contracts and pipeline architecture.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  alp_domain:
+    path: ../alp_domain
+  sweph: ^3.2.1+2.10.3
+  timezone: ^0.10.0
+
+dev_dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "ALP Astrology",
+  "@appTitle": {
+    "description": "Application title"
+  }
+}

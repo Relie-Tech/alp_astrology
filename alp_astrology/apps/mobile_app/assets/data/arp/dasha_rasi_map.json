@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "description": "Actively Running Planet (ARP) — Dasha to Rasi segment map. Update this file without changing DashaManager.",
+  "defaultRasiOrder": [
+    "Mesha",
+    "Vrishabha",
+    "Mithuna",
+    "Karka",
+    "Simha",
+    "Kanya",
+    "Tula",
+    "Vrischika",
+    "Dhanu",
+    "Makara",
+    "Kumbha",
+    "Meena"
+  ],
+  "dashas": [
+    {
+      "dashaName": "Ketu",
+      "totalDurationYears": 7,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Venus",
+      "totalDurationYears": 20,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Sun",
+      "totalDurationYears": 6,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Moon",
+      "totalDurationYears": 10,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Mars",
+      "totalDurationYears": 7,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Rahu",
+      "totalDurationYears": 18,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Jupiter",
+      "totalDurationYears": 16,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Saturn",
+      "totalDurationYears": 19,
+      "equalSplit": true
+    },
+    {
+      "dashaName": "Mercury",
+      "totalDurationYears": 17,
+      "equalSplit": true
+    }
+  ]
+}

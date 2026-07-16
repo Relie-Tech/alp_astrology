@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "sample_id": "sample_002",
+  "birth_input": {
+    "date_of_birth": "1984-01-05",
+    "birth_time": "06:10:00",
+    "birth_place": "Madurai, Tamil Nadu, India",
+    "latitude": 9.9252,
+    "longitude": 78.1198,
+    "timezone": "Asia/Kolkata"
+  },
+  "expected_horoscope_result": {
+    "result_type": "placeholder",
+    "title": "Validation Output Placeholder",
+    "summary": "This is a mock expected response structure for dataset testing.",
+    "highlights": [
+      "Sample highlight C",
+      "Sample highlight D"
+    ],
+    "confidence_label": "not_computed",
+    "notes": "No real horoscope formula is applied."
+  }
+}
+

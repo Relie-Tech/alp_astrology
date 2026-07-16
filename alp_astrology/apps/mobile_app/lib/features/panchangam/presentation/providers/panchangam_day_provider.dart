@@ -1,0 +1,322 @@
+import 'package:alp_engine/alp_engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'panchangam_hora_provider.dart';
+import 'panchangam_pancha_pakshi_provider.dart';
+
+/// Panchangam day calculator instance.
+final panchangamCalculatorProvider = Provider<PanchangamCalculator>(
+  (ref) => const PanchangamCalculator(),
+);
+
+final tamilSolarMonthServiceProvider = Provider<TamilSolarMonthService>(
+  (ref) => TamilSolarMonthService(ref.read(swissEphemerisServiceProvider)),
+);
+
+/// Full Panchangam details for the selected day.
+final panchangamDayProvider =
+    FutureProvider.family<PanchangamDayResult, PanchangamTimingsKey>(
+        (ref, key) async {
+  final riseSet = await ref.watch(panchangamRiseSetProvider(key).future);
+  final hora = await ref.watch(panchangamHoraProvider(key).future);
+  final pakshi = await ref.watch(panchangamPanchaPakshiProvider(key).future);
+  final ephemeris = ref.read(swissEphemerisServiceProvider);
+  final calculator = ref.read(panchangamCalculatorProvider);
+  final place = key.resolvedPlace;
+
+  final timezoneOffset = EphemerisBirthInput.resolveTimezoneOffsetHours(
+    place.timezone,
+  );
+  final day = DateTime(key.date.year, key.date.month, key.date.day);
+
+  Future<({double sun, double moon})> longitudesAt(DateTime local) async {
+    final input = EphemerisBirthInput(
+      dateOfBirth: DateTime(local.year, local.month, local.day),
+      timeOfBirthHour: local.hour,
+      timeOfBirthMinute: local.minute,
+      timeOfBirthSecond: local.second,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      timezone: place.timezone,
+      timezoneOffsetHours: timezoneOffset,
+    );
+    final positions = await ephemeris.calculatePlanetaryLongitudes(input);
+    final sun = positions.firstWhere((p) => p.planetName == 'Sun');
+    final moon = positions.firstWhere((p) => p.planetName == 'Moon');
+    return (sun: sun.longitude, moon: moon.longitude);
+  }
+
+  final sunriseLongitudes = await longitudesAt(riseSet.sunrise);
+  final sunriseInput = EphemerisBirthInput(
+    dateOfBirth: day,
+    timeOfBirthHour: riseSet.sunrise.hour,
+    timeOfBirthMinute: riseSet.sunrise.minute,
+    timeOfBirthSecond: riseSet.sunrise.second,
+    latitude: place.latitude,
+    longitude: place.longitude,
+    timezone: place.timezone,
+    timezoneOffsetHours: timezoneOffset,
+  );
+  final ayanamsa = await ephemeris.getAyanamsaDegrees(sunriseInput);
+
+  final horaLord = HoraCalculator.slotAt(result: hora, time: riseSet.sunrise)?.lord ??
+      (hora.dayHoras.isEmpty ? '—' : hora.dayHoras.first.lord);
+
+  final nakshatraEnd = await _findNakshatraEnd(
+    start: riseSet.sunrise,
+    end: riseSet.nextSunrise,
+    currentMoon: sunriseLongitudes.moon,
+    longitudesAt: longitudesAt,
+  );
+  final nakshatraStart = await _findNakshatraStart(
+    riseSet: riseSet,
+    currentMoon: sunriseLongitudes.moon,
+    longitudesAt: longitudesAt,
+  );
+  final tithiEnd = await _findTithiEnd(
+    start: riseSet.sunrise,
+    end: riseSet.nextSunrise,
+    currentSun: sunriseLongitudes.sun,
+    currentMoon: sunriseLongitudes.moon,
+    longitudesAt: longitudesAt,
+  );
+  final yogaEnd = await _findYogaEnd(
+    start: riseSet.sunrise,
+    end: riseSet.nextSunrise,
+    currentSun: sunriseLongitudes.sun,
+    currentMoon: sunriseLongitudes.moon,
+    longitudesAt: longitudesAt,
+  );
+  final karanaEnd = await _findKaranaEnd(
+    start: riseSet.sunrise,
+    end: riseSet.nextSunrise,
+    currentSun: sunriseLongitudes.sun,
+    currentMoon: sunriseLongitudes.moon,
+    longitudesAt: longitudesAt,
+  );
+  final tamilSolar = await ref.read(tamilSolarMonthServiceProvider).resolve(
+        sunrise: riseSet.sunrise,
+        place: sunriseInput,
+      );
+
+  return calculator.build(
+    date: day,
+    riseSet: riseSet,
+    sunLongitude: sunriseLongitudes.sun,
+    moonLongitude: sunriseLongitudes.moon,
+    ayanamsaDegrees: ayanamsa,
+    panchaPakshi: pakshi,
+    horaLord: horaLord,
+    tamilSolarDay: tamilSolar.day,
+    tamilSolarMonth: tamilSolar.monthName,
+    nakshatraStart: nakshatraStart,
+    nakshatraEnd: nakshatraEnd,
+    tithiEnd: tithiEnd,
+    yogaEnd: yogaEnd,
+    karanaEnd: karanaEnd,
+  );
+});
+
+Future<DateTime?> _findNakshatraStart({
+  required RiseSetTimes riseSet,
+  required double currentMoon,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) async {
+  const span = 360 / 27;
+  final currentIndex = (currentMoon / span).floor() % 27;
+  final dayLength = riseSet.nextSunrise.difference(riseSet.sunrise);
+  final searchStart = riseSet.sunrise.subtract(dayLength);
+
+  Future<int> nakshatraIndexAt(DateTime sample) async {
+    final coords = await longitudesAt(sample);
+    return (_normalize(coords.moon) / span).floor() % 27;
+  }
+
+  if (await nakshatraIndexAt(riseSet.sunrise) != currentIndex) {
+    return null;
+  }
+  if (await nakshatraIndexAt(searchStart) == currentIndex) {
+    return searchStart;
+  }
+
+  var low = searchStart;
+  var high = riseSet.sunrise;
+  while (high.difference(low).inSeconds > 1) {
+    final mid = low.add(Duration(
+      microseconds: high.difference(low).inMicroseconds ~/ 2,
+    ));
+    if (await nakshatraIndexAt(mid) == currentIndex) {
+      high = mid;
+    } else {
+      low = mid;
+    }
+  }
+  return high;
+}
+
+Future<DateTime?> _findNakshatraEnd({
+  required DateTime start,
+  required DateTime end,
+  required double currentMoon,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) {
+  final span = 360 / 27;
+  final currentIndex = (currentMoon / span).floor();
+  final boundary = (currentIndex + 1) * span;
+  return _findMoonBoundary(
+    start: start,
+    end: end,
+    boundary: boundary,
+    longitudesAt: longitudesAt,
+  );
+}
+
+Future<DateTime?> _findTithiEnd({
+  required DateTime start,
+  required DateTime end,
+  required double currentSun,
+  required double currentMoon,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) {
+  final elongation = _normalize(currentMoon - currentSun);
+  final currentIndex = (elongation / 12).floor();
+  final boundary = (currentIndex + 1) * 12.0;
+  return _findElongationBoundary(
+    start: start,
+    end: end,
+    boundary: boundary,
+    longitudesAt: longitudesAt,
+  );
+}
+
+Future<DateTime?> _findYogaEnd({
+  required DateTime start,
+  required DateTime end,
+  required double currentSun,
+  required double currentMoon,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) {
+  final sum = _normalize(currentSun + currentMoon);
+  final span = 360 / 27;
+  final currentIndex = (sum / span).floor();
+  final boundary = (currentIndex + 1) * span;
+  return _findYogaBoundary(
+    start: start,
+    end: end,
+    boundary: boundary,
+    longitudesAt: longitudesAt,
+  );
+}
+
+Future<DateTime?> _findKaranaEnd({
+  required DateTime start,
+  required DateTime end,
+  required double currentSun,
+  required double currentMoon,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) {
+  final elongation = _normalize(currentMoon - currentSun);
+  final currentIndex = (elongation / 6).floor();
+  final boundary = (currentIndex + 1) * 6.0;
+  return _findElongationBoundary(
+    start: start,
+    end: end,
+    boundary: boundary,
+    longitudesAt: longitudesAt,
+  );
+}
+
+Future<DateTime?> _findMoonBoundary({
+  required DateTime start,
+  required DateTime end,
+  required double boundary,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) async {
+  return _binarySearch(
+    start: start,
+    end: end,
+    test: (sample) async {
+      final coords = await longitudesAt(sample);
+      final moon = _normalize(coords.moon);
+      return moon >= boundary % 360;
+    },
+  );
+}
+
+Future<DateTime?> _findElongationBoundary({
+  required DateTime start,
+  required DateTime end,
+  required double boundary,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) async {
+  return _binarySearch(
+    start: start,
+    end: end,
+    test: (sample) async {
+      final coords = await longitudesAt(sample);
+      final elongation = _normalize(coords.moon - coords.sun);
+      return elongation >= boundary % 360;
+    },
+  );
+}
+
+Future<DateTime?> _findYogaBoundary({
+  required DateTime start,
+  required DateTime end,
+  required double boundary,
+  required Future<({double sun, double moon})> Function(DateTime local)
+      longitudesAt,
+}) async {
+  return _binarySearch(
+    start: start,
+    end: end,
+    test: (sample) async {
+      final coords = await longitudesAt(sample);
+      final sum = _normalize(coords.sun + coords.moon);
+      return sum >= boundary % 360;
+    },
+  );
+}
+
+Future<DateTime?> _binarySearch({
+  required DateTime start,
+  required DateTime end,
+  required Future<bool> Function(DateTime sample) test,
+}) async {
+  var low = start;
+  var high = end;
+
+  if (!await test(high)) {
+    return null;
+  }
+  if (await test(low.add(const Duration(minutes: 1)))) {
+    return null;
+  }
+
+  while (high.difference(low).inMinutes > 1) {
+    final mid = low.add(Duration(
+      microseconds: high.difference(low).inMicroseconds ~/ 2,
+    ));
+    if (await test(mid)) {
+      high = mid;
+    } else {
+      low = mid;
+    }
+  }
+  return high;
+}
+
+double _normalize(double degrees) {
+  var value = degrees % 360;
+  if (value < 0) {
+    value += 360;
+  }
+  return value;
+}

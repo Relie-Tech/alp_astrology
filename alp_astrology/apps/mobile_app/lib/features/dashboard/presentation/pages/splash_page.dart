@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+
+import '../../../../shared/assets/alp_assets.dart';
+import '../../../../shared/layout/alp_responsive.dart';
+import '../../../../theme/alp_brand_colors.dart';
+import '../../../../theme/alp_typography.dart';
+import 'home_page.dart';
+
+/// Minimal premium splash — cream background, centred logo and tagline.
+class SplashPage extends StatefulWidget {
+  const SplashPage({super.key});
+
+  @override
+  State<SplashPage> createState() => _SplashPageState();
+}
+
+class _SplashPageState extends State<SplashPage> {
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 2200), _goHome);
+  }
+
+  void _goHome() {
+    if (!mounted) {
+      return;
+    }
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder<void>(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const HomePage(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+        transitionDuration: const Duration(milliseconds: 400),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final logoSize =
+        (MediaQuery.sizeOf(context).width * 0.44).clamp(140.0, 188.0);
+
+    return Scaffold(
+      backgroundColor: AlpBrandColors.homeCream,
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AlpResponsive.pageHorizontalPadding(context),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AlpLogoImage(
+                width: logoSize,
+                height: logoSize,
+                errorIconSize: logoSize * 0.48,
+              ),
+              const SizedBox(height: 28),
+              Text(
+                'Akshaya Lagna Paddati',
+                textAlign: TextAlign.center,
+                style: AlpTypography.english().copyWith(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                  color: AlpBrandColors.homeGold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
