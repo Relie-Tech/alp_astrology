@@ -109,6 +109,7 @@ final panchangamDayProvider =
     horaLord: horaLord,
     tamilSolarDay: tamilSolar.day,
     tamilSolarMonth: tamilSolar.monthName,
+    tamilYear: tamilSolar.yearName,
     nakshatraStart: nakshatraStart,
     nakshatraEnd: nakshatraEnd,
     tithiEnd: tithiEnd,

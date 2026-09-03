@@ -108,6 +108,7 @@ class SwissEphemerisService {
           longitude: longitude,
           latitude: coordinates.latitude,
           isRetrograde: coordinates.speedInLongitude < 0,
+          speedDegreesPerDay: coordinates.speedInLongitude,
         ),
       );
     }
@@ -119,6 +120,7 @@ class SwissEphemerisService {
         longitude: _normalizeDegrees(rahu.longitude + 180),
         latitude: -rahu.latitude,
         isRetrograde: rahu.isRetrograde,
+        speedDegreesPerDay: rahu.speedDegreesPerDay,
       ),
     );
 
@@ -159,6 +161,86 @@ class SwissEphemerisService {
     );
 
     return _normalizeDegrees(houseData.ascmc[0]);
+  }
+
+  /// Sidereal longitude (+ speed) for a single graha.
+  ///
+  /// [planetName] is one of Sun…Saturn, Rahu, or Ketu.
+  Future<EphemerisPlanetPosition> calculatePlanetPosition(
+    EphemerisBirthInput input, {
+    required String planetName,
+    SiderealMode? siderealMode,
+    bool useTrueNode = true,
+  }) async {
+    await initialize(
+      siderealMode: siderealMode ?? _activeSiderealMode,
+    );
+
+    final julianDay = _julianDayUt(input);
+    final flags = SwephFlag.SEFLG_MOSEPH |
+        SwephFlag.SEFLG_SIDEREAL |
+        SwephFlag.SEFLG_SPEED;
+
+    if (planetName == 'Ketu') {
+      final rahu = await calculatePlanetPosition(
+        input,
+        planetName: 'Rahu',
+        siderealMode: siderealMode,
+        useTrueNode: useTrueNode,
+      );
+      return EphemerisPlanetPosition(
+        planetName: 'Ketu',
+        longitude: _normalizeDegrees(rahu.longitude + 180),
+        latitude: -rahu.latitude,
+        isRetrograde: rahu.isRetrograde,
+        speedDegreesPerDay: rahu.speedDegreesPerDay,
+      );
+    }
+
+    final body = _bodyForPlanet(
+      planetName,
+      useTrueNode: useTrueNode,
+    );
+    final coordinates = Sweph.swe_calc_ut(julianDay, body, flags);
+    return EphemerisPlanetPosition(
+      planetName: planetName,
+      longitude: _normalizeDegrees(coordinates.longitude),
+      latitude: coordinates.latitude,
+      isRetrograde: coordinates.speedInLongitude < 0,
+      speedDegreesPerDay: coordinates.speedInLongitude,
+    );
+  }
+
+  HeavenlyBody _bodyForPlanet(
+    String planetName, {
+    required bool useTrueNode,
+  }) {
+    switch (planetName) {
+      case 'Sun':
+        return HeavenlyBody.SE_SUN;
+      case 'Moon':
+        return HeavenlyBody.SE_MOON;
+      case 'Mars':
+        return HeavenlyBody.SE_MARS;
+      case 'Mercury':
+        return HeavenlyBody.SE_MERCURY;
+      case 'Jupiter':
+        return HeavenlyBody.SE_JUPITER;
+      case 'Venus':
+        return HeavenlyBody.SE_VENUS;
+      case 'Saturn':
+        return HeavenlyBody.SE_SATURN;
+      case 'Rahu':
+        return useTrueNode
+            ? HeavenlyBody.SE_TRUE_NODE
+            : HeavenlyBody.SE_MEAN_NODE;
+      default:
+        throw ArgumentError.value(
+          planetName,
+          'planetName',
+          'Unsupported planet for single-body ephemeris.',
+        );
+    }
   }
 
   /// Julian day (UT) for a local civil [moment].

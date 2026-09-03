@@ -6,6 +6,7 @@ class EphemerisPlanetPosition {
     required this.longitude,
     required this.latitude,
     this.isRetrograde = false,
+    this.speedDegreesPerDay = 0,
   });
 
   /// Planet label (for example, Sun, Moon, Rahu).
@@ -19,4 +20,7 @@ class EphemerisPlanetPosition {
 
   /// Whether the planet is retrograde.
   final bool isRetrograde;
+
+  /// Sidereal longitude speed in degrees per day (negative when retrograde).
+  final double speedDegreesPerDay;
 }

@@ -6,9 +6,11 @@ import '../../../licensing/presentation/controllers/app_license_controller.dart'
 import '../../../purchase/presentation/pages/purchase_page.dart';
 import '../../../horoscope/presentation/pages/horoscope_birth_form_page.dart';
 import '../../../panchangam/presentation/pages/panchangam_page.dart';
+import '../../../prasannam/presentation/pages/prasannam_form_page.dart';
 import '../../../settings/presentation/controllers/app_language_controller.dart';
 import '../../../settings/presentation/pages/preferences_page.dart';
 import '../../../settings/presentation/pages/privacy_policy_page.dart';
+import '../../../transit/presentation/pages/transit_data_page.dart';
 import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../shared/widgets/alp_responsive_screen.dart';
 import '../../../../shared/widgets/paid_feature_gate_page.dart';
@@ -61,6 +63,30 @@ class _HomePageState extends State<HomePage> {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => const HoroscopeBirthFormPage(),
+        ),
+      );
+      if (mounted) {
+        setState(() => _selectedMenuId = null);
+      }
+      return;
+    }
+
+    if (item.routeId == 'prasannam') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const PrasannamFormPage(),
+        ),
+      );
+      if (mounted) {
+        setState(() => _selectedMenuId = null);
+      }
+      return;
+    }
+
+    if (item.routeId == 'transit') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const TransitDataPage(),
         ),
       );
       if (mounted) {

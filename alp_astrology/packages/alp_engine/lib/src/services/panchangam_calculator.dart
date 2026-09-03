@@ -24,6 +24,7 @@ class PanchangamCalculator {
     required String horaLord,
     int? tamilSolarDay,
     String? tamilSolarMonth,
+    String? tamilYear,
     DateTime? nakshatraStart,
     DateTime? nakshatraEnd,
     DateTime? tithiEnd,
@@ -96,7 +97,9 @@ class PanchangamCalculator {
       sunset: riseSet.sunset,
       ayanamsaDegrees: ayanamsaDegrees,
       ritu: PanchangamValue(primary: _ritu(sunLongitude)),
-      tamilYear: PanchangamValue(primary: _tamilYear(day)),
+      tamilYear: PanchangamValue(
+        primary: tamilYear ?? _tamilYearFallback(day),
+      ),
       solarMonth: PanchangamValue(primary: _solarSign(sunLongitude)),
       lunarMonth: PanchangamValue(
         primary: TamilSolarCalendar.monthFromSunLongitude(sunLongitude),
@@ -208,71 +211,9 @@ class PanchangamCalculator {
     return signs[(sunLongitude / 30).floor() % 12];
   }
 
-  static String _tamilYear(DateTime date) {
-    const years = <String>[
-      'Prabhava',
-      'Vibhava',
-      'Shukla',
-      'Pramoduta',
-      'Prajapati',
-      'Angirasa',
-      'Shrimukha',
-      'Bhava',
-      'Yuva',
-      'Dhatri',
-      'Ishvara',
-      'Bahudhanya',
-      'Pramadi',
-      'Vikrama',
-      'Vrisha',
-      'Chitrabhanu',
-      'Svabhanu',
-      'Tarana',
-      'Parthiva',
-      'Vyaya',
-      'Sarvajit',
-      'Sarvadhari',
-      'Virodhi',
-      'Vikrita',
-      'Khara',
-      'Nandana',
-      'Vijaya',
-      'Jaya',
-      'Manmatha',
-      'Durmukhi',
-      'Hevilambi',
-      'Vilambi',
-      'Vikari',
-      'Sharvari',
-      'Plava',
-      'Shubhakrut',
-      'Shobhakrut',
-      'Krodhi',
-      'Visvavasu',
-      'Parabhava',
-      'Plavanga',
-      'Kilaka',
-      'Saumya',
-      'Sadharana',
-      'Virodhikrut',
-      'Paridhavi',
-      'Pramadicha',
-      'Ananda',
-      'Rakshasa',
-      'Nala',
-      'Pingala',
-      'Kalayukti',
-      'Siddharthi',
-      'Raudra',
-      'Durmati',
-      'Dundubhi',
-      'Rudhirodgari',
-      'Raktakshi',
-      'Krodhana',
-      'Akshaya',
-    ];
-    final index = (date.year - 1987 + 60) % 60;
-    return years[index];
+  /// Fallback when Chithirai day-one was not resolved (Jan 1 based — approximate).
+  static String _tamilYearFallback(DateTime date) {
+    return TamilSolarCalendar.yearNameForChithiraiYear(date.year);
   }
 
   static String _syllablesForNakshatra(String nakshatra) {

@@ -9,10 +9,14 @@ import 'planet_details_mapper.dart';
 /// Graha table rows for the charts tab (ALP row above birth lagna).
 abstract final class ChartGrahaTableMapper {
   /// Desktop / charts-tab rows with optional ALP lagna at event time.
+  ///
+  /// When [alpLongitude] is set, that longitude is used for the ALP row
+  /// (e.g. Prasannam: current lagna + N×3°).
   static List<PlanetDetailRow> chartRows({
     required HoroscopeResult result,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
   }) {
     final rows = PlanetDetailsMapper.fromHoroscopeResult(result);
 
@@ -20,6 +24,7 @@ abstract final class ChartGrahaTableMapper {
       result: result,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
     );
     if (alpRow != null) {
       rows.add(alpRow);
@@ -37,25 +42,33 @@ abstract final class ChartGrahaTableMapper {
     required HoroscopeResult result,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
   }) {
-    final birthLagnaLongitude = result.lagnamResult.longitude;
-    if (birthLagnaLongitude == null ||
-        birthDetails == null ||
-        eventMoment == null) {
-      return null;
+    double? longitude = alpLongitude;
+    if (longitude == null) {
+      final birthLagnaLongitude = result.lagnamResult.longitude;
+      if (birthLagnaLongitude == null ||
+          birthDetails == null ||
+          eventMoment == null) {
+        return null;
+      }
+      longitude = AlpProgressionService.alpLongitudeAt(
+        birthLagnaLongitude: birthLagnaLongitude,
+        birthDateTime: birthDetails.dateTimeOfBirth,
+        moment: eventMoment,
+      );
     }
 
-    final alpLongitude = AlpProgressionService.alpLongitudeAt(
-      birthLagnaLongitude: birthLagnaLongitude,
-      birthDateTime: birthDetails.dateTimeOfBirth,
-      moment: eventMoment,
-    );
-    final nakshatra = NakshatraResolver.resolve(alpLongitude);
+    var value = longitude % 360;
+    if (value < 0) {
+      value += 360;
+    }
+    final nakshatra = NakshatraResolver.resolve(value);
 
     return PlanetDetailRow(
       planetName: 'ALP',
-      longitude: alpLongitude,
-      rasi: ZodiacSign.nameForLongitude(alpLongitude),
+      longitude: value,
+      rasi: ZodiacSign.nameForLongitude(value),
       nakshatra: nakshatra.name,
       pada: nakshatra.pada,
       isRetrograde: false,

@@ -24,6 +24,7 @@ export 'pancha_pakshi_calculator.dart';
 export 'pancha_pakshi_mirror_tables.dart';
 export 'panchangam_calculator.dart';
 export 'pipeline_logger.dart';
+export 'planet_rasi_transit_service.dart';
 export 'sunrise_service.dart';
 export 'sweph_native_library_locator.dart';
 export 'swiss_ephemeris_service.dart';

@@ -8,9 +8,11 @@ import '../../../../shared/widgets/app_language_builder.dart';
 import '../../../settings/presentation/controllers/app_calculation_preferences_controller.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../mappers/panchangam_display_mapper.dart';
+import '../models/panchangam_place.dart';
 import '../models/panchangam_tab.dart';
 import '../providers/panchangam_day_provider.dart';
 import '../providers/panchangam_hora_provider.dart';
+import '../services/panchangam_share_service.dart';
 import '../widgets/alp_premium_tab_bar.dart';
 import '../widgets/panchangam_date_navigator.dart';
 import '../widgets/panchangam_view_mode_toggle.dart';
@@ -97,6 +99,42 @@ class _PanchangamPageState extends ConsumerState<PanchangamPage>
     });
   }
 
+  Future<void> _sharePanchangam(bool isEnglish) async {
+    final timingsKey = panchangamTimingsKey(
+      selectedDate: _selectedDate,
+      formula: horaFormulaNotifier.value,
+      sunriseMethod: sunriseMethodNotifier.value,
+    );
+
+    try {
+      final result =
+          await ref.read(panchangamDayProvider(timingsKey).future);
+      if (!mounted) {
+        return;
+      }
+      await PanchangamShareService.shareDayReport(
+        context: context,
+        result: result,
+        selectedDate: _selectedDate,
+        placeLabel: PanchangamPlace.defaultPlace.label ?? 'Chennai',
+        isEnglish: isEnglish,
+      );
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEnglish
+                ? 'Unable to share Panchangam.'
+                : 'பஞ்சாங்கத்தை பகிர முடியவில்லை.',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppLanguageBuilder(
@@ -105,6 +143,8 @@ class _PanchangamPageState extends ConsumerState<PanchangamPage>
           backgroundColor: AlpBrandColors.homeCream,
           appBar: AlpGradientAppBar(
             title: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்',
+            showShare: true,
+            onShare: () => _sharePanchangam(isEnglish),
           ),
           body: AlpResponsiveScreen(
             top: false,

@@ -61,6 +61,7 @@ const List<HomeMenuItem> kAlpHomeMenuItems = <HomeMenuItem>[
     titleTamil: 'பிரசன்னம்',
     titleEnglish: 'Prasannam',
     icon: Icons.psychology,
+    routeId: 'prasannam',
   ),
   HomeMenuItem(
     id: 'marriage_match',
@@ -119,11 +120,12 @@ const List<HomeMenuItem> kAlpHomeMenuItems = <HomeMenuItem>[
   ),
   HomeMenuItem(
     id: 'transit',
-    titleTamil: 'கோசார தரவு',
+    titleTamil: 'Transit Data',
     titleEnglish: 'Transit Data',
-    gridTitleTamil: 'கோசார தரவு',
+    gridTitleTamil: 'Transit Data',
     gridTitleEnglish: 'Transit Data',
     icon: Icons.public,
+    routeId: 'transit',
   ),
   HomeMenuItem(
     id: 'numerology',

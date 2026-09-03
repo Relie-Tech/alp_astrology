@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/constants/constants.dart';
+import '../../../../shared/widgets/alp_share_watermark.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
 import '../../domain/entities/birth_details.dart';
@@ -31,15 +33,27 @@ class HoroscopeShareReport extends StatelessWidget {
   Widget build(BuildContext context) {
     final bodyFont = AlpTypography.forLanguage(isEnglish: isEnglish);
 
-    return ColoredBox(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            HoroscopeChartsSummaryStrip(
+    return AlpShareWatermark(
+      child: ColoredBox(
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                AppConstants.appName,
+                textAlign: TextAlign.center,
+                style: bodyFont.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: AlpBrandColors.homeGold,
+                  letterSpacing: 0.6,
+                ),
+              ),
+              const SizedBox(height: 10),
+              HoroscopeChartsSummaryStrip(
               result: result,
               birthDetails: birthDetails,
               eventMoment: eventMoment,
@@ -65,8 +79,11 @@ class HoroscopeShareReport extends StatelessWidget {
               isEnglish: isEnglish,
               bodyFont: bodyFont,
             ),
+            const SizedBox(height: 10),
+            const AlpShareBrandFooter(),
           ],
         ),
+      ),
       ),
     );
   }

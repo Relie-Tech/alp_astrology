@@ -14,6 +14,7 @@ class HoroscopeKundaliChartCard extends StatelessWidget {
     required this.isEnglish,
     this.birthDetails,
     this.eventMoment,
+    this.alpLongitude,
     this.showPlanetDegrees = true,
     super.key,
   });
@@ -22,6 +23,7 @@ class HoroscopeKundaliChartCard extends StatelessWidget {
   final bool isEnglish;
   final BirthDetails? birthDetails;
   final DateTime? eventMoment;
+  final double? alpLongitude;
   final bool showPlanetDegrees;
 
   @override
@@ -31,6 +33,7 @@ class HoroscopeKundaliChartCard extends StatelessWidget {
       type: ChartType.rasi,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
     );
     final chartData = ChartData(
       type: baseChart.type,

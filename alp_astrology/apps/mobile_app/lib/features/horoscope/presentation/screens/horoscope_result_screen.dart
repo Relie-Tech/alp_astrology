@@ -20,6 +20,7 @@ class HoroscopeChartSection extends StatelessWidget {
     required this.result,
     this.birthDetails,
     this.eventMoment,
+    this.alpLongitude,
     this.showRasiPlanetDegrees = true,
     this.useDesktopRasiChart = false,
     this.showAlpDurationRanges = true,
@@ -31,6 +32,9 @@ class HoroscopeChartSection extends StatelessWidget {
   final HoroscopeResult result;
   final BirthDetails? birthDetails;
   final DateTime? eventMoment;
+
+  /// When set, chart/table place ALP at this sidereal longitude.
+  final double? alpLongitude;
   final VoidCallback? onDashaTap;
   final VoidCallback? onAlpDashaTap;
 
@@ -50,6 +54,8 @@ class HoroscopeChartSection extends StatelessWidget {
         final useTamil = !isEnglish;
         final hasRasi = result.rasiChart.houses.isNotEmpty;
         final hasNavamsa = result.navamsaChart.houses.isNotEmpty;
+        final showAlpProgressUi =
+            birthDetails != null && eventMoment != null && alpLongitude == null;
 
         if (!hasRasi && !hasNavamsa) {
           return Center(
@@ -68,6 +74,7 @@ class HoroscopeChartSection extends StatelessWidget {
           result: result,
           birthDetails: birthDetails,
           eventMoment: eventMoment,
+          alpLongitude: alpLongitude,
         );
 
         return Column(
@@ -75,7 +82,7 @@ class HoroscopeChartSection extends StatelessWidget {
           children: [
             if (hasRasi) ...[
               if (useDesktopRasiChart) ...[
-                if (birthDetails != null && eventMoment != null)
+                if (showAlpProgressUi)
                   HoroscopeAlpBoundarySection(
                     result: result,
                     birthDetails: birthDetails!,
@@ -88,9 +95,10 @@ class HoroscopeChartSection extends StatelessWidget {
                   isEnglish: isEnglish,
                   birthDetails: birthDetails,
                   eventMoment: eventMoment,
+                  alpLongitude: alpLongitude,
                   showPlanetDegrees: showRasiPlanetDegrees,
                 ),
-                if (birthDetails != null && eventMoment != null) ...[
+                if (showAlpProgressUi) ...[
                   HoroscopeAlpDashaStrip(
                     result: result,
                     birthDetails: birthDetails!,
@@ -107,7 +115,7 @@ class HoroscopeChartSection extends StatelessWidget {
                   ),
                 ],
               ] else ...[
-                if (birthDetails != null && eventMoment != null)
+                if (showAlpProgressUi)
                   HoroscopeAlpBoundarySection(
                     result: result,
                     birthDetails: birthDetails!,
@@ -115,8 +123,7 @@ class HoroscopeChartSection extends StatelessWidget {
                     isEnglish: isEnglish,
                     showDurationRanges: showAlpDurationRanges,
                   ),
-                if (birthDetails != null && eventMoment != null)
-                  const SizedBox(height: 8),
+                if (showAlpProgressUi) const SizedBox(height: 8),
                 _SouthIndianChartCard(
                   title: isEnglish ? 'Rasi Chart' : 'ராசி சக்கரம்',
                   chartData: ChartDataMapper.fromHoroscopeResult(
@@ -124,11 +131,12 @@ class HoroscopeChartSection extends StatelessWidget {
                     type: ChartType.rasi,
                     birthDetails: birthDetails,
                     eventMoment: eventMoment,
+                    alpLongitude: alpLongitude,
                   ),
                   useTamil: useTamil,
                   showPlanetDegrees: showRasiPlanetDegrees,
                 ),
-                if (birthDetails != null && eventMoment != null) ...[
+                if (showAlpProgressUi) ...[
                   const SizedBox(height: 8),
                   HoroscopeAlpDashaStrip(
                     result: result,
@@ -164,6 +172,7 @@ class HoroscopeChartSection extends StatelessWidget {
                   type: ChartType.navamsa,
                   birthDetails: birthDetails,
                   eventMoment: eventMoment,
+                  alpLongitude: alpLongitude,
                   centerTitle:
                       isEnglish ? 'Navamsa Chart' : 'நவாம்ச சக்கரம்',
                 ),

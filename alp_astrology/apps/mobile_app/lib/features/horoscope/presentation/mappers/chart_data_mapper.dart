@@ -48,11 +48,15 @@ class ChartDataMapper {
   };
 
   /// Builds rasi [ChartData] from [HoroscopeResult].
+  ///
+  /// When [alpLongitude] is set, ALP is placed at that sidereal longitude
+  /// (instead of birth→event ALP progression).
   static ChartData fromHoroscopeResult(
     HoroscopeResult result, {
     required ChartType type,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
     String? centerTitle,
   }) {
     switch (type) {
@@ -63,6 +67,7 @@ class ChartDataMapper {
           planets: result.planetResult,
           birthDetails: birthDetails,
           eventMoment: eventMoment,
+          alpLongitude: alpLongitude,
           centerTitle: centerTitle,
           // ALP's Navamsa (D9) sign — e.g. Punarpoosam 3 → Mithuna.
           d9SignName: _alpSignForChart(
@@ -70,6 +75,7 @@ class ChartDataMapper {
             lagnam: result.lagnamResult,
             birthDetails: birthDetails,
             eventMoment: eventMoment,
+            alpLongitude: alpLongitude,
           ),
           soonyaSignNames: _soonyaSignNames(result),
         );
@@ -79,6 +85,7 @@ class ChartDataMapper {
           lagnam: result.lagnamResult,
           birthDetails: birthDetails,
           eventMoment: eventMoment,
+          alpLongitude: alpLongitude,
           centerTitle: centerTitle,
         );
     }
@@ -91,6 +98,7 @@ class ChartDataMapper {
     PlanetPositionCalculationResult? planets,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
     String? centerTitle,
     String? d9SignName,
     Set<String> soonyaSignNames = const <String>{},
@@ -103,6 +111,7 @@ class ChartDataMapper {
       planets: planets,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
       highlightBlueSignName: d9SignName,
       highlightSoonyaSignNames: soonyaSignNames,
     );
@@ -114,6 +123,7 @@ class ChartDataMapper {
     LagnamCalculationResult? lagnam,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
     String? centerTitle,
   }) {
     return _fromHouses(
@@ -123,6 +133,7 @@ class ChartDataMapper {
       lagnam: lagnam,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
     );
   }
 
@@ -134,6 +145,7 @@ class ChartDataMapper {
     PlanetPositionCalculationResult? planets,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
     String? highlightBlueSignName,
     Set<String> highlightSoonyaSignNames = const <String>{},
   }) {
@@ -144,12 +156,14 @@ class ChartDataMapper {
       planets: planets,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
     );
     final alpSignName = _alpSignForChart(
       type: type,
       lagnam: lagnam,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
     );
 
     for (final house in houses) {
@@ -217,6 +231,7 @@ class ChartDataMapper {
     PlanetPositionCalculationResult? planets,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
   }) {
     final degrees = <String, double?>{};
     if (lagnam?.degree != null) {
@@ -232,6 +247,7 @@ class ChartDataMapper {
         lagnam: lagnam,
         birthDetails: birthDetails,
         eventMoment: eventMoment,
+        alpLongitude: alpLongitude,
       );
       if (alpDegree != null) {
         degrees['ALP'] = alpDegree;
@@ -245,11 +261,13 @@ class ChartDataMapper {
     LagnamCalculationResult? lagnam,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
   }) {
     final longitude = _alpLongitude(
       lagnam: lagnam,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
     );
     if (longitude == null) {
       return null;
@@ -264,11 +282,13 @@ class ChartDataMapper {
     LagnamCalculationResult? lagnam,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
   }) {
     final longitude = _alpLongitude(
       lagnam: lagnam,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
+      alpLongitude: alpLongitude,
     );
     if (longitude == null) {
       return null;
@@ -280,7 +300,16 @@ class ChartDataMapper {
     LagnamCalculationResult? lagnam,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    double? alpLongitude,
   }) {
+    if (alpLongitude != null) {
+      var value = alpLongitude % 360;
+      if (value < 0) {
+        value += 360;
+      }
+      return value;
+    }
+
     final birthLagnaLongitude = lagnam?.longitude;
     if (birthLagnaLongitude == null ||
         birthDetails == null ||
