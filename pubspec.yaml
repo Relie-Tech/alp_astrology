@@ -28,6 +28,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
+  remove_alpha_ios: true
   image_path: alp_astrology/apps/mobile_app/assets/images/alp_logo.png
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: alp_astrology/apps/mobile_app/assets/images/alp_logo.png
