@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:alp_database/alp_database.dart';
 
+import '../../../../shared/assets/alp_assets.dart';
 import '../datasources/location_local_datasource.dart';
 import '../mappers/location_mapper.dart';
 import 'location_index_cache.dart';
@@ -15,53 +15,51 @@ class LocationSeeder {
   const LocationSeeder(this._dataSource, this._indexCache);
 
   static const assetPath = 'assets/locations/locations_seed.jsonl';
-  static const batchSize = 1000;
+  static const batchSize = 500;
+  static const expectedMinCount = 30000;
 
   final LocationLocalDataSource _dataSource;
   final LocationIndexCache _indexCache;
 
   /// Imports seed data when the database is empty or partially seeded.
   Future<void> seedIfNeeded() async {
-    final count = await _dataSource.count();
-    if (count >= 30000) {
-      if (!_indexCache.isLoaded) {
-        await _indexCache.loadFromDisk();
+    // Country/state pickers must work even before city DB is ready.
+    if (!_indexCache.isLoaded) {
+      final fromDisk = await _indexCache.loadFromDisk();
+      if (!fromDisk) {
+        await _indexCache.loadFromAsset();
       }
+    }
+
+    final count = await _dataSource.count();
+    if (count >= expectedMinCount) {
       await ensureAliasLocations();
       return;
     }
 
-    if (count > 0 && count < 30000) {
-      debugPrint('ALP LocationSeeder: Partial seed detected ($count items). Clearing and re-seeding...');
+    if (count > 0 && count < expectedMinCount) {
+      debugPrint(
+        'ALP LocationSeeder: Partial seed detected ($count items). '
+        'Clearing and re-seeding...',
+      );
       await _dataSource.clearAll();
     }
 
-    String? raw;
-    final candidates = <String>[
-      assetPath,
-      'packages/alp_mobile_app/$assetPath',
-      'alp_astrology/apps/mobile_app/$assetPath',
-    ];
-    for (final path in candidates) {
-      try {
-        final content = await rootBundle.loadString(path);
-        if (content.trim().isNotEmpty) {
-          raw = content;
-          break;
-        }
-      } catch (_) {}
-    }
-
-    if (raw == null || raw.isEmpty) {
-      debugPrint('ALP LocationSeeder: FATAL ERROR - Could not load seed file on Web!');
+    final raw = await AlpAssets.loadString(assetPath);
+    if (raw.trim().isEmpty) {
+      debugPrint('ALP LocationSeeder: FATAL ERROR - seed file empty');
       return;
     }
-    debugPrint('ALP LocationSeeder: Successfully loaded ${raw.length} bytes of seed data');
+    debugPrint(
+      'ALP LocationSeeder: Successfully loaded ${raw.length} bytes of seed data',
+    );
+
     final countries = <String>{};
     final statesByCountry = <String, Set<String>>{};
     final batch = <LocationCollection>[];
+    var linesSinceYield = 0;
 
-    for (final line in raw.split('\n')) {
+    for (final line in const LineSplitter().convert(raw)) {
       if (line.trim().isEmpty) {
         continue;
       }
@@ -78,6 +76,14 @@ class LocationSeeder {
       if (batch.length >= batchSize) {
         await _dataSource.insertAll(batch);
         batch.clear();
+        // Yield so the UI can paint (critical on first iOS launch).
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      linesSinceYield++;
+      if (linesSinceYield >= 2000) {
+        linesSinceYield = 0;
+        await Future<void>.delayed(Duration.zero);
       }
     }
 
@@ -85,15 +91,19 @@ class LocationSeeder {
       await _dataSource.insertAll(batch);
     }
 
-    _indexCache.replace(
-      countries: countries.toList(),
-      statesByCountry: statesByCountry.map(
-        (key, value) => MapEntry(key, value.toList()),
-      ),
-    );
-    await _indexCache.saveToDisk();
+    if (!_indexCache.isLoaded) {
+      _indexCache.replace(
+        countries: countries.toList(),
+        statesByCountry: statesByCountry.map(
+          (key, value) => MapEntry(key, value.toList()),
+        ),
+      );
+      await _indexCache.saveToDisk();
+    }
     await ensureAliasLocations();
-    debugPrint('ALP LocationSeeder: Finished seeding ${countries.length} countries');
+    debugPrint(
+      'ALP LocationSeeder: Finished seeding ${countries.length} countries',
+    );
   }
 
   /// Adds common alternate spellings missing from older seed imports.

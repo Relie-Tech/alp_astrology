@@ -4,8 +4,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../shared/assets/alp_assets.dart';
+
 /// In-memory country/state index for fast dropdowns.
 class LocationIndexCache {
+  static const assetPath = 'assets/locations/location_index_v1.json';
+
   List<String> _countries = const [];
   Map<String, List<String>> _statesByCountry = const {};
   bool _loaded = false;
@@ -35,6 +39,17 @@ class LocationIndexCache {
     _loaded = true;
   }
 
+  /// Loads the bundled asset index (instant country/state pickers).
+  Future<bool> loadFromAsset() async {
+    try {
+      final raw = await AlpAssets.loadString(assetPath);
+      _applyDecoded(jsonDecode(raw) as Map<String, dynamic>);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Loads index from app documents, if present.
   Future<bool> loadFromDisk() async {
     if (kIsWeb) return false;
@@ -43,19 +58,9 @@ class LocationIndexCache {
       return false;
     }
 
-    final decoded = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-    final countries = (decoded['countries'] as List<dynamic>)
-        .map((entry) => entry as String)
-        .toList();
-    final statesRaw = decoded['statesByCountry'] as Map<String, dynamic>;
-    final statesByCountry = statesRaw.map(
-      (key, value) => MapEntry(
-        key,
-        (value as List<dynamic>).map((entry) => entry as String).toList(),
-      ),
-    );
-
-    replace(countries: countries, statesByCountry: statesByCountry);
+    final decoded =
+        jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    _applyDecoded(decoded);
     return true;
   }
 
@@ -68,6 +73,20 @@ class LocationIndexCache {
       'statesByCountry': _statesByCountry,
     };
     await file.writeAsString(jsonEncode(payload));
+  }
+
+  void _applyDecoded(Map<String, dynamic> decoded) {
+    final countries = (decoded['countries'] as List<dynamic>)
+        .map((entry) => entry as String)
+        .toList();
+    final statesRaw = decoded['statesByCountry'] as Map<String, dynamic>;
+    final statesByCountry = statesRaw.map(
+      (key, value) => MapEntry(
+        key,
+        (value as List<dynamic>).map((entry) => entry as String).toList(),
+      ),
+    );
+    replace(countries: countries, statesByCountry: statesByCountry);
   }
 
   Future<File> _indexFile() async {

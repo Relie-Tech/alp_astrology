@@ -255,6 +255,7 @@ class AlpFormDropdownField extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.enabled = true,
+    this.loading = false,
     this.dense = false,
     super.key,
   });
@@ -265,65 +266,70 @@ class AlpFormDropdownField extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool enabled;
+  final bool loading;
   final bool dense;
 
   @override
   Widget build(BuildContext context) {
     final display = value?.isNotEmpty == true ? value! : placeholder;
     final isPlaceholder = value?.isNotEmpty != true;
+    final canTap = enabled && !loading;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AlpFormLabel(text: label),
         const SizedBox(height: 6),
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: enabled ? onTap : null,
-            borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
-            child: Ink(
-              height: dense ? 44.0 : AlpFormLayout.fieldMinH,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: enabled
-                    ? AlpPremiumFormScope.fieldFill(context)
-                    : AlpPremiumFormScope.fieldFillDisabled(context),
-                borderRadius:
-                    BorderRadius.circular(AlpFormLayout.fieldRadius),
-                border: Border.all(
-                  color: AlpPremiumFormScope.borderColor(context),
-                ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: canTap ? onTap : null,
+          child: Container(
+            height: dense ? 44.0 : AlpFormLayout.fieldMinH,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: canTap
+                  ? AlpPremiumFormScope.fieldFill(context)
+                  : AlpPremiumFormScope.fieldFillDisabled(context),
+              borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
+              border: Border.all(
+                color: AlpPremiumFormScope.borderColor(context),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    icon,
-                    size: AlpFormLayout.iconSize,
-                    color: AlpPremiumFormScope.iconColor(context),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: AlpFormLayout.iconSize,
+                  color: AlpPremiumFormScope.iconColor(context),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    display,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.alpFont(TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isPlaceholder
+                          ? AlpBrandColors.textSecondary
+                              .withValues(alpha: 0.7)
+                          : AlpBrandColors.textPrimary,
+                    )),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      display,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.alpFont(TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: isPlaceholder
-                            ? AlpBrandColors.textSecondary
-                                .withValues(alpha: 0.7)
-                            : AlpBrandColors.textPrimary,
-                      )),
-                    ),
-                  ),
-                  Icon(
+                ),
+                if (loading)
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                else
+                  const Icon(
                     Icons.keyboard_arrow_down_rounded,
                     color: AlpBrandColors.textSecondary,
                   ),
-                ],
-              ),
+              ],
             ),
           ),
         ),

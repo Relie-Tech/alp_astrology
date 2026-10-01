@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/assets/alp_assets.dart';
 import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
+import '../../../location/presentation/providers/countries_provider.dart';
 import 'home_page.dart';
 
 /// Minimal premium splash — cream background, centred logo and tagline.
-class SplashPage extends StatefulWidget {
+class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
   @override
-  State<SplashPage> createState() => _SplashPageState();
+  ConsumerState<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> {
+class _SplashPageState extends ConsumerState<SplashPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Unlock country/state immediately; city DB continues in background.
+      ref.read(locationIndexProvider);
+      ref.read(locationStartupProvider);
+    });
     Future<void>.delayed(const Duration(milliseconds: 2200), _goHome);
   }
 

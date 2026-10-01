@@ -64,6 +64,7 @@ flutter:
     - assets/images/alp_logo.png
     - assets/images/founder.JPG
     - assets/locations/locations_seed.jsonl
+    - assets/locations/location_index_v1.json
     - assets/data/calendar/festivals_tn.json
     - assets/data/calendar/holidays_india.json
     - assets/data/calendar/muhurtham_days.json

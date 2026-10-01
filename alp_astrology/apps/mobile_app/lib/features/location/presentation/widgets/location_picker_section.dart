@@ -168,6 +168,15 @@ class LocationPickerSection extends ConsumerStatefulWidget {
 class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
   bool _showManualCascade = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Warm city DB in background while country/state use the fast index.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(locationStartupProvider);
+    });
+  }
+
   bool get _isEnglish => widget.isEnglish;
 
   Future<void> _openCitySearchSheet() async {
@@ -194,9 +203,13 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
     required String? current,
     required ValueChanged<String> onSelected,
   }) async {
+    if (options.isEmpty) {
+      return;
+    }
     final picked = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -447,20 +460,27 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
     SelectedLocationState selection,
     double fieldGap,
   ) {
+    final citiesReady = ref.watch(locationStartupProvider);
+    final indexLoading = countriesAsync.isLoading;
+    final indexError = countriesAsync.hasError;
+    final cityDbLoading = citiesReady.isLoading;
+
     final countryField = countriesAsync.when(
       loading: () => AlpFormDropdownField(
         label: _isEnglish ? 'Country' : 'நாடு',
         value: selection.country,
-        placeholder: _isEnglish ? 'Loading countries…' : 'ஏற்றப்படுகிறது…',
+        placeholder:
+            _isEnglish ? 'Loading countries…' : 'நாடுகள் ஏற்றப்படுகிறது…',
         icon: Icons.public_outlined,
         onTap: () {},
         enabled: false,
+        loading: true,
         dense: widget.compact,
       ),
       error: (_, __) => AlpFormDropdownField(
         label: _isEnglish ? 'Country' : 'நாடு',
         value: selection.country ?? 'India',
-        placeholder: 'India',
+        placeholder: _isEnglish ? 'Tap to pick fallback' : 'Fallback தேர்வு',
         icon: Icons.public_outlined,
         dense: widget.compact,
         onTap: () => _pickFromList(
@@ -503,19 +523,21 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
       loading: () => AlpFormDropdownField(
         label: _isEnglish ? 'State / Province' : 'மாநிலம்',
         value: selection.stateName,
-        placeholder: _isEnglish ? 'Loading states…' : 'ஏற்றப்படுகிறது…',
+        placeholder:
+            _isEnglish ? 'Loading states…' : 'மாநிலங்கள் ஏற்றப்படுகிறது…',
         icon: Icons.map_outlined,
         onTap: () {},
         enabled: false,
+        loading: true,
         dense: widget.compact,
       ),
       error: (_, __) => AlpFormDropdownField(
         label: _isEnglish ? 'State / Province' : 'மாநிலம்',
         value: selection.stateName,
-        placeholder: _isEnglish ? 'Select state' : 'மாநிலத்தைத் தேர்வு செய்யவும்',
+        placeholder: _isEnglish ? 'Unavailable' : 'கிடைக்கவில்லை',
         icon: Icons.map_outlined,
         onTap: () {},
-        enabled: selection.country != null,
+        enabled: false,
         dense: widget.compact,
       ),
       data: (states) => AlpFormDropdownField(
@@ -523,7 +545,7 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
         value: selection.stateName,
         placeholder: _isEnglish ? 'Select state' : 'மாநிலத்தைத் தேர்வு செய்யவும்',
         icon: Icons.map_outlined,
-        enabled: selection.country != null,
+        enabled: selection.country != null && !indexLoading,
         dense: widget.compact,
         onTap: selection.country == null
             ? () {}
@@ -540,28 +562,123 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
       ),
     );
 
-    if (widget.compact) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: countryField),
-            const SizedBox(width: 8),
-            Expanded(child: stateField),
-          ],
-        ),
-      );
-    }
-
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          countryField,
-          SizedBox(height: fieldGap),
-          stateField,
+          if (indexLoading ||
+              cityDbLoading ||
+              indexError ||
+              citiesReady.hasError)
+            _LocationStatusBanner(
+              isEnglish: _isEnglish,
+              indexLoading: indexLoading,
+              cityDbLoading: cityDbLoading && !indexLoading,
+              hasError: indexError || citiesReady.hasError,
+              onRetry: () {
+                ref.invalidate(locationIndexProvider);
+                ref.invalidate(locationStartupProvider);
+                ref.invalidate(countriesProvider);
+                if (selection.country != null) {
+                  ref.invalidate(statesProvider(selection.country!));
+                }
+              },
+            ),
+          if (widget.compact)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: countryField),
+                const SizedBox(width: 8),
+                Expanded(child: stateField),
+              ],
+            )
+          else ...[
+            countryField,
+            SizedBox(height: fieldGap),
+            stateField,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _LocationStatusBanner extends StatelessWidget {
+  const _LocationStatusBanner({
+    required this.isEnglish,
+    required this.indexLoading,
+    required this.cityDbLoading,
+    required this.hasError,
+    required this.onRetry,
+  });
+
+  final bool isEnglish;
+  final bool indexLoading;
+  final bool cityDbLoading;
+  final bool hasError;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final message = hasError
+        ? (isEnglish
+            ? 'Location list failed to load.'
+            : 'இடப் பட்டியல் ஏற்ற முடியவில்லை.')
+        : indexLoading
+            ? (isEnglish
+                ? 'Loading countries & states…'
+                : 'நாடு / மாநிலம் ஏற்றப்படுகிறது…')
+            : (isEnglish
+                ? 'Preparing city list in background…'
+                : 'நகரப் பட்டியல் பின்னணியில் தயாராகிறது…');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: hasError ? const Color(0xFFFFF1F0) : const Color(0xFFFFF8EF),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: hasError
+              ? const Color(0xFFFFC9C4)
+              : AlpBrandColors.primary.withValues(alpha: 0.25),
+        ),
+      ),
+      child: Row(
+        children: [
+          if (!hasError)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          else
+            Icon(Icons.error_outline, size: 18, color: Colors.red.shade700),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: context.alpFont(TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: hasError
+                    ? Colors.red.shade800
+                    : AlpBrandColors.textPrimary,
+              )),
+            ),
+          ),
+          if (hasError)
+            TextButton(
+              onPressed: onRetry,
+              child: Text(
+                isEnglish ? 'Retry' : 'மீண்டும்',
+                style: context.alpFont(const TextStyle(
+                  fontWeight: FontWeight.w700,
+                )),
+              ),
+            ),
         ],
       ),
     );

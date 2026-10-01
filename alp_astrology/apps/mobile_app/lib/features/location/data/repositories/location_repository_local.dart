@@ -19,6 +19,8 @@ class LocationRepositoryLocal implements LocationRepository {
   final LocationLocalDataSource _dataSource;
   final LocationIndexCache _indexCache;
   final LocationSeeder _seeder;
+  Future<void>? _indexReady;
+  Future<void>? _seedReady;
 
   @override
   Future<bool> isSeeded() async {
@@ -26,19 +28,57 @@ class LocationRepositoryLocal implements LocationRepository {
   }
 
   @override
-  Future<void> ensureSeeded() => _seeder.seedIfNeeded();
+  Future<void> ensureSeeded() {
+    return _seedReady ??= _seeder.seedIfNeeded();
+  }
+
+  /// Country/state dropdowns — uses bundled index, does not wait for city seed.
+  Future<void> ensureIndexReady() {
+    return _indexReady ??= _loadIndex();
+  }
+
+  Future<void> _loadIndex() async {
+    if (_indexCache.isLoaded) {
+      return;
+    }
+    if (await _indexCache.loadFromDisk()) {
+      return;
+    }
+    if (await _indexCache.loadFromAsset()) {
+      // Persist for next cold start without re-reading the asset.
+      await _indexCache.saveToDisk();
+      return;
+    }
+    await ensureSeeded();
+    if (_indexCache.isLoaded) {
+      return;
+    }
+    final countries = await _dataSource.getCountries();
+    if (countries.isEmpty) {
+      throw StateError(
+        'Location index could not be loaded from asset or database.',
+      );
+    }
+    final statesByCountry = <String, List<String>>{};
+    for (final country in countries) {
+      statesByCountry[country] = await _dataSource.getStates(country);
+    }
+    _indexCache.replace(
+      countries: countries,
+      statesByCountry: statesByCountry,
+    );
+    await _indexCache.saveToDisk();
+  }
 
   @override
   Future<List<String>> getCountries() async {
-    await ensureSeeded();
-    await _ensureIndexLoaded();
+    await ensureIndexReady();
     return _indexCache.countries;
   }
 
   @override
   Future<List<String>> getStates(String country) async {
-    await ensureSeeded();
-    await _ensureIndexLoaded();
+    await ensureIndexReady();
     final states = List<String>.from(_indexCache.statesFor(country));
     for (var index = 0; index < states.length; index++) {
       states[index] = LocationSearchUtils.displayStateName(states[index]);
@@ -87,27 +127,5 @@ class LocationRepositoryLocal implements LocationRepository {
       return null;
     }
     return LocationMapper.toDomain(row);
-  }
-
-  Future<void> _ensureIndexLoaded() async {
-    if (_indexCache.isLoaded) {
-      return;
-    }
-
-    final loaded = await _indexCache.loadFromDisk();
-    if (loaded) {
-      return;
-    }
-
-    final countries = await _dataSource.getCountries();
-    final statesByCountry = <String, List<String>>{};
-    for (final country in countries) {
-      statesByCountry[country] = await _dataSource.getStates(country);
-    }
-    _indexCache.replace(
-      countries: countries,
-      statesByCountry: statesByCountry,
-    );
-    await _indexCache.saveToDisk();
   }
 }

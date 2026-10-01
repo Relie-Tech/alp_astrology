@@ -29,6 +29,15 @@ abstract final class AlpAssets {
       return (package: null, found: false);
     }
   }
+
+  /// Loads a text asset from package or app root (same rules as [resolveAsset]).
+  static Future<String> loadString(String asset) async {
+    try {
+      return await rootBundle.loadString('packages/$packageName/$asset');
+    } catch (_) {
+      return rootBundle.loadString(asset);
+    }
+  }
 }
 
 /// ALP logo with automatic fallback for root vs direct app runs.
