@@ -195,17 +195,24 @@ class _HomePageState extends State<HomePage> {
                             SliverPadding(
                               padding: EdgeInsets.fromLTRB(pageH, 4, pageH, 0),
                               sliver: SliverToBoxAdapter(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    AlpHomeWelcome(isEnglish: isEnglish),
-                                    AlpHomeMenuGrid(
-                                      items: kAlpHomeMenuItems,
-                                      selectedId: _selectedMenuId,
-                                      onItemTap: _onMenuTap,
-                                      languageCode: languageCode,
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth: AlpResponsive.contentMaxWidth(context),
                                     ),
-                                  ],
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        AlpHomeWelcome(isEnglish: isEnglish),
+                                        AlpHomeMenuGrid(
+                                          items: kAlpHomeMenuItems,
+                                          selectedId: _selectedMenuId,
+                                          onItemTap: _onMenuTap,
+                                          languageCode: languageCode,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

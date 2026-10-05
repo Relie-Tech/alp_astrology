@@ -71,26 +71,30 @@ class LocationLocalDataSourceImpl implements LocationLocalDataSource {
       return const [];
     }
 
-    final stateFilters = LocationSearchUtils.expandStateFilter(state);
-    if (state == null || state.trim().isEmpty || stateFilters.isEmpty) {
-      return const [];
-    }
-
     final isar = await _isar();
     final seen = <String>{};
     final results = <LocationCollection>[];
 
+    final hasCountry = country.trim().isNotEmpty;
+    final hasState = state != null && state.trim().isNotEmpty;
+    final stateFilters =
+        hasState ? LocationSearchUtils.expandStateFilter(state) : const <String>[];
+
     Future<void> collect(String searchKey, String? stateFilter) async {
-      var query = isar.locationCollections
-          .filter()
-          .countryEqualTo(country, caseSensitive: false);
-
-      if (stateFilter != null && stateFilter.trim().isNotEmpty) {
-        query = query.stateEqualTo(stateFilter, caseSensitive: false);
-      }
-
-      final rows = await query
-          .citySearchStartsWith(searchKey, caseSensitive: false)
+      final rows = await (hasCountry
+              ? (stateFilter != null && stateFilter.trim().isNotEmpty
+                  ? isar.locationCollections
+                      .filter()
+                      .countryEqualTo(country, caseSensitive: false)
+                      .stateEqualTo(stateFilter, caseSensitive: false)
+                      .citySearchStartsWith(searchKey, caseSensitive: false)
+                  : isar.locationCollections
+                      .filter()
+                      .countryEqualTo(country, caseSensitive: false)
+                      .citySearchStartsWith(searchKey, caseSensitive: false))
+              : isar.locationCollections
+                  .filter()
+                  .citySearchStartsWith(searchKey, caseSensitive: false))
           .sortByCity()
           .limit(limit)
           .findAll();
@@ -102,15 +106,24 @@ class LocationLocalDataSourceImpl implements LocationLocalDataSource {
       }
     }
 
-    for (final stateFilter in stateFilters) {
-      for (final searchKey in keywords) {
-        await collect(searchKey, stateFilter);
+    if (hasState && stateFilters.isNotEmpty) {
+      for (final stateFilter in stateFilters) {
+        for (final searchKey in keywords) {
+          await collect(searchKey, stateFilter);
+          if (results.length >= limit) {
+            break;
+          }
+        }
         if (results.length >= limit) {
           break;
         }
       }
-      if (results.length >= limit) {
-        break;
+    } else {
+      for (final searchKey in keywords) {
+        await collect(searchKey, null);
+        if (results.length >= limit) {
+          break;
+        }
       }
     }
 

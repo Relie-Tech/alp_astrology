@@ -6,6 +6,9 @@ class SwephNativeLibraryLocator {
 
   /// Returns the first existing `sweph` library path, or `null` when not found.
   static String? locate() {
+    final isWeb = identical(0, 0.0);
+    if (isWeb) return null;
+    
     if (!Platform.isWindows && !Platform.isLinux && !Platform.isMacOS) {
       return null;
     }

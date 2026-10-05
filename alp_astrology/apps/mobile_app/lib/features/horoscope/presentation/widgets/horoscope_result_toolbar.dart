@@ -7,7 +7,7 @@ import '../../../../theme/alp_typography.dart';
 import '../../domain/entities/birth_details.dart';
 
 /// Control strip for birth details and dasha reference date/time.
-class HoroscopeResultToolbar extends StatelessWidget {
+class HoroscopeResultToolbar extends StatefulWidget {
   const HoroscopeResultToolbar({
     required this.birthDetails,
     required this.eventMoment,
@@ -16,6 +16,7 @@ class HoroscopeResultToolbar extends StatelessWidget {
     this.canCorrectBirthTime = false,
     this.onBirthTimeChanged,
     this.onBirthTimeCorrectionLocked,
+    this.initiallyExpanded = false,
     super.key,
   });
 
@@ -28,18 +29,32 @@ class HoroscopeResultToolbar extends StatelessWidget {
   final bool canCorrectBirthTime;
   final ValueChanged<DateTime>? onBirthTimeChanged;
   final VoidCallback? onBirthTimeCorrectionLocked;
+  final bool initiallyExpanded;
 
+  @override
+  State<HoroscopeResultToolbar> createState() => _HoroscopeResultToolbarState();
+}
+
+class _HoroscopeResultToolbarState extends State<HoroscopeResultToolbar> {
   static final _birthDateFormat = DateFormat('dd-MM-yyyy');
   static final _eventDateFormat = DateFormat('dd-MM-yyyy');
   static final _timeFormat = DateFormat('HH:mm:ss');
 
+  late bool _isExpanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _isExpanded = widget.initiallyExpanded;
+  }
+
   Future<void> _pickEventDate(BuildContext context) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: eventMoment,
+      initialDate: widget.eventMoment,
       firstDate: DateTime(1900),
       lastDate: DateTime(2100),
-      helpText: isEnglish ? 'Reference date' : 'குறிப்பு தேதி',
+      helpText: widget.isEnglish ? 'Reference date' : 'குறிப்பு தேதி',
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -55,14 +70,14 @@ class HoroscopeResultToolbar extends StatelessWidget {
     if (picked == null) {
       return;
     }
-    onEventChanged(
+    widget.onEventChanged(
       DateTime(
         picked.year,
         picked.month,
         picked.day,
-        eventMoment.hour,
-        eventMoment.minute,
-        eventMoment.second,
+        widget.eventMoment.hour,
+        widget.eventMoment.minute,
+        widget.eventMoment.second,
       ),
     );
   }
@@ -70,20 +85,20 @@ class HoroscopeResultToolbar extends StatelessWidget {
   Future<void> _pickEventTime(BuildContext context) async {
     final picked = await AlpTimeWithSecondsPicker.show(
       context,
-      hour: eventMoment.hour,
-      minute: eventMoment.minute,
-      second: eventMoment.second,
-      isEnglish: isEnglish,
-      title: isEnglish ? 'Reference time' : 'குறிப்பு நேரம்',
+      hour: widget.eventMoment.hour,
+      minute: widget.eventMoment.minute,
+      second: widget.eventMoment.second,
+      isEnglish: widget.isEnglish,
+      title: widget.isEnglish ? 'Reference time' : 'குறிப்பு நேரம்',
     );
     if (picked == null) {
       return;
     }
-    onEventChanged(
+    widget.onEventChanged(
       DateTime(
-        eventMoment.year,
-        eventMoment.month,
-        eventMoment.day,
+        widget.eventMoment.year,
+        widget.eventMoment.month,
+        widget.eventMoment.day,
         picked.hour,
         picked.minute,
         picked.second,
@@ -92,23 +107,23 @@ class HoroscopeResultToolbar extends StatelessWidget {
   }
 
   Future<void> _pickBirthTime(BuildContext context) async {
-    if (!canCorrectBirthTime) {
-      onBirthTimeCorrectionLocked?.call();
+    if (!widget.canCorrectBirthTime) {
+      widget.onBirthTimeCorrectionLocked?.call();
       return;
     }
-    final birthDateTime = birthDetails.dateTimeOfBirth;
+    final birthDateTime = widget.birthDetails.dateTimeOfBirth;
     final picked = await AlpTimeWithSecondsPicker.show(
       context,
       hour: birthDateTime.hour,
       minute: birthDateTime.minute,
       second: birthDateTime.second,
-      isEnglish: isEnglish,
-      title: isEnglish ? 'Correct birth time' : 'பிறப்பு நேர திருத்தம்',
+      isEnglish: widget.isEnglish,
+      title: widget.isEnglish ? 'Correct birth time' : 'பிறப்பு நேர திருத்தம்',
     );
     if (picked == null) {
       return;
     }
-    onBirthTimeChanged?.call(
+    widget.onBirthTimeChanged?.call(
       DateTime(
         birthDateTime.year,
         birthDateTime.month,
@@ -122,11 +137,93 @@ class HoroscopeResultToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEnglish = widget.isEnglish;
     final labelFont = AlpTypography.forLanguage(isEnglish: isEnglish);
-    final birthDateTime = birthDetails.dateTimeOfBirth;
+    final birthDateTime = widget.birthDetails.dateTimeOfBirth;
     final birthTimeEditable =
-        canCorrectBirthTime || onBirthTimeCorrectionLocked != null;
+        widget.canCorrectBirthTime || widget.onBirthTimeCorrectionLocked != null;
 
+    // 1. Compact HUD view (Single Row - saves ~95px viewport height for the chart!)
+    if (!_isExpanded) {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
+          ),
+          boxShadow: AlpBrandColors.homeCardShadow,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: AlpBrandColors.homeCream,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AlpBrandColors.homeGoldBorder),
+              ),
+              child: const Icon(
+                Icons.event_note_rounded,
+                size: 18,
+                color: AlpBrandColors.homeGold,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    widget.birthDetails.city.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: labelFont.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AlpBrandColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    '${isEnglish ? "Transit" : "கோச்சாரம்"}: ${_eventDateFormat.format(widget.eventMoment)} ${_timeFormat.format(widget.eventMoment)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: labelFont.copyWith(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w500,
+                      color: AlpBrandColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _ActionButton(
+              label: isEnglish ? 'Now' : 'இப்போது',
+              onTap: () => widget.onEventChanged(DateTime.now()),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              icon: const Icon(
+                Icons.expand_more_rounded,
+                size: 22,
+                color: AlpBrandColors.homeGold,
+              ),
+              tooltip: isEnglish ? 'Expand controls' : 'அமைப்புகள் விரிவாக்கு',
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              onPressed: () => setState(() => _isExpanded = true),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // 2. Full expanded controls view
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -136,10 +233,50 @@ class HoroscopeResultToolbar extends StatelessWidget {
         ),
         boxShadow: AlpBrandColors.homeCardShadow,
       ),
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Row(
+            children: [
+              Text(
+                isEnglish ? 'Birth & Event Settings' : 'பிறப்பு & நிகழ்வு அமைப்புகள்',
+                style: labelFont.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AlpBrandColors.homeGold,
+                ),
+              ),
+              const Spacer(),
+              InkWell(
+                onTap: () => setState(() => _isExpanded = false),
+                borderRadius: BorderRadius.circular(4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        isEnglish ? 'Compact' : 'சுருக்கு',
+                        style: labelFont.copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: AlpBrandColors.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.expand_less_rounded,
+                        size: 18,
+                        color: AlpBrandColors.homeGold,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           _ToolbarRow(
             label: isEnglish ? 'Birth Details:' : 'பிறப்பு விவரம்:',
             labelFont: labelFont,
@@ -169,7 +306,7 @@ class HoroscopeResultToolbar extends StatelessWidget {
             children: [
               Expanded(
                 child: _PlaceField(
-                  text: birthDetails.city.toUpperCase(),
+                  text: widget.birthDetails.city.toUpperCase(),
                   isEnglish: isEnglish,
                 ),
               ),
@@ -182,7 +319,7 @@ class HoroscopeResultToolbar extends StatelessWidget {
             children: [
               Expanded(
                 child: _ValueChip(
-                  text: _eventDateFormat.format(eventMoment),
+                  text: _eventDateFormat.format(widget.eventMoment),
                   style: _ChipStyle.transit,
                   onTap: () => _pickEventDate(context),
                 ),
@@ -190,7 +327,7 @@ class HoroscopeResultToolbar extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: _ValueChip(
-                  text: _timeFormat.format(eventMoment),
+                  text: _timeFormat.format(widget.eventMoment),
                   style: _ChipStyle.transit,
                   onTap: () => _pickEventTime(context),
                 ),
@@ -198,7 +335,7 @@ class HoroscopeResultToolbar extends StatelessWidget {
               const SizedBox(width: 6),
               _ActionButton(
                 label: isEnglish ? 'Now' : 'தற்போது',
-                onTap: () => onEventChanged(DateTime.now()),
+                onTap: () => widget.onEventChanged(DateTime.now()),
               ),
             ],
           ),

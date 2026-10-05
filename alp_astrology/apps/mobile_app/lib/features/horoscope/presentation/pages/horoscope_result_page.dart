@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:alp_mobile_app/theme/alp_typography.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,6 +29,7 @@ import '../screens/horoscope_rule4_tab.dart';
 import '../screens/horoscope_rule5_tab.dart';
 import '../screens/horoscope_notes_tab.dart';
 import '../services/horoscope_share_service.dart';
+import '../services/horoscope_pdf_service.dart';
 import '../widgets/horoscope_charts_summary_strip.dart';
 import '../widgets/horoscope_alp_navigation_strip.dart';
 import '../widgets/horoscope_result_toolbar.dart';
@@ -101,10 +103,14 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
             return Scaffold(
               backgroundColor: AlpBrandColors.homeCream,
               appBar: AlpGradientAppBar(
-                title: isEnglish ? 'Horoscope Result' : 'ஜாதக முடிவு',
+                title: isEnglish ? 'ALP Ephemeris Result' : 'ஜாதக முடிவு',
                 showShare: canShare,
+                showPrint: canShare,
                 onShare: canShare
                     ? () => _bodyKey.currentState?.shareKundaliReport()
+                    : null,
+                onPrint: canShare
+                    ? () => _bodyKey.currentState?.printKundaliReport()
                     : null,
               ),
               body: AlpResponsiveScreen(
@@ -115,6 +121,7 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
                     resultAsync.when(
                       loading: () => Center(
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const CircularProgressIndicator(
@@ -123,7 +130,7 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
                             const SizedBox(height: 16),
                             Text(
                               isEnglish
-                                  ? 'Calculating horoscope…'
+                                  ? 'Calculating ephemeris…'
                                   : 'ஜாதகம் கணக்கிடப்படுகிறது…',
                               style: context.alpFont(TextStyle(
                                 fontSize: 14,
@@ -241,6 +248,9 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   }
 
   void _onTabControllerTick() {
+    if (_tabController.indexIsChanging) {
+      HapticFeedback.selectionClick();
+    }
     if (mounted) {
       setState(() {});
     }
@@ -329,6 +339,19 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   Future<void> shareKundaliReport() async {
     final result = _cachedEventResult ?? widget.result;
     await HoroscopeShareService.shareKundaliReport(
+      context: context,
+      result: result,
+      birthDetails: widget.birthDetails,
+      eventMoment: _contentEventMoment.value,
+      isEnglish: widget.isEnglish,
+      showRasiPlanetDegrees: widget.isPaid,
+      showAlpDurationRanges: widget.isPaid,
+    );
+  }
+
+  Future<void> printKundaliReport() async {
+    final result = _cachedEventResult ?? widget.result;
+    await HoroscopePdfService.printKundaliReport(
       context: context,
       result: result,
       birthDetails: widget.birthDetails,
@@ -458,82 +481,158 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     ];
 
     final index = _tabController.index.clamp(0, _tabCount - 1);
+    final isWideStudio = AlpResponsive.isWideStudio(context);
 
+    final toolbarAndNav = ValueListenableBuilder<DateTime>(
+      valueListenable: _navEventMoment,
+      builder: (context, navMoment, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AlpResponsive.pageHorizontalPadding(context),
+                8,
+                AlpResponsive.pageHorizontalPadding(context),
+                6,
+              ),
+              child: HoroscopeResultToolbar(
+                birthDetails: widget.birthDetails,
+                eventMoment: navMoment,
+                isEnglish: isEnglish,
+                canCorrectBirthTime: widget.isPaid,
+                onBirthTimeChanged: widget.onBirthTimeChanged,
+                onBirthTimeCorrectionLocked: widget.onBirthTimeCorrectionLocked,
+                onEventChanged: _onEventMomentChanged,
+              ),
+            ),
+            HoroscopeAlpNavigationStrip(
+              result: widget.result,
+              birthDetails: widget.birthDetails,
+              eventMoment: navMoment,
+              isEnglish: isEnglish,
+              onEventChanged: _onEventMomentChanged,
+            ),
+          ],
+        );
+      },
+    );
+
+    final tabBarContainer = Container(
+      margin: EdgeInsets.symmetric(
+        horizontal: isWideStudio ? 0 : AlpFormLayout.pageH,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.9),
+        ),
+        boxShadow: AlpBrandColors.homeCardShadow,
+      ),
+      child: TabBar(
+        controller: _tabController,
+        isScrollable: true,
+        tabAlignment: TabAlignment.start,
+        dividerColor: Colors.transparent,
+        indicatorSize: TabBarIndicatorSize.tab,
+        indicator: BoxDecoration(
+          gradient: AlpBrandColors.homeGoldGradient,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        indicatorPadding: const EdgeInsets.symmetric(
+          horizontal: 4,
+          vertical: 6,
+        ),
+        labelColor: Colors.white,
+        unselectedLabelColor: AlpBrandColors.textSecondary,
+        labelStyle: context.alpFont(const TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
+        )),
+        unselectedLabelStyle: context.alpFont(const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        )),
+        tabs: tabs,
+      ),
+    );
+
+    if (isWideStudio) {
+      // In Wide Studio mode, left pane displays the South Indian chart permanently.
+      // Right pane displays the selected analytical tab (defaults to Dasha if Kundali is selected).
+      final rightIndex = (index == 0) ? 2 : index;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          toolbarAndNav,
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AlpResponsive.pageHorizontalPadding(context) * 0.75,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Left Studio Pane: South Indian Chart & Coordinates
+                  Expanded(
+                    flex: 11,
+                    child: _ChartsTab(
+                      result: result,
+                      birthDetails: widget.birthDetails,
+                      eventMoment: contentMoment,
+                      isEnglish: isEnglish,
+                      showRasiPlanetDegrees: isPaid,
+                      showAlpDurationRanges: isPaid,
+                      useDesktopRasiChart: true,
+                      scrollController: _chartsScrollController,
+                      onDashaTap: _openDashaTab,
+                      onAlpDashaTap: () =>
+                          _openAlpDashaPage(result, contentMoment),
+                    ),
+                  ),
+                  const SizedBox(width: 18),
+                  // Right Studio Pane: Dasha, Panchangam, Rules 1-5 Matrix
+                  Expanded(
+                    flex: 10,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        tabBarContainer,
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: KeyedSubtree(
+                            key: ValueKey<String>(
+                              '$rightIndex-${contentMoment.millisecondsSinceEpoch}',
+                            ),
+                            child: _tabAt(
+                              index: rightIndex,
+                              result: result,
+                              eventMoment: contentMoment,
+                              isEnglish: isEnglish,
+                              isPaid: isPaid,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Default Mobile Viewport Layout
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ValueListenableBuilder<DateTime>(
-          valueListenable: _navEventMoment,
-          builder: (context, navMoment, _) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AlpFormLayout.pageH,
-                    8,
-                    AlpFormLayout.pageH,
-                    6,
-                  ),
-                  child: HoroscopeResultToolbar(
-                    birthDetails: widget.birthDetails,
-                    eventMoment: navMoment,
-                    isEnglish: isEnglish,
-                    canCorrectBirthTime: widget.isPaid,
-                    onBirthTimeChanged: widget.onBirthTimeChanged,
-                    onBirthTimeCorrectionLocked:
-                        widget.onBirthTimeCorrectionLocked,
-                    onEventChanged: _onEventMomentChanged,
-                  ),
-                ),
-                HoroscopeAlpNavigationStrip(
-                  result: widget.result,
-                  birthDetails: widget.birthDetails,
-                  eventMoment: navMoment,
-                  isEnglish: isEnglish,
-                  onEventChanged: _onEventMomentChanged,
-                ),
-              ],
-            );
-          },
-        ),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: AlpFormLayout.pageH),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.9),
-            ),
-            boxShadow: AlpBrandColors.homeCardShadow,
-          ),
-          child: TabBar(
-            controller: _tabController,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            dividerColor: Colors.transparent,
-            indicatorSize: TabBarIndicatorSize.tab,
-            indicator: BoxDecoration(
-              gradient: AlpBrandColors.homeGoldGradient,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            indicatorPadding: const EdgeInsets.symmetric(
-              horizontal: 4,
-              vertical: 6,
-            ),
-            labelColor: Colors.white,
-            unselectedLabelColor: AlpBrandColors.homeGold,
-            labelStyle: context.alpFont(TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            )),
-            unselectedLabelStyle: context.alpFont(TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            )),
-            tabs: tabs,
-          ),
-        ),
+        toolbarAndNav,
+        tabBarContainer,
         Expanded(
           child: KeyedSubtree(
             key: ValueKey<String>(
@@ -552,6 +651,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     );
   }
 }
+
 
 class _ChartsTab extends StatelessWidget {
   const _ChartsTab({

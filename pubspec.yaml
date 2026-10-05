@@ -36,3 +36,11 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - alp_astrology/apps/mobile_app/assets/images/alp_logo.png
+    - alp_astrology/apps/mobile_app/assets/images/founder.JPG
+    - alp_astrology/apps/mobile_app/assets/locations/locations_seed.jsonl
+    - alp_astrology/apps/mobile_app/assets/data/calendar/festivals_tn.json
+    - alp_astrology/apps/mobile_app/assets/data/calendar/holidays_india.json
+    - alp_astrology/apps/mobile_app/assets/data/calendar/muhurtham_days.json
+    - alp_astrology/apps/mobile_app/assets/data/arp/dasha_rasi_map.json

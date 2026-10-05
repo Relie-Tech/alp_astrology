@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screenshot 5 - Vedic Ephemeris</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body {
+    width: 1290px;
+    height: 2796px;
+    background: radial-gradient(circle at 50% 15%, #2B1508 0%, #150A04 45%, #0B0502 100%);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .orbit-1 {
+    position: absolute;
+    width: 1500px;
+    height: 1500px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(253, 185, 55, 0.15);
+    top: -450px;
+    pointer-events: none;
+  }
+  .orbit-2 {
+    position: absolute;
+    width: 950px;
+    height: 950px;
+    border-radius: 50%;
+    border: 1px solid rgba(224, 86, 21, 0.2);
+    top: -220px;
+    pointer-events: none;
+  }
+  
+  .marketing-header {
+    width: 100%;
+    padding: 120px 80px 40px 80px;
+    text-align: center;
+    z-index: 10;
+  }
+  .pill-badge {
+    display: inline-block;
+    padding: 12px 30px;
+    background: rgba(253, 185, 55, 0.12);
+    border: 1.5px solid rgba(253, 185, 55, 0.55);
+    border-radius: 30px;
+    color: #FDB937;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .main-headline {
+    font-size: 76px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #FFFFFF;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 25px rgba(0,0,0,0.6);
+  }
+  .highlight-gold {
+    background: linear-gradient(135deg, #FFF0B3 0%, #FDB937 45%, #E05615 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sub-headline {
+    font-size: 33px;
+    font-weight: 400;
+    color: #D6CAB8;
+    line-height: 1.35;
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+  
+  .device-frame {
+    width: 980px;
+    height: 2080px;
+    background: #FAF9F6;
+    border-radius: 68px;
+    border: 14px solid #382C24;
+    box-shadow: 
+      0 0 0 3px #1F1712,
+      0 50px 130px rgba(0, 0, 0, 0.9),
+      0 0 100px rgba(224, 86, 21, 0.3);
+    position: relative;
+    overflow: hidden;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .dynamic-island {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 250px;
+    height: 56px;
+    background: #000000;
+    border-radius: 28px;
+    z-index: 100;
+  }
+  
+  .status-bar {
+    height: 90px;
+    padding: 24px 60px 0 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 26px;
+    font-weight: 600;
+    color: #1A1A1A;
+    z-index: 90;
+  }
+  
+  .app-content {
+    flex: 1;
+    background: #FAF9F6;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 36px 30px 36px;
+  }
+  
+  .app-topbar {
+    background: #FFFFFF;
+    border: 1.5px solid #F0E6D8;
+    border-radius: 24px;
+    padding: 18px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+  }
+  .app-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1F1A17;
+  }
+  .refresh-pill {
+    background: #FDF4E7;
+    border: 1.5px solid #F9CCA4;
+    color: #E05615;
+    padding: 6px 16px;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  
+  .epoch-card {
+    background: #FFFDF8;
+    border: 1.5px solid #EEDBC8;
+    border-radius: 20px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .epoch-item {
+    font-size: 18px;
+    color: #7A624E;
+    font-weight: 600;
+  }
+  .epoch-item strong {
+    color: #2D1A0C;
+  }
+  
+  .tab-bar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 12px 0;
+    text-align: center;
+    border-radius: 14px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #736457;
+    background: #EFE8DE;
+  }
+  .tab-btn.active {
+    background: #2D1A0C;
+    color: #FFE082;
+  }
+  
+  .transit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin-bottom: 18px;
+  }
+  .transit-card {
+    background: #FFFFFF;
+    border: 1.5px solid #F0E6D8;
+    border-radius: 20px;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(180, 140, 100, 0.05);
+  }
+  .transit-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .planet-symbol {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: #FAF5EE;
+    border: 1.5px solid #E5D5C2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+  }
+  .planet-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: #1F1A17;
+    margin-bottom: 2px;
+  }
+  .ingress-time {
+    font-size: 17px;
+    color: #8C7867;
+    font-weight: 500;
+  }
+  
+  .transit-right {
+    text-align: right;
+  }
+  .degree-val {
+    font-size: 21px;
+    font-weight: 800;
+    color: #E05615;
+    margin-bottom: 2px;
+  }
+  .sign-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    background: #F5EFEB;
+    color: #5C4332;
+  }
+  .retro-badge {
+    background: #F3E5F5;
+    color: #7B1FA2;
+    border: 1px solid #CE93D8;
+  }
+  
+  .bottom-info-card {
+    background: #FFFFFF;
+    border: 1.5px solid #EADCCB;
+    border-radius: 18px;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #7A624E;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  .home-indicator {
+    width: 320px;
+    height: 6px;
+    background: #000000;
+    border-radius: 3px;
+    margin: 16px auto 6px auto;
+  }
+</style>
+</head>
+<body>
+  <div class="orbit-1"></div>
+  <div class="orbit-2"></div>
+  
+  <div class="marketing-header">
+    <div class="pill-badge">SWISS EPHEMERIS ACCURACY</div>
+    <h1 class="main-headline">Vedic Ephemeris &amp; <br><span class="highlight-gold">Planetary Transits</span></h1>
+    <p class="sub-headline">Real-time planetary longitude, retrograde stations, and ingress timings</p>
+  </div>
+  
+  <div class="device-frame">
+    <div class="dynamic-island"></div>
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>●●● 5G &nbsp; 100%</span>
+    </div>
+    
+    <div class="app-content">
+      <div class="app-topbar">
+        <div class="app-title">Planetary Transit Data</div>
+        <div class="refresh-pill">🔄 Live Sync</div>
+      </div>
+      
+      <div class="epoch-card">
+        <div class="epoch-item">Ayanamsa: <strong>Lahiri (Chitrapaksha)</strong></div>
+        <div class="epoch-item">Epoch: <strong>J2000.0</strong></div>
+      </div>
+      
+      <div class="tab-bar">
+        <div class="tab-btn active">Ingress Table</div>
+        <div class="tab-btn">Transit Calendar</div>
+        <div class="tab-btn">Retrogrades</div>
+      </div>
+      
+      <div class="transit-list">
+        <!-- Sun -->
+        <div class="transit-card">
+          <div class="transit-left">
+            <div class="planet-symbol">☀️</div>
+            <div>
+              <div class="planet-name">Sun (Surya)</div>
+              <div class="ingress-time">Ingress: 17-Sep 07:05:12</div>
+            </div>
+          </div>
+          <div class="transit-right">
+            <div class="degree-val">00° 24' 55"</div>
+            <div class="sign-tag">Simha → Kanni</div>
+          </div>
+        </div>
+        
+        <!-- Moon -->
+        <div class="transit-card">
+          <div class="transit-left">
+            <div class="planet-symbol">🌙</div>
+            <div>
+              <div class="planet-name">Moon (Chandra)</div>
+              <div class="ingress-time">Ingress: 03-Sep 07:17:06</div>
+            </div>
+          </div>
+          <div class="transit-right">
+            <div class="degree-val">18° 50' 11"</div>
+            <div class="sign-tag">Vrishabha</div>
+          </div>
+        </div>
+        
+        <!-- Mars -->
+        <div class="transit-card">
+          <div class="transit-left">
+            <div class="planet-symbol">♂️</div>
+            <div>
+              <div class="planet-name">Mars (Sevvai)</div>
+              <div class="ingress-time">Ingress: 20-Oct 22:12:48</div>
+            </div>
+          </div>
+          <div class="transit-right">
+            <div class="degree-val">22° 12' 04"</div>
+            <div class="sign-tag">Mithuna</div>
+          </div>
+        </div>
+        
+        <!-- Mercury (Retrograde) -->
+        <div class="transit-card">
+          <div class="transit-left">
+            <div class="planet-symbol">☿️</div>
+            <div>
+              <div class="planet-name">Mercury (Budha)</div>
+              <div class="ingress-time">Station: 08-Oct 15:42:10</div>
+            </div>
+          </div>
+          <div class="transit-right">
+            <div class="degree-val" style="color: #7B1FA2;">02° 14' 30"</div>
+            <div class="sign-tag retro-badge">RETROGRADE (R)</div>
+          </div>
+        </div>
+        
+        <!-- Jupiter -->
+        <div class="transit-card">
+          <div class="transit-left">
+            <div class="planet-symbol">♃</div>
+            <div>
+              <div class="planet-name">Jupiter (Guru)</div>
+              <div class="ingress-time">Station: 14-May 09:18:22</div>
+            </div>
+          </div>
+          <div class="transit-right">
+            <div class="degree-val">14° 35' 18"</div>
+            <div class="sign-tag">Vrishabha</div>
+          </div>
+        </div>
+        
+        <!-- Venus -->
+        <div class="transit-card">
+          <div class="transit-left">
+            <div class="planet-symbol">♀️</div>
+            <div>
+              <div class="planet-name">Venus (Sukra)</div>
+              <div class="ingress-time">Ingress: 13-Oct 19:40:05</div>
+            </div>
+          </div>
+          <div class="transit-right">
+            <div class="degree-val">08° 30' 40"</div>
+            <div class="sign-tag">Thulam</div>
+          </div>
+        </div>
+        
+        <!-- Saturn (Retrograde) -->
+        <div class="transit-card">
+          <div class="transit-left">
+            <div class="planet-symbol">♄</div>
+            <div>
+              <div class="planet-name">Saturn (Sani)</div>
+              <div class="ingress-time">Station: 29-Jun 12:45:00</div>
+            </div>
+          </div>
+          <div class="transit-right">
+            <div class="degree-val" style="color: #7B1FA2;">15° 40' 12"</div>
+            <div class="sign-tag retro-badge">RETROGRADE (R)</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="bottom-info-card">
+        <span>🛰️ NASA JPL DE406 Core</span>
+        <span>🌐 Sub-Arcsecond Precision</span>
+      </div>
+      
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</body>
+</html>

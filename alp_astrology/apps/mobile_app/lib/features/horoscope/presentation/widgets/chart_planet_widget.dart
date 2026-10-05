@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/alp_brand_text.dart';
+import '../../../../theme/alp_brand_colors.dart';
 import '../models/chart_display_style.dart';
 import '../models/chart_planet.dart';
 
@@ -65,17 +66,46 @@ class ChartPlanetWidget extends StatelessWidget {
     final degreeText =
         showDegrees && !isDesktop ? planet.degreeLabel() : null;
 
-    if (planet.name == gradientPlanetName) {
-      return _gradientLabel(label, mainStyle, degreeText, baseFontSize);
-    }
-
     if (planet.name == 'ALP' ||
         planet.name == 'ARP' ||
-        planet.name == 'AB') {
-      return Text(
-        label,
-        textAlign: TextAlign.center,
-        style: mainStyle.copyWith(fontWeight: FontWeight.w800),
+        planet.name == 'AB' ||
+        planet.name == gradientPlanetName) {
+      return Container(
+        margin: const EdgeInsets.symmetric(vertical: 1),
+        padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1),
+        decoration: BoxDecoration(
+          color: AlpBrandColors.homeGold.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(
+            color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
+            width: 0.9,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AlpGradientText(
+              text: planet.name == 'ALP' || planet.name == 'ARP' || planet.name == 'AB'
+                  ? label
+                  : label,
+              style: mainStyle.copyWith(
+                fontWeight: FontWeight.w800,
+                color: AlpBrandColors.primary,
+                letterSpacing: 0.2,
+              ),
+            ),
+            if (degreeText != null)
+              Text(
+                ' $degreeText',
+                style: mainStyle.copyWith(
+                  fontSize: baseFontSize - 1.5,
+                  fontWeight: FontWeight.w600,
+                  color: AlpBrandColors.textPrimary,
+                ),
+              ),
+          ],
+        ),
       );
     }
 
@@ -87,6 +117,7 @@ class ChartPlanetWidget extends StatelessWidget {
           style: mainStyle,
           degreeText: degreeText,
           baseFontSize: baseFontSize,
+          isDesktop: isDesktop,
         ),
       ),
     );
@@ -97,8 +128,39 @@ class ChartPlanetWidget extends StatelessWidget {
     required TextStyle style,
     required String? degreeText,
     required double baseFontSize,
+    required bool isDesktop,
   }) {
-    final spans = <InlineSpan>[TextSpan(text: label, style: style)];
+    final spans = <InlineSpan>[];
+
+    // If planet is retrograde and not lagna, style the (R) / (வ) badge
+    if (planet.isRetrograde && !planet.isLagna) {
+      final baseText = label.replaceAll('(R)', '').replaceAll('+', '');
+      spans.add(TextSpan(text: baseText, style: style));
+      spans.add(
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: Container(
+            margin: const EdgeInsets.only(left: 1.5),
+            padding: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 0.5),
+            decoration: BoxDecoration(
+              color: AlpBrandColors.statusRetrograde.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: Text(
+              isDesktop ? '+' : (useTamil ? 'வ' : 'R'),
+              style: TextStyle(
+                fontSize: baseFontSize - 2.8,
+                fontWeight: FontWeight.w800,
+                color: AlpBrandColors.statusRetrograde,
+                height: 1,
+              ),
+            ),
+          ),
+        ),
+      );
+    } else {
+      spans.add(TextSpan(text: label, style: style));
+    }
 
     if (degreeText != null) {
       spans.add(
@@ -118,32 +180,5 @@ class ChartPlanetWidget extends StatelessWidget {
     }
 
     return spans;
-  }
-
-  Widget _gradientLabel(
-    String label,
-    TextStyle style,
-    String? degreeText,
-    double baseFontSize,
-  ) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        AlpGradientText(
-          text: label,
-          style: style.copyWith(fontWeight: FontWeight.w800),
-        ),
-        if (degreeText != null)
-          Text(
-            ' $degreeText',
-            style: style.copyWith(
-              fontSize: baseFontSize - 1.5,
-              fontWeight: FontWeight.w500,
-              color: Colors.black.withValues(alpha: 0.82),
-            ),
-          ),
-      ],
-    );
   }
 }

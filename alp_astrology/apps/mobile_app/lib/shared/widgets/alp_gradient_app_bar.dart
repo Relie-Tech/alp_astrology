@@ -11,7 +11,9 @@ class AlpGradientAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.bottom,
     this.showShare = false,
+    this.showPrint = false,
     this.onShare,
+    this.onPrint,
     super.key,
   });
 
@@ -19,7 +21,9 @@ class AlpGradientAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
   final bool showShare;
+  final bool showPrint;
   final VoidCallback? onShare;
+  final VoidCallback? onPrint;
 
   @override
   Size get preferredSize =>
@@ -50,6 +54,12 @@ class AlpGradientAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           actions: [
+            if (showPrint)
+              IconButton(
+                icon: const Icon(Icons.print_outlined),
+                onPressed: onPrint,
+                tooltip: 'Print',
+              ),
             if (showShare)
               IconButton(
                 icon: const Icon(Icons.share_outlined),

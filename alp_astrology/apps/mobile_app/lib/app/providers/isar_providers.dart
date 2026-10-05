@@ -2,8 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:alp_database/alp_database.dart';
 import '../../core/database/isar/isar_database_impl.dart';
+import 'package:flutter/foundation.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import '../../features/client_management/data/datasources/client_local_datasource.dart';
 import '../../features/client_management/data/datasources/client_local_datasource_impl.dart';
+import '../../core/database/hive_web/client_hive_datasource.dart';
+import '../../core/database/hive_web/location_hive_datasource.dart';
+import '../../core/database/hive_web/horoscope_notes_hive_datasource.dart';
 import '../../features/client_management/data/repositories/client_management_repository_local.dart';
 import '../../features/location/data/datasources/location_local_datasource.dart';
 import '../../features/location/data/datasources/location_local_datasource_impl.dart';
@@ -28,8 +33,8 @@ final isarDatabaseProvider = Provider<IsarDatabase>((ref) {
   );
 });
 
-/// Client local datasource provider.
 final clientLocalDataSourceProvider = Provider<ClientLocalDataSource>((ref) {
+  if (kIsWeb) return ClientHiveDataSourceImpl();
   return ClientLocalDataSourceImpl(ref.watch(isarDatabaseProvider));
 });
 
@@ -62,9 +67,11 @@ final locationIndexCacheProvider = Provider<LocationIndexCache>(
   (ref) => LocationIndexCache(),
 );
 
-/// Location local datasource provider.
 final locationLocalDataSourceProvider = Provider<LocationLocalDataSource>(
-  (ref) => LocationLocalDataSourceImpl(ref.watch(isarDatabaseProvider)),
+  (ref) {
+    if (kIsWeb) return LocationHiveDataSourceImpl();
+    return LocationLocalDataSourceImpl(ref.watch(isarDatabaseProvider));
+  }
 );
 
 /// Location repository provider.
@@ -92,8 +99,14 @@ final licensingRepositoryLocalProvider = Provider<LicensingRepository>(
 
 /// Opens Isar and returns provider overrides for [ProviderScope].
 Future<List<Override>> createIsarProviderOverrides() async {
+  if (kIsWeb) {
+    await Hive.initFlutter();
+  }
+  
   final database = IsarDatabaseImpl();
-  await database.open();
+  if (!kIsWeb) {
+    await database.open();
+  }
   return <Override>[
     isarDatabaseProvider.overrideWithValue(database),
   ];

@@ -17,14 +17,14 @@ abstract final class AlpAssets {
   /// Resolves whether [asset] is bundled under [packageName] or the app root.
   static Future<({String? package, bool found})> resolveAsset(String asset) async {
     try {
-      await rootBundle.load('packages/$packageName/$asset');
-      return (package: packageName, found: true);
+      await rootBundle.load(asset);
+      return (package: null, found: true);
     } catch (_) {
       // Fall through.
     }
     try {
-      await rootBundle.load(asset);
-      return (package: null, found: true);
+      await rootBundle.load('packages/$packageName/$asset');
+      return (package: packageName, found: true);
     } catch (_) {
       return (package: null, found: false);
     }

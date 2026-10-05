@@ -1,6 +1,7 @@
 import 'package:alp_engine/alp_engine.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../theme/alp_brand_colors.dart';
 import '../mappers/dasha_color_mapper.dart';
 import '../mappers/dasha_label_mapper.dart';
 import '../models/alp_dasha_ui_level.dart';
@@ -50,10 +51,15 @@ class AlpDashaHeroCard extends StatelessWidget {
       moment: eventMoment,
     );
 
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      color: theme.colorScheme.surfaceContainerLow,
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
+        ),
+        boxShadow: AlpBrandColors.homeCardShadow,
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Column(
@@ -63,6 +69,7 @@ class AlpDashaHeroCard extends StatelessWidget {
               useTamil ? 'இப்போது நடக்கும் ALP தசை' : 'Active ALP Dasha Path',
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
+                color: AlpBrandColors.homeGold,
               ),
             ),
             const SizedBox(height: 12),
@@ -137,8 +144,23 @@ class AlpDashaHeroCard extends StatelessWidget {
               selected: {showFullTimeline},
               onSelectionChanged: (selection) =>
                   onViewModeChanged(selection.first),
-              style: const ButtonStyle(
+              style: ButtonStyle(
                 visualDensity: VisualDensity.compact,
+                foregroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return Colors.white;
+                  }
+                  return AlpBrandColors.homeGold;
+                }),
+                backgroundColor: WidgetStateProperty.resolveWith((states) {
+                  if (states.contains(WidgetState.selected)) {
+                    return AlpBrandColors.homeGold;
+                  }
+                  return Colors.transparent;
+                }),
+                side: WidgetStateProperty.all(
+                  BorderSide(color: AlpBrandColors.homeGoldBorder),
+                ),
               ),
             ),
           ],

@@ -108,7 +108,7 @@ class SouthIndianChartWidget extends StatelessWidget {
                           height: cellH * 2,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: AlpBrandColors.homeCream.withValues(alpha: 0.35),
+                              color: AlpBrandColors.homeCream.withValues(alpha: 0.45),
                               border: Border.all(
                                 color: gridBorderColor,
                                 width: innerBorderWidth,
@@ -121,32 +121,58 @@ class SouthIndianChartWidget extends StatelessWidget {
                               children: [
                                 AlpChartCenterWatermark(
                                   size: centerLogoSize,
-                                  opacity: 0.11,
+                                  opacity: 0.12,
                                 ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: data.centerTitleGradient
-                                      ? AlpGradientText(
-                                          text: data.centerTitle,
-                                          textAlign: TextAlign.center,
-                                          maxLines: 2,
-                                          style: theme.textTheme.titleMedium!.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: isDesktop ? 0.1 : 0.3,
-                                            fontSize: isDesktop ? 16 : null,
-                                          ),
-                                        )
-                                      : Text(
-                                          data.centerTitle,
-                                          textAlign: TextAlign.center,
-                                          maxLines: 2,
-                                          style: theme.textTheme.titleMedium?.copyWith(
-                                            fontWeight: FontWeight.w700,
-                                            letterSpacing: isDesktop ? 0.1 : 0.3,
-                                            color: AlpBrandColors.homeGold,
-                                            fontSize: isDesktop ? 16 : null,
-                                          ),
-                                        ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.88),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.7),
+                                      width: 1,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AlpBrandColors.homeGold.withValues(alpha: 0.06),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        data.centerTitleGradient
+                                            ? AlpGradientText(
+                                                text: data.centerTitle,
+                                                textAlign: TextAlign.center,
+                                                maxLines: 2,
+                                                style: theme.textTheme.titleMedium!.copyWith(
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: isDesktop ? 0.2 : 0.4,
+                                                  fontSize: isDesktop ? 16 : 14.5,
+                                                ),
+                                              )
+                                            : Text(
+                                                data.centerTitle,
+                                                textAlign: TextAlign.center,
+                                                maxLines: 2,
+                                                style: theme.textTheme.titleMedium?.copyWith(
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: isDesktop ? 0.2 : 0.4,
+                                                  color: AlpBrandColors.homeGold,
+                                                  fontSize: isDesktop ? 16 : 14.5,
+                                                ),
+                                              ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

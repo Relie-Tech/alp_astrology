@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Screenshot 4 - Horary Matrix</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body {
+    width: 1290px;
+    height: 2796px;
+    background: radial-gradient(circle at 50% 15%, #2B1508 0%, #150A04 45%, #0B0502 100%);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .orbit-1 {
+    position: absolute;
+    width: 1500px;
+    height: 1500px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(253, 185, 55, 0.15);
+    top: -450px;
+    pointer-events: none;
+  }
+  .orbit-2 {
+    position: absolute;
+    width: 950px;
+    height: 950px;
+    border-radius: 50%;
+    border: 1px solid rgba(224, 86, 21, 0.2);
+    top: -220px;
+    pointer-events: none;
+  }
+  
+  .marketing-header {
+    width: 100%;
+    padding: 120px 80px 40px 80px;
+    text-align: center;
+    z-index: 10;
+  }
+  .pill-badge {
+    display: inline-block;
+    padding: 12px 30px;
+    background: rgba(253, 185, 55, 0.12);
+    border: 1.5px solid rgba(253, 185, 55, 0.55);
+    border-radius: 30px;
+    color: #FDB937;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .main-headline {
+    font-size: 76px;
+    font-weight: 800;
+    line-height: 1.12;
+    color: #FFFFFF;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+    text-shadow: 0 4px 25px rgba(0,0,0,0.6);
+  }
+  .highlight-gold {
+    background: linear-gradient(135deg, #FFF0B3 0%, #FDB937 45%, #E05615 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .sub-headline {
+    font-size: 33px;
+    font-weight: 400;
+    color: #D6CAB8;
+    line-height: 1.35;
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+  
+  .device-frame {
+    width: 980px;
+    height: 2080px;
+    background: #FAF9F6;
+    border-radius: 68px;
+    border: 14px solid #382C24;
+    box-shadow: 
+      0 0 0 3px #1F1712,
+      0 50px 130px rgba(0, 0, 0, 0.9),
+      0 0 100px rgba(224, 86, 21, 0.3);
+    position: relative;
+    overflow: hidden;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .dynamic-island {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 250px;
+    height: 56px;
+    background: #000000;
+    border-radius: 28px;
+    z-index: 100;
+  }
+  
+  .status-bar {
+    height: 90px;
+    padding: 24px 60px 0 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 26px;
+    font-weight: 600;
+    color: #1A1A1A;
+    z-index: 90;
+  }
+  
+  .app-content {
+    flex: 1;
+    background: #FAF9F6;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 36px 30px 36px;
+  }
+  
+  .app-topbar {
+    background: #FFFFFF;
+    border: 1.5px solid #F0E6D8;
+    border-radius: 24px;
+    padding: 18px 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+  }
+  .app-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1F1A17;
+  }
+  .mode-pill {
+    background: #FDF4E7;
+    border: 1.5px solid #F9CCA4;
+    color: #B54209;
+    padding: 6px 16px;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  
+  .seed-card {
+    background: #FFFFFF;
+    border: 2px solid #F3DFC8;
+    border-radius: 26px;
+    padding: 24px 26px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(180, 140, 100, 0.08);
+  }
+  .seed-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .seed-label {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1F1A17;
+  }
+  .seed-range {
+    font-size: 18px;
+    color: #8C7867;
+    font-weight: 500;
+  }
+  .seed-input-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .seed-number-box {
+    flex: 1;
+    background: #FAF5EE;
+    border: 2px solid #EADCCB;
+    border-radius: 18px;
+    padding: 16px 22px;
+    font-size: 36px;
+    font-weight: 900;
+    color: #E05615;
+    letter-spacing: 2px;
+  }
+  .seed-gen-btn {
+    background: linear-gradient(135deg, #FFE082 0%, #FDB937 40%, #E05615 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 18px 26px;
+    font-size: 21px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(224, 86, 21, 0.3);
+  }
+  
+  .location-card {
+    background: #FFFFFF;
+    border: 1.5px solid #F0E6D8;
+    border-radius: 26px;
+    padding: 24px 26px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(180, 140, 100, 0.08);
+  }
+  .search-mockup {
+    background: #F4EFE6;
+    border: 1.5px solid #E2D7C8;
+    border-radius: 16px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #8C7867;
+    font-size: 21px;
+    margin-bottom: 18px;
+  }
+  .city-selected {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .pin-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: #FDF1E6;
+    border: 2px solid #F9CCA4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #E05615;
+  }
+  .city-name {
+    font-size: 25px;
+    font-weight: 800;
+    color: #1F1A17;
+    margin-bottom: 3px;
+  }
+  .city-details {
+    font-size: 18px;
+    color: #8C7867;
+    font-weight: 500;
+  }
+  .coords-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .coord-box {
+    background: #FAF7F2;
+    border: 1px solid #EAE0D2;
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+  .coord-label {
+    font-size: 15px;
+    color: #8C7867;
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+  .coord-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #2D1A0C;
+  }
+  
+  .solar-hud {
+    background: #FFFDF8;
+    border: 1.5px solid #EEDBC8;
+    border-radius: 20px;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .solar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #382415;
+  }
+  
+  /* Matrix Result Card */
+  .matrix-result-card {
+    background: #FFFFFF;
+    border: 2px solid #F9CCA4;
+    border-radius: 24px;
+    padding: 22px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(224, 86, 21, 0.1);
+  }
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .result-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #B54209;
+  }
+  .result-badge {
+    background: #E8F5E9;
+    color: #2E7D32;
+    padding: 4px 12px;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .res-col {
+    background: #FAF6F0;
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+  .res-lbl {
+    font-size: 15px;
+    color: #8C7867;
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+  .res-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1F1A17;
+  }
+  
+  .submit-btn {
+    background: linear-gradient(135deg, #E05615 0%, #C4430A 100%);
+    color: #FFFFFF;
+    border-radius: 22px;
+    padding: 22px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(224, 86, 21, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+  
+  .home-indicator {
+    width: 320px;
+    height: 6px;
+    background: #000000;
+    border-radius: 3px;
+    margin: 20px auto 8px auto;
+  }
+</style>
+</head>
+<body>
+  <div class="orbit-1"></div>
+  <div class="orbit-2"></div>
+  
+  <div class="marketing-header">
+    <div class="pill-badge">INSTANT TIME MATRIX</div>
+    <h1 class="main-headline">Universal Horary <br><span class="highlight-gold">Coordinate Engine</span></h1>
+    <p class="sub-headline">1-1200 mathematical seed projection and worldwide offline city database</p>
+  </div>
+  
+  <div class="device-frame">
+    <div class="dynamic-island"></div>
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>●●● 5G &nbsp; 100%</span>
+    </div>
+    
+    <div class="app-content">
+      <div class="app-topbar">
+        <div class="app-title">Horary Calculation Matrix</div>
+        <div class="mode-pill">Real-Time Sync</div>
+      </div>
+      
+      <div class="seed-card">
+        <div class="seed-header">
+          <span class="seed-label">Mathematical Projection Seed</span>
+          <span class="seed-range">Range 1 - 1200</span>
+        </div>
+        <div class="seed-input-row">
+          <div class="seed-number-box">742</div>
+          <div class="seed-gen-btn">🎲 Random Seed</div>
+        </div>
+      </div>
+      
+      <div class="location-card">
+        <div class="search-mockup">
+          <span>🔍</span>
+          <span>Search Worldwide Cities (Chennai, London, NY...)</span>
+        </div>
+        
+        <div class="city-selected">
+          <div class="pin-icon">📍</div>
+          <div>
+            <div class="city-name">Chennai, Tamil Nadu</div>
+            <div class="city-details">India &nbsp;|&nbsp; Verified Global Coordinates</div>
+          </div>
+        </div>
+        
+        <div class="coords-grid">
+          <div class="coord-box">
+            <div class="coord-label">Latitude</div>
+            <div class="coord-val">13.0827° N</div>
+          </div>
+          <div class="coord-box">
+            <div class="coord-label">Longitude</div>
+            <div class="coord-val">80.2707° E</div>
+          </div>
+          <div class="coord-box">
+            <div class="coord-label">Timezone</div>
+            <div class="coord-val">GMT +05:30</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="solar-hud">
+        <div class="solar-item">🌅 Sunrise: <strong>06:02 AM</strong></div>
+        <div class="solar-item">🌇 Sunset: <strong>06:14 PM</strong></div>
+        <div class="solar-item">⚠️ Rahu: <strong>10:30 AM</strong></div>
+      </div>
+      
+      <div class="matrix-result-card">
+        <div class="result-header">
+          <div class="result-title">Projected Alignment Output</div>
+          <div class="result-badge">LOCKED</div>
+        </div>
+        <div class="result-grid">
+          <div class="res-col">
+            <div class="res-lbl">Projected Sign</div>
+            <div class="res-val" style="color:#B54209;">Leo (Simham 24°40')</div>
+          </div>
+          <div class="res-col">
+            <div class="res-lbl">Star Lord</div>
+            <div class="res-val">Venus (Purva Phalguni-4)</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="submit-btn">
+        <span>✨ Calculate Horary Matrix</span>
+      </div>
+      
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</body>
+</html>

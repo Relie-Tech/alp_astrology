@@ -1,5 +1,6 @@
 import 'package:alp_database/alp_database.dart';
 import 'package:isar/isar.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Flutter Isar database opener for local persistence.
@@ -22,10 +23,15 @@ class IsarDatabaseImpl implements IsarDatabase {
       return _instance!;
     }
 
-    final directory = await getApplicationDocumentsDirectory();
+    String dirPath = '';
+    if (!kIsWeb) {
+      final directory = await getApplicationDocumentsDirectory();
+      dirPath = directory.path;
+    }
+    
     _instance = await Isar.open(
       schemas,
-      directory: directory.path,
+      directory: dirPath,
       name: 'alp_astrology',
     );
     return _instance!;

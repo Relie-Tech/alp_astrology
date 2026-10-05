@@ -2,29 +2,35 @@ import 'package:flutter/material.dart';
 
 /// ALP Astrology brand color tokens.
 abstract final class AlpBrandColors {
-  static const Color gradientStart = Color(0xFFFDC64F);
-  static const Color gradientEnd = Color(0xFFE36200);
-  static const Color primary = Color(0xFFE36200);
-  static const Color secondary = Color(0xFFFDC64F);
-  static const Color background = Color(0xFFF2F3F7);
-  static const Color card = Color(0xFFF8F9FC);
-  static const Color textPrimary = Color(0xFF222222);
-  static const Color textSecondary = Color(0xFF6B6B6B);
-  static const Color footerLink = Color(0xFF8A8A8A);
+  static const Color gradientStart = Color(0xFFFDB937);
+  static const Color gradientEnd = Color(0xFFE05615);
+  static const Color primary = Color(0xFFE05615);
+  static const Color secondary = Color(0xFFFDB937);
+  static const Color background = Color(0xFFF6F7FB);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color textPrimary = Color(0xFF1E2129);
+  static const Color textSecondary = Color(0xFF5E6573);
+  static const Color footerLink = Color(0xFF8C93A0);
 
-  /// Home content area — warm cream (reference mock).
-  static const Color homeCream = Color(0xFFFDF8F3);
+  /// Home content area — crisp warm pearl ivory.
+  static const Color homeCream = Color(0xFFFAF9F6);
 
   /// Gold/bronze accent for home grid icons and labels.
-  static const Color homeGold = Color(0xFFB8860B);
+  static const Color homeGold = Color(0xFFA67512);
   static const Color homeGoldLight = Color(0xFFD4A853);
-  static const Color homeGoldBorder = Color(0xFFE8D5B0);
+  static const Color homeGoldBorder = Color(0xFFEADBCE);
+
+  /// Astrological status colors (Exalted, Debilitated, Retrograde, Auspicious).
+  static const Color statusExalted = Color(0xFF2E7D32);
+  static const Color statusDebilitated = Color(0xFFC62828);
+  static const Color statusRetrograde = Color(0xFF6A1B9A);
+  static const Color statusAuspicious = Color(0xFF1B7F4B);
 
   /// Tithi soonya (விஷ சூன்யம்) rasi cell fill on charts.
-  static const Color soonyaRasiFill = Color(0xFFB0B0B0);
+  static const Color soonyaRasiFill = Color(0xFFE2E4E9);
 
   /// Slightly darker edge for soonya cells.
-  static const Color soonyaRasiBorder = Color(0xFF909090);
+  static const Color soonyaRasiBorder = Color(0xFF9EA3AE);
 
   static const LinearGradient homeGoldGradient = LinearGradient(
     begin: Alignment.centerLeft,
@@ -32,16 +38,18 @@ abstract final class AlpBrandColors {
     colors: <Color>[homeGoldLight, homeGold],
   );
 
+  /// Soft, modern ambient card shadow.
   static List<BoxShadow> homeCardShadow = <BoxShadow>[
     BoxShadow(
-      color: Color(0x1A000000),
-      blurRadius: 14,
-      offset: Offset(0, 4),
+      color: const Color(0x0C1F1607),
+      blurRadius: 16,
+      offset: const Offset(0, 4),
+      spreadRadius: -1,
     ),
     BoxShadow(
-      color: Color(0x0D000000),
+      color: const Color(0x06000000),
       blurRadius: 4,
-      offset: Offset(0, 1),
+      offset: const Offset(0, 1),
     ),
   ];
 
@@ -57,22 +65,23 @@ abstract final class AlpBrandColors {
     colors: <Color>[gradientStart, gradientEnd],
   );
 
-  static List<BoxShadow> cardShadow = <BoxShadow>[];
+  static List<BoxShadow> cardShadow = homeCardShadow;
 
   /// Crisp banner edge — no heavy orange glow / blur.
   static List<BoxShadow> bannerShadow = <BoxShadow>[
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.06),
-      blurRadius: 8,
-      offset: const Offset(0, 3),
+      color: Colors.black.withValues(alpha: 0.08),
+      blurRadius: 12,
+      offset: const Offset(0, 4),
     ),
   ];
 
   static List<BoxShadow> selectedCardShadow = <BoxShadow>[
     BoxShadow(
-      color: gradientEnd.withValues(alpha: 0.28),
-      blurRadius: 12,
+      color: gradientEnd.withValues(alpha: 0.22),
+      blurRadius: 14,
       offset: const Offset(0, 4),
+      spreadRadius: 1,
     ),
   ];
 

@@ -36,8 +36,8 @@ class SwissEphemerisService {
     SiderealMode siderealMode = SiderealMode.SE_SIDM_LAHIRI,
   }) async {
     if (!_initialized) {
-      final resolvedLibraryPath =
-          nativeLibraryPath ?? SwephNativeLibraryLocator.locate();
+      final isWeb = identical(0, 0.0);
+      final resolvedLibraryPath = isWeb ? null : (nativeLibraryPath ?? SwephNativeLibraryLocator.locate());
 
       final epheFilesPath = _resolveEpheFilesPath();
       await Sweph.init(
@@ -343,11 +343,18 @@ class SwissEphemerisService {
   }
 
   String? _resolveEpheFilesPath() {
-    if (!(Platform.isAndroid ||
-        Platform.isIOS ||
-        Platform.isLinux ||
-        Platform.isMacOS ||
-        Platform.isWindows)) {
+    final isWeb = identical(0, 0.0);
+    if (isWeb) return null;
+    
+    try {
+      if (!(Platform.isAndroid ||
+          Platform.isIOS ||
+          Platform.isLinux ||
+          Platform.isMacOS ||
+          Platform.isWindows)) {
+        return null;
+      }
+    } catch (_) {
       return null;
     }
 

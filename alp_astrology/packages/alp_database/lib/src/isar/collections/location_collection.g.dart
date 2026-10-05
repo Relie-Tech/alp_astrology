@@ -16,7 +16,7 @@ extension GetLocationCollectionCollection on Isar {
 
 const LocationCollectionSchema = CollectionSchema(
   name: r'LocationCollection',
-  id: -8663811690448780975,
+  id: 2,
   properties: {
     r'city': PropertySchema(
       id: 0,
@@ -66,7 +66,7 @@ const LocationCollectionSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'locationId': IndexSchema(
-      id: 8924247506386354970,
+      id: 13,
       name: r'locationId',
       unique: true,
       replace: false,
@@ -79,7 +79,7 @@ const LocationCollectionSchema = CollectionSchema(
       ],
     ),
     r'country': IndexSchema(
-      id: 749182048769006606,
+      id: 14,
       name: r'country',
       unique: false,
       replace: false,
@@ -92,7 +92,7 @@ const LocationCollectionSchema = CollectionSchema(
       ],
     ),
     r'state': IndexSchema(
-      id: 7917036384617311412,
+      id: 15,
       name: r'state',
       unique: false,
       replace: false,
@@ -105,7 +105,7 @@ const LocationCollectionSchema = CollectionSchema(
       ],
     ),
     r'city': IndexSchema(
-      id: 2121973393509345332,
+      id: 16,
       name: r'city',
       unique: false,
       replace: false,
@@ -118,7 +118,7 @@ const LocationCollectionSchema = CollectionSchema(
       ],
     ),
     r'citySearch': IndexSchema(
-      id: 8061937155048344334,
+      id: 17,
       name: r'citySearch',
       unique: false,
       replace: false,

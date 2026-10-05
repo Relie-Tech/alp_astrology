@@ -34,7 +34,7 @@ class AlpHomeWelcome extends StatelessWidget {
         Text('Akshaya Lagna Paddati', style: taglineStyle),
         const SizedBox(height: 2),
         Text(
-          isEnglish ? 'Welcome to ALP Astrology' : 'ALP ஜோதிடத்திற்கு வருக',
+          isEnglish ? 'Welcome to ALP AstroCalc' : 'ALP ஜோதிடத்திற்கு வருக',
           textAlign: TextAlign.center,
           style: titleStyle.copyWith(height: 1.05),
         ),

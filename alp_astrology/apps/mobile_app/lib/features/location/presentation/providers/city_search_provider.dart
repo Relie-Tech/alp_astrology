@@ -39,19 +39,32 @@ final citySearchProvider =
     FutureProvider.family<List<LocationPlace>, CitySearchQuery>(
   (ref, query) async {
     final keyword = query.keyword.trim();
-    final state = query.state?.trim();
-    if (query.country.isEmpty ||
-        state == null ||
-        state.isEmpty ||
-        keyword.length < 1) {
+    if (keyword.isEmpty) {
       return const [];
     }
 
     await ref.watch(locationStartupProvider.future);
     return ref.watch(locationRepositoryProvider).searchCities(
           country: query.country,
-          state: state,
+          state: query.state?.trim().isEmpty == true ? null : query.state?.trim(),
           keyword: keyword,
+        );
+  },
+);
+
+/// Global search across all countries by city name prefix.
+final globalCitySearchProvider =
+    FutureProvider.family<List<LocationPlace>, String>(
+  (ref, keyword) async {
+    final trimmed = keyword.trim();
+    if (trimmed.length < 2) {
+      return const [];
+    }
+    await ref.watch(locationStartupProvider.future);
+    return ref.watch(locationRepositoryProvider).searchCities(
+          country: '',
+          state: null,
+          keyword: trimmed,
         );
   },
 );

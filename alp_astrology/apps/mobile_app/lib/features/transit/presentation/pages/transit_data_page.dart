@@ -89,39 +89,71 @@ class TransitDataPage extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      data: (snapshot) => ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: AlpResponsive.pagePadding(context).copyWith(
-                          top: 10,
-                          bottom: 24,
-                        ),
-                        children: [
-                          Text(
-                            'Reference: ${PanchangamTransitMapper.defaultCity}',
-                            style: AlpTypography.forLanguage(
-                              isEnglish: isEnglish,
-                            ).copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AlpBrandColors.textSecondary,
+                      data: (snapshot) {
+                        final isWide = AlpResponsive.isWideStudio(context);
+                        return Center(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              maxWidth: isWide ? 1140 : double.infinity,
+                            ),
+                            child: ListView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: AlpResponsive.pagePadding(context).copyWith(
+                                top: 10,
+                                bottom: 24,
+                              ),
+                              children: [
+                                Text(
+                                  'Reference: ${PanchangamTransitMapper.defaultCity}',
+                                  style: AlpTypography.forLanguage(
+                                    isEnglish: isEnglish,
+                                  ).copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AlpBrandColors.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                if (isWide)
+                                  Wrap(
+                                    spacing: 16,
+                                    runSpacing: 16,
+                                    children: [
+                                      for (final row in snapshot.rows)
+                                        SizedBox(
+                                          width: 530,
+                                          child: _TransitPlanetCard(
+                                            key: ValueKey<String>(
+                                              '${row.planetName}-$languageCode-'
+                                              '${snapshot.moment.millisecondsSinceEpoch}',
+                                            ),
+                                            initial: row,
+                                            place: snapshot.place,
+                                            stampFormat: _stampFormat,
+                                            vakramAccent: _vakramAccent,
+                                          ),
+                                        ),
+                                    ],
+                                  )
+                                else
+                                  for (final row in snapshot.rows) ...[
+                                    _TransitPlanetCard(
+                                      key: ValueKey<String>(
+                                        '${row.planetName}-$languageCode-'
+                                        '${snapshot.moment.millisecondsSinceEpoch}',
+                                      ),
+                                      initial: row,
+                                      place: snapshot.place,
+                                      stampFormat: _stampFormat,
+                                      vakramAccent: _vakramAccent,
+                                    ),
+                                    const SizedBox(height: AlpFormLayout.fieldGap),
+                                  ],
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 14),
-                          for (final row in snapshot.rows) ...[
-                            _TransitPlanetCard(
-                              key: ValueKey<String>(
-                                '${row.planetName}-$languageCode-'
-                                '${snapshot.moment.millisecondsSinceEpoch}',
-                              ),
-                              initial: row,
-                              place: snapshot.place,
-                              stampFormat: _stampFormat,
-                              vakramAccent: _vakramAccent,
-                            ),
-                            const SizedBox(height: AlpFormLayout.fieldGap),
-                          ],
-                        ],
-                      ),
+                        );
+                      },
                     ),
                   ),
                 ],

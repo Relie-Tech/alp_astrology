@@ -44,7 +44,7 @@ class PrasannamResultPage extends ConsumerWidget {
             return Scaffold(
               backgroundColor: AlpBrandColors.homeCream,
               appBar: AlpGradientAppBar(
-                title: isEnglish ? 'Prasannam Result' : 'பிரசன்னம் முடிவு',
+                title: isEnglish ? 'Horary Result' : 'பிரசன்னம் முடிவு',
               ),
               body: AlpResponsiveScreen(
                 top: false,
@@ -140,10 +140,17 @@ class _PrasannamResultBodyState extends State<_PrasannamResultBody>
     );
   }
 
+  void _onTabTick() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: _tabCount, vsync: this);
+    _tabController.addListener(_onTabTick);
     _eventMoment = widget.bundle.query.queryMoment;
   }
 
@@ -155,18 +162,21 @@ class _PrasannamResultBodyState extends State<_PrasannamResultBody>
     }
     if (oldWidget.isPaid != widget.isPaid) {
       final previous = _tabController.index;
+      _tabController.removeListener(_onTabTick);
       _tabController.dispose();
       _tabController = TabController(
         length: _tabCount,
         vsync: this,
         initialIndex: previous.clamp(0, _tabCount - 1),
       );
+      _tabController.addListener(_onTabTick);
     }
   }
 
   @override
   void dispose() {
     _chartsScrollController.dispose();
+    _tabController.removeListener(_onTabTick);
     _tabController.dispose();
     super.dispose();
   }
@@ -218,6 +228,7 @@ class _PrasannamResultBodyState extends State<_PrasannamResultBody>
     final isEnglish = widget.isEnglish;
     final isPaid = widget.isPaid;
     final birthDetails = widget.birthDetails;
+    final isWideStudio = AlpResponsive.isWideStudio(context);
 
     final tabs = <Tab>[
       Tab(text: isEnglish ? 'Kundali' : 'குண்டலி'),
@@ -225,14 +236,14 @@ class _PrasannamResultBodyState extends State<_PrasannamResultBody>
       if (isPaid) Tab(text: isEnglish ? 'Notes' : 'குறிப்பு'),
     ];
 
-    return Column(
+    final headerSection = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AlpFormLayout.pageH,
+          padding: EdgeInsets.fromLTRB(
+            AlpResponsive.pageHorizontalPadding(context),
             8,
-            AlpFormLayout.pageH,
+            AlpResponsive.pageHorizontalPadding(context),
             6,
           ),
           child: HoroscopeResultToolbar(
@@ -243,13 +254,90 @@ class _PrasannamResultBodyState extends State<_PrasannamResultBody>
           ),
         ),
         HoroscopeAlpNavigationStrip(
-          // Prasannam pulli is the ALP birth longitude for period stepping.
           result: widget.bundle.prasannam,
           birthDetails: birthDetails,
           eventMoment: _eventMoment,
           isEnglish: isEnglish,
           onEventChanged: _onEventChanged,
         ),
+      ],
+    );
+
+    if (isWideStudio) {
+      final currentIndex = _tabController.index.clamp(0, _tabCount - 1);
+      final rightIndex = (currentIndex == 0) ? 1 : currentIndex;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          headerSection,
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AlpResponsive.pageHorizontalPadding(context) * 0.75,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Left Studio Pane: Kundali Chart & Coordinates
+                  Expanded(
+                    flex: 11,
+                    child: _tabAt(0),
+                  ),
+                  const SizedBox(width: 18),
+                  // Right Studio Pane: Secondary Tabs (Panchangam, Notes)
+                  Expanded(
+                    flex: 10,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.9),
+                            ),
+                            boxShadow: AlpBrandColors.homeCardShadow,
+                          ),
+                          child: TabBar(
+                            controller: _tabController,
+                            isScrollable: true,
+                            tabAlignment: TabAlignment.start,
+                            dividerColor: Colors.transparent,
+                            indicatorSize: TabBarIndicatorSize.tab,
+                            indicator: BoxDecoration(
+                              gradient: AlpBrandColors.homeGoldGradient,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            indicatorPadding: const EdgeInsets.symmetric(
+                              horizontal: 4,
+                              vertical: 6,
+                            ),
+                            labelColor: Colors.white,
+                            unselectedLabelColor: AlpBrandColors.textSecondary,
+                            tabs: tabs,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: _tabAt(rightIndex),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        headerSection,
         Material(
           color: Colors.white,
           child: TabBar(

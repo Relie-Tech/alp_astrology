@@ -53,10 +53,10 @@ class ChartHouseWidget extends StatelessWidget {
       cellBorderColor = AlpBrandColors.soonyaRasiBorder;
       cellFill = AlpBrandColors.soonyaRasiFill;
     } else {
-      cellBorderColor = AlpBrandColors.homeGold.withValues(alpha: 0.5);
+      cellBorderColor = AlpBrandColors.homeGold.withValues(alpha: 0.45);
       cellFill = isDesktop
           ? Colors.white
-          : AlpBrandColors.homeCream.withValues(alpha: 0.25);
+          : const Color(0xFFFDFBF7);
     }
 
     final alpMarker =
@@ -96,9 +96,10 @@ class ChartHouseWidget extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AlpBrandColors.homeGold.withValues(alpha: 0.85),
-                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: AlpBrandColors.homeGold.withValues(alpha: 0.9),
+                      fontSize: 10.5,
+                      letterSpacing: 0.2,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -136,21 +137,28 @@ class ChartHouseWidget extends StatelessWidget {
             left: isDesktop ? 3 : 2,
             top: isDesktop ? 4 : 2,
             child: ChartLagnaCornerMarker(
-              size: isDesktop ? 22 : 18,
-              strokeWidth: isDesktop ? 2.4 : 2,
+              size: isDesktop ? 22 : 19,
+              strokeWidth: isDesktop ? 2.4 : 2.2,
             ),
           ),
         if (house.bhavaNumber != null)
           Positioned(
             right: isDesktop ? 5 : 4,
             bottom: isDesktop ? 4 : 3,
-            child: Text(
-              '${house.bhavaNumber}',
-              style: TextStyle(
-                fontSize: isDesktop ? 14 : 12,
-                fontWeight: FontWeight.w700,
-                height: 1,
-                color: AlpBrandColors.homeGold.withValues(alpha: 0.75),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0.5),
+              decoration: BoxDecoration(
+                color: AlpBrandColors.homeCream.withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: Text(
+                '${house.bhavaNumber}',
+                style: TextStyle(
+                  fontSize: isDesktop ? 13 : 11,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                  color: AlpBrandColors.homeGold,
+                ),
               ),
             ),
           ),

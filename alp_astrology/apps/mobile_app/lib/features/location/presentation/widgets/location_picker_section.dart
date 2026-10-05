@@ -10,7 +10,146 @@ import '../providers/city_search_provider.dart';
 import '../providers/countries_provider.dart';
 import '../providers/selected_location_provider.dart';
 
-/// Offline country → state → city birth-place picker.
+/// Predefined popular cities for instant 1-tap selection without typing.
+const _popularCities = [
+  LocationPlace(
+    locationId: 'india|tamil nadu|chennai',
+    city: 'Chennai',
+    state: 'Tamil Nadu',
+    country: 'India',
+    latitude: 13.0827,
+    longitude: 80.2707,
+    timezone: 'Asia/Kolkata',
+  ),
+  LocationPlace(
+    locationId: 'india|tamil nadu|coimbatore',
+    city: 'Coimbatore',
+    state: 'Tamil Nadu',
+    country: 'India',
+    latitude: 11.0168,
+    longitude: 76.9558,
+    timezone: 'Asia/Kolkata',
+  ),
+  LocationPlace(
+    locationId: 'india|tamil nadu|madurai',
+    city: 'Madurai',
+    state: 'Tamil Nadu',
+    country: 'India',
+    latitude: 9.9252,
+    longitude: 78.1198,
+    timezone: 'Asia/Kolkata',
+  ),
+  LocationPlace(
+    locationId: 'india|tamil nadu|tiruchirappalli',
+    city: 'Tiruchirappalli',
+    state: 'Tamil Nadu',
+    country: 'India',
+    latitude: 10.7905,
+    longitude: 78.7047,
+    timezone: 'Asia/Kolkata',
+  ),
+  LocationPlace(
+    locationId: 'india|karnataka|bengaluru',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    country: 'India',
+    latitude: 12.9716,
+    longitude: 77.5946,
+    timezone: 'Asia/Kolkata',
+  ),
+  LocationPlace(
+    locationId: 'singapore|central singapore|singapore',
+    city: 'Singapore',
+    state: 'Central Singapore',
+    country: 'Singapore',
+    latitude: 1.3521,
+    longitude: 103.8198,
+    timezone: 'Asia/Singapore',
+  ),
+  LocationPlace(
+    locationId: 'malaysia|kuala lumpur|kuala lumpur',
+    city: 'Kuala Lumpur',
+    state: 'Kuala Lumpur',
+    country: 'Malaysia',
+    latitude: 3.1390,
+    longitude: 101.6869,
+    timezone: 'Asia/Kuala_Lumpur',
+  ),
+  LocationPlace(
+    locationId: 'united arab emirates|dubai|dubai',
+    city: 'Dubai',
+    state: 'Dubai',
+    country: 'United Arab Emirates',
+    latitude: 25.2048,
+    longitude: 55.2708,
+    timezone: 'Asia/Dubai',
+  ),
+  LocationPlace(
+    locationId: 'united kingdom|england|london',
+    city: 'London',
+    state: 'England',
+    country: 'United Kingdom',
+    latitude: 51.5074,
+    longitude: -0.1278,
+    timezone: 'Europe/London',
+  ),
+  LocationPlace(
+    locationId: 'united states|new york|new york',
+    city: 'New York',
+    state: 'New York',
+    country: 'United States',
+    latitude: 40.7128,
+    longitude: -74.0060,
+    timezone: 'America/New_York',
+  ),
+  LocationPlace(
+    locationId: 'sri lanka|western|colombo',
+    city: 'Colombo',
+    state: 'Western',
+    country: 'Sri Lanka',
+    latitude: 6.9271,
+    longitude: 79.8612,
+    timezone: 'Asia/Colombo',
+  ),
+  LocationPlace(
+    locationId: 'canada|ontario|toronto',
+    city: 'Toronto',
+    state: 'Ontario',
+    country: 'Canada',
+    latitude: 43.6532,
+    longitude: -79.3832,
+    timezone: 'America/Toronto',
+  ),
+  LocationPlace(
+    locationId: 'australia|new south wales|sydney',
+    city: 'Sydney',
+    state: 'New South Wales',
+    country: 'Australia',
+    latitude: -33.8688,
+    longitude: 151.2093,
+    timezone: 'Australia/Sydney',
+  ),
+  LocationPlace(
+    locationId: 'india|maharashtra|mumbai',
+    city: 'Mumbai',
+    state: 'Maharashtra',
+    country: 'India',
+    latitude: 19.0760,
+    longitude: 72.8777,
+    timezone: 'Asia/Kolkata',
+  ),
+  LocationPlace(
+    locationId: 'india|delhi|delhi',
+    city: 'Delhi',
+    state: 'Delhi',
+    country: 'India',
+    latitude: 28.6139,
+    longitude: 77.2090,
+    timezone: 'Asia/Kolkata',
+  ),
+];
+
+/// Offline global city search & country → state → city birth-place picker.
 class LocationPickerSection extends ConsumerStatefulWidget {
   const LocationPickerSection({
     required this.isEnglish,
@@ -27,23 +166,27 @@ class LocationPickerSection extends ConsumerStatefulWidget {
 }
 
 class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
-  late final TextEditingController _cityController;
-  final _cityFocusNode = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    _cityController = TextEditingController();
-  }
-
-  @override
-  void dispose() {
-    _cityController.dispose();
-    _cityFocusNode.dispose();
-    super.dispose();
-  }
+  bool _showManualCascade = false;
 
   bool get _isEnglish => widget.isEnglish;
+
+  Future<void> _openCitySearchSheet() async {
+    final picked = await showModalBottomSheet<LocationPlace>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return _GlobalCitySearchSheet(
+          isEnglish: _isEnglish,
+        );
+      },
+    );
+
+    if (picked != null) {
+      ref.read(selectedLocationProvider.notifier).selectCity(picked);
+      setState(() {});
+    }
+  }
 
   Future<void> _pickFromList({
     required String title,
@@ -80,38 +223,235 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
         ? const AsyncValue<List<String>>.data([])
         : ref.watch(statesProvider(selection.country!));
 
-    final searchQuery = CitySearchQuery(
-      country: selection.country ?? '',
-      state: selection.stateName,
-      keyword: selection.cityQuery,
-    );
-    final citiesAsync = ref.watch(citySearchProvider(searchQuery));
-
-    ref.listen(selectedLocationProvider, (previous, next) {
-      if (previous?.stateName != next.stateName &&
-          next.stateName != null &&
-          _cityController.text.isNotEmpty) {
-        _cityController.clear();
-      }
-      if (previous?.cityQuery != next.cityQuery &&
-          _cityController.text != next.cityQuery) {
-        _cityController.text = next.cityQuery;
-      }
-    });
-
-    final showCityResults = selection.country != null &&
-        selection.stateName != null &&
-        selection.cityQuery.trim().isNotEmpty &&
-        !selection.hasSelection;
-
     final fieldGap = widget.compact ? 8.0 : AlpFormLayout.fieldGap;
-    final cityResultsMaxHeight = widget.compact ? 100.0 : 220.0;
 
-    Widget countryField = countriesAsync.when(
+    // 1. Confirmed selection display card
+    if (selection.hasSelection) {
+      final place = selection.selected!;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
+              border: Border.all(
+                color: AlpBrandColors.homeGold.withValues(alpha: 0.4),
+                width: 1.2,
+              ),
+              boxShadow: AlpBrandColors.homeCardShadow,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AlpBrandColors.homeCream,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AlpBrandColors.homeGoldBorder),
+                  ),
+                  child: const Icon(
+                    Icons.location_on,
+                    color: AlpBrandColors.homeGold,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${place.city}, ${place.state}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.alpFont(const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AlpBrandColors.textPrimary,
+                        )),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${place.country} • ${place.latitude.toStringAsFixed(2)}°, ${place.longitude.toStringAsFixed(2)}° • ${place.timezone}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.alpFont(TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AlpBrandColors.textSecondary,
+                        )),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: _openCitySearchSheet,
+                  style: TextButton.styleFrom(
+                    foregroundColor: AlpBrandColors.primary,
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  ),
+                  child: Text(
+                    _isEnglish ? 'Change' : 'மாற்று',
+                    style: context.alpFont(const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    )),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _buildFilterToggle(),
+          if (_showManualCascade) _buildManualCascade(countriesAsync, statesAsync, selection, fieldGap),
+        ],
+      );
+    }
+
+    // 2. Unselected state: Tap-to-Search Card (Opens full search sheet pinned above keyboard)
+    final searchCard = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AlpFormLabel(
+          text: _isEnglish ? 'Birth City / Place' : 'பிறந்த நகரம் / ஊர்',
+        ),
+        const SizedBox(height: 6),
+        InkWell(
+          onTap: _openCitySearchSheet,
+          borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: widget.compact ? 12 : 14,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
+              border: Border.all(
+                color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.9),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AlpBrandColors.homeGold.withValues(alpha: 0.08),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.travel_explore,
+                  size: AlpFormLayout.iconSize,
+                  color: AlpBrandColors.homeGold,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    _isEnglish
+                        ? 'Search city (e.g. Chennai, London, Singapore…)'
+                        : 'நகரத்தைத் தேடவும் (எ.கா: சென்னை, லண்டன்…)',
+                    style: context.alpFont(TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: AlpBrandColors.textSecondary.withValues(alpha: 0.8),
+                    )),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [AlpBrandColors.homeCream, Colors.white],
+                    ),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AlpBrandColors.homeGoldBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.search,
+                        size: 14,
+                        color: AlpBrandColors.homeGold,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        _isEnglish ? 'Search' : 'தேடு',
+                        style: context.alpFont(const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AlpBrandColors.homeGold,
+                        )),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        searchCard,
+        _buildFilterToggle(),
+        if (_showManualCascade) _buildManualCascade(countriesAsync, statesAsync, selection, fieldGap),
+      ],
+    );
+  }
+
+  Widget _buildFilterToggle() {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: TextButton.icon(
+        onPressed: () => setState(() => _showManualCascade = !_showManualCascade),
+        icon: Icon(
+          _showManualCascade ? Icons.keyboard_arrow_up : Icons.tune,
+          size: 16,
+          color: AlpBrandColors.homeGold,
+        ),
+        label: Text(
+          _showManualCascade
+              ? (_isEnglish ? 'Hide Country/State filters' : 'வடிகட்டிகளை மறை')
+              : (_isEnglish ? 'Browse by Country & State' : 'நாடு & மாநிலம் வாரியாக'),
+          style: context.alpFont(const TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: AlpBrandColors.homeGold,
+          )),
+        ),
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildManualCascade(
+    AsyncValue<List<String>> countriesAsync,
+    AsyncValue<List<String>> statesAsync,
+    SelectedLocationState selection,
+    double fieldGap,
+  ) {
+    final countryField = countriesAsync.when(
       loading: () => AlpFormDropdownField(
         label: _isEnglish ? 'Country' : 'நாடு',
         value: selection.country,
-        placeholder: _isEnglish ? 'Select country' : 'நாட்டைத் தேர்வு செய்யவும்',
+        placeholder: _isEnglish ? 'Loading countries…' : 'ஏற்றப்படுகிறது…',
         icon: Icons.public_outlined,
         onTap: () {},
         enabled: false,
@@ -119,12 +459,28 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
       ),
       error: (_, __) => AlpFormDropdownField(
         label: _isEnglish ? 'Country' : 'நாடு',
-        value: selection.country,
-        placeholder: _isEnglish ? 'Location data unavailable' : 'தரவு இல்லை',
+        value: selection.country ?? 'India',
+        placeholder: 'India',
         icon: Icons.public_outlined,
-        onTap: () {},
-        enabled: false,
         dense: widget.compact,
+        onTap: () => _pickFromList(
+          title: _isEnglish ? 'Select Country' : 'நாடு தேர்வு',
+          options: const [
+            'India',
+            'United States',
+            'United Kingdom',
+            'Singapore',
+            'Malaysia',
+            'Sri Lanka',
+            'Australia',
+            'Canada',
+            'United Arab Emirates',
+          ],
+          current: selection.country,
+          onSelected: (country) {
+            ref.read(selectedLocationProvider.notifier).selectCountry(country);
+          },
+        ),
       ),
       data: (countries) => AlpFormDropdownField(
         label: _isEnglish ? 'Country' : 'நாடு',
@@ -138,17 +494,16 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
           current: selection.country,
           onSelected: (country) {
             ref.read(selectedLocationProvider.notifier).selectCountry(country);
-            _cityController.clear();
           },
         ),
       ),
     );
 
-    Widget stateField = statesAsync.when(
+    final stateField = statesAsync.when(
       loading: () => AlpFormDropdownField(
         label: _isEnglish ? 'State / Province' : 'மாநிலம்',
         value: selection.stateName,
-        placeholder: _isEnglish ? 'Select state' : 'மாநிலத்தைத் தேர்வு செய்யவும்',
+        placeholder: _isEnglish ? 'Loading states…' : 'ஏற்றப்படுகிறது…',
         icon: Icons.map_outlined,
         onTap: () {},
         enabled: false,
@@ -180,184 +535,438 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
                     ref
                         .read(selectedLocationProvider.notifier)
                         .selectState(stateName);
-                    _cityController.clear();
                   },
                 ),
       ),
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.compact)
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: countryField),
-              const SizedBox(width: 8),
-              Expanded(child: stateField),
-            ],
-          )
-        else ...[
+    if (widget.compact) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: countryField),
+            const SizedBox(width: 8),
+            Expanded(child: stateField),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
           countryField,
           SizedBox(height: fieldGap),
           stateField,
         ],
-        SizedBox(height: fieldGap),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AlpFormLabel(
-              text: _isEnglish ? 'City / Town' : 'நகரம்',
-            ),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _cityController,
-              focusNode: _cityFocusNode,
-              enabled:
-                  selection.country != null && selection.stateName != null,
-              onChanged: (value) {
-                ref.read(selectedLocationProvider.notifier).setCityQuery(value);
-              },
-              style: context.alpFont(const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              )),
-              decoration: InputDecoration(
-                hintText: selection.stateName == null
-                    ? (_isEnglish
-                        ? 'Select state first'
-                        : 'முதலில் மாநிலம் தேர்வு செய்யவும்')
-                    : (_isEnglish
-                        ? 'Type first letter to search…'
-                        : 'முதல் எழுத்து type செய்து தேடுங்கள்…'),
-                hintStyle: context.alpFont(TextStyle(
-                  color: AlpBrandColors.textSecondary.withValues(alpha: 0.7),
-                )),
-                prefixIcon: const Icon(
-                  Icons.location_city_outlined,
-                  size: AlpFormLayout.iconSize,
-                  color: AlpBrandColors.textSecondary,
-                ),
-                filled: true,
-                fillColor: const Color(0xFFFAFAFA),
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: widget.compact ? 11 : 14,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AlpFormLayout.fieldRadius),
-                  borderSide:
-                      BorderSide(color: Colors.black.withValues(alpha: 0.1)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AlpFormLayout.fieldRadius),
-                  borderSide:
-                      BorderSide(color: Colors.black.withValues(alpha: 0.1)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius:
-                      BorderRadius.circular(AlpFormLayout.fieldRadius),
-                  borderSide: const BorderSide(
-                    color: AlpBrandColors.primary,
-                    width: 1.5,
-                  ),
-                ),
-              ),
-            ),
-            if (showCityResults)
-              citiesAsync.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.only(top: 8),
-                  child: LinearProgressIndicator(minHeight: 2),
-                ),
-                error: (_, __) => const SizedBox.shrink(),
-                data: (cities) {
-                  if (cities.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                        _isEnglish
-                            ? 'No matching places in ${selection.stateName}'
-                            : '${selection.stateName} - பொருந்தும் இடங்கள் இல்லை',
-                        style: context.alpFont(TextStyle(
-                          fontSize: 12,
-                          color: AlpBrandColors.textSecondary,
-                        )),
-                      ),
-                    );
-                  }
-
-                  return _CityResultsList(
-                    cities: cities,
-                    maxHeight: cityResultsMaxHeight,
-                    onSelected: (place) {
-                      ref.read(selectedLocationProvider.notifier).selectCity(place);
-                      _cityFocusNode.unfocus();
-                    },
-                  );
-                },
-              ),
-          ],
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _CityResultsList extends StatelessWidget {
-  const _CityResultsList({
-    required this.cities,
-    required this.onSelected,
-    this.maxHeight = 220,
+/// Dedicated Global City Search Modal Bottom Sheet that sits directly above the keyboard.
+/// Guarantees that keyboard NEVER obscures city suggestions.
+class _GlobalCitySearchSheet extends ConsumerStatefulWidget {
+  const _GlobalCitySearchSheet({
+    required this.isEnglish,
   });
 
-  final List<LocationPlace> cities;
-  final ValueChanged<LocationPlace> onSelected;
-  final double maxHeight;
+  final bool isEnglish;
+
+  @override
+  ConsumerState<_GlobalCitySearchSheet> createState() =>
+      _GlobalCitySearchSheetState();
+}
+
+class _GlobalCitySearchSheetState
+    extends ConsumerState<_GlobalCitySearchSheet> {
+  late final TextEditingController _searchController;
+  final _searchFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _searchFocusNode.requestFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final isEnglish = widget.isEnglish;
+    final query = _searchController.text.trim();
+
+    final resultsAsync = query.length >= 2
+        ? ref.watch(globalCitySearchProvider(query))
+        : null;
+
     return Container(
-      margin: const EdgeInsets.only(top: 8),
-      constraints: BoxConstraints(maxHeight: maxHeight),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SizedBox(
+        height: screenHeight * 0.88,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Sheet Handle
+            Center(
+              child: Container(
+                margin: const EdgeInsets.only(top: 10, bottom: 8),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            // Header Row
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 12, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AlpBrandColors.homeCream,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AlpBrandColors.homeGoldBorder),
+                    ),
+                    child: const Icon(
+                      Icons.travel_explore,
+                      size: 20,
+                      color: AlpBrandColors.homeGold,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isEnglish ? 'Search Birth City' : 'பிறந்த ஊர் தேடுக',
+                          style: context.alpFont(const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AlpBrandColors.textPrimary,
+                          )),
+                        ),
+                        Text(
+                          isEnglish
+                              ? '33,700+ Worldwide Cities (Offline)'
+                              : 'உலகளாவிய 33,700+ நகரங்கள்',
+                          style: context.alpFont(TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: AlpBrandColors.textSecondary,
+                          )),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, size: 22),
+                    color: AlpBrandColors.textSecondary,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            // Search Input Field (Pinned at the top!)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              child: TextField(
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                onChanged: (_) => setState(() {}),
+                style: context.alpFont(const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AlpBrandColors.textPrimary,
+                )),
+                decoration: InputDecoration(
+                  hintText: isEnglish
+                      ? 'Type city name (e.g. Chennai, London, Singapore)'
+                      : 'நகரத்தின் பெயர் (எ.கா: சென்னை, லண்டன், சிங்கப்பூர்)',
+                  hintStyle: context.alpFont(TextStyle(
+                    fontSize: 13,
+                    color: AlpBrandColors.textSecondary.withValues(alpha: 0.65),
+                  )),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: AlpBrandColors.homeGold,
+                  ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.cancel, size: 20),
+                          color: AlpBrandColors.textSecondary,
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {});
+                          },
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: const Color(0xFFF7F8FC),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AlpBrandColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Result list or popular cities (Expands into all remaining height directly above keyboard!)
+            Expanded(
+              child: _buildResultsView(context, query, resultsAsync, isEnglish),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResultsView(
+    BuildContext context,
+    String query,
+    AsyncValue<List<LocationPlace>>? resultsAsync,
+    bool isEnglish,
+  ) {
+    // A. Show popular quick-pick cities if search query is short
+    if (query.length < 2) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.stars_rounded,
+                  size: 16,
+                  color: AlpBrandColors.homeGold,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  isEnglish ? 'Popular Cities' : 'பிரபலமான நகரங்கள்',
+                  style: context.alpFont(const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AlpBrandColors.homeGold,
+                  )),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.separated(
+              itemCount: _popularCities.length,
+              separatorBuilder: (_, __) => Divider(
+                height: 1,
+                color: Colors.grey.withValues(alpha: 0.12),
+              ),
+              itemBuilder: (context, index) {
+                final place = _popularCities[index];
+                return _buildPlaceTile(context, place);
+              },
+            ),
+          ),
+        ],
+      );
+    }
+
+    // B. Live global query results
+    if (resultsAsync == null) {
+      return const SizedBox.shrink();
+    }
+
+    return resultsAsync.when(
+      loading: () => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: AlpBrandColors.primary,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isEnglish ? 'Searching 33,700+ cities…' : 'நகரங்கள் தேடப்படுகிறது…',
+              style: context.alpFont(TextStyle(
+                fontSize: 12,
+                color: AlpBrandColors.textSecondary,
+              )),
+            ),
+          ],
+        ),
+      ),
+      error: (_, __) => Center(
+        child: Text(
+          isEnglish ? 'Error loading cities' : 'நகரங்களை ஏற்றுவதில் பிழை',
+          style: context.alpFont(const TextStyle(color: Colors.red)),
+        ),
+      ),
+      data: (cities) {
+        if (cities.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.location_off_outlined,
+                    size: 40,
+                    color: Colors.grey.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    isEnglish
+                        ? 'No cities found matching "$query"'
+                        : '"$query" என்ற பெயரில் நகரங்கள் இல்லை',
+                    textAlign: TextAlign.center,
+                    style: context.alpFont(const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: AlpBrandColors.textPrimary,
+                    )),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    isEnglish
+                        ? 'Try checking spelling or use the Country & State filter below.'
+                        : 'எழுத்துப் பிழையைச் சரிபார்க்கவும் அல்லது நாடு/மாநிலம் வரியாகத் தேடவும்.',
+                    textAlign: TextAlign.center,
+                    style: context.alpFont(TextStyle(
+                      fontSize: 12,
+                      color: AlpBrandColors.textSecondary,
+                    )),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          itemCount: cities.length,
+          separatorBuilder: (_, __) => Divider(
+            height: 1,
+            color: Colors.grey.withValues(alpha: 0.12),
+          ),
+          itemBuilder: (context, index) {
+            final place = cities[index];
+            return _buildPlaceTile(context, place);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildPlaceTile(BuildContext context, LocationPlace place) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: AlpBrandColors.homeCream,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: const Icon(
+          Icons.location_on_outlined,
+          size: 20,
+          color: AlpBrandColors.homeGold,
+        ),
+      ),
+      title: Text(
+        place.city,
+        style: context.alpFont(const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+          color: AlpBrandColors.textPrimary,
+        )),
+      ),
+      subtitle: Text(
+        '${place.state}, ${place.country}',
+        style: context.alpFont(TextStyle(
+          fontSize: 11.5,
+          color: AlpBrandColors.textSecondary,
+        )),
+      ),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '${place.latitude.toStringAsFixed(2)}°, ${place.longitude.toStringAsFixed(2)}°',
+            style: context.alpFont(TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: AlpBrandColors.textSecondary.withValues(alpha: 0.9),
+            )),
+          ),
+          const SizedBox(height: 2),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F1F5),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              place.timezone,
+              style: context.alpFont(TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w500,
+                color: AlpBrandColors.textSecondary,
+              )),
+            ),
           ),
         ],
       ),
-      child: ListView.separated(
-        shrinkWrap: true,
-        padding: EdgeInsets.zero,
-        itemCount: cities.length,
-        separatorBuilder: (_, __) => Divider(
-          height: 1,
-          color: Colors.black.withValues(alpha: 0.06),
-        ),
-        itemBuilder: (context, index) {
-          final place = cities[index];
-          return ListTile(
-            dense: true,
-            title: Text(
-              place.city,
-              style: context.alpFont(const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              )),
-            ),
-            onTap: () => onSelected(place),
-          );
-        },
-      ),
+      onTap: () {
+        Navigator.of(context).pop(place);
+      },
     );
   }
 }
@@ -409,7 +1018,7 @@ class _SearchableListSheetState extends State<_SearchableListSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final sheetHeight = MediaQuery.sizeOf(context).height * 0.72;
+    final sheetHeight = MediaQuery.sizeOf(context).height * 0.75;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),

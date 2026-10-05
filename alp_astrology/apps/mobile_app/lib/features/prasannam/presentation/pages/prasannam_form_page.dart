@@ -250,7 +250,7 @@ class _PrasannamFormPageState extends ConsumerState<PrasannamFormPage> {
         return Scaffold(
           backgroundColor: AlpBrandColors.homeCream,
           appBar: AlpGradientAppBar(
-            title: isEnglish ? 'Prasannam' : 'பிரசன்னம்',
+            title: isEnglish ? 'Horary Matrix' : 'பிரசன்னம்',
           ),
           body: AlpPremiumFormScope(
             child: AlpResponsiveScreen(
@@ -264,119 +264,375 @@ class _PrasannamFormPageState extends ConsumerState<PrasannamFormPage> {
                         top: 8,
                         bottom: 8,
                       ),
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        physics: const ClampingScrollPhysics(),
-                        child: _PrasannamFormShell(
-                          key: ValueKey<int>(_formResetKey),
-                          isEnglish: isEnglish,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _GoldActionButton(
-                                label: isEnglish
-                                    ? 'Generate Random Number'
-                                    : 'சீரற்ற எண் உருவாக்கு',
-                                isEnglish: isEnglish,
-                                onPressed: _generateRandomNumber,
-                              ),
-                              const SizedBox(height: HoroscopeFormLayout.fieldGap),
-                              AlpFormTextField(
-                                dense: true,
-                                label: isEnglish
-                                    ? 'Prasanna Number'
-                                    : 'பிரசன்ன எண்',
-                                hint: isEnglish
-                                    ? 'Number between 1 to 120'
-                                    : '1 முதல் 120 வரை',
-                                prefixIcon: Icons.tag_outlined,
-                                controller: _prashnaController,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(3),
-                                ],
-                              ),
-                              HoroscopeFormSectionDivider(
-                                title: isEnglish
-                                    ? 'Place of query'
-                                    : 'கேள்வி இடம்',
-                                isEnglish: isEnglish,
-                              ),
-                              KeyedSubtree(
-                                key: _placeSectionKey,
-                                child: HoroscopeBirthPlaceSection(
-                                  isEnglish: isEnglish,
-                                  compact: true,
-                                ),
-                              ),
-                              const SizedBox(height: HoroscopeFormLayout.fieldGap),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: AlpFormReadOnlyField(
-                                      label: isEnglish ? 'Latitude' : 'அட்சரேகை',
-                                      value: latText,
-                                      icon: Icons.explore_outlined,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: AlpFormReadOnlyField(
-                                      label:
-                                          isEnglish ? 'Longitude' : 'தீர்க்கரேகை',
-                                      value: lonText,
-                                      icon: Icons.explore_outlined,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: HoroscopeFormLayout.fieldGap),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Expanded(
-                                    child: AlpFormReadOnlyField(
-                                      label: isEnglish
-                                          ? 'Time Zone'
-                                          : 'நேர மண்டலம்',
-                                      value: tzText,
-                                      icon: Icons.language_outlined,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  SizedBox(
-                                    height: 44,
-                                    child: OutlinedButton(
-                                      onPressed: _scrollToPlace,
-                                      style: OutlinedButton.styleFrom(
-                                        foregroundColor: AlpBrandColors.homeGold,
-                                        side: const BorderSide(
-                                          color: AlpBrandColors.homeGoldBorder,
-                                        ),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 14,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        isEnglish ? 'Modify' : 'மாற்று',
-                                        style: AlpTypography.forLanguage(
-                                          isEnglish: isEnglish,
-                                          textStyle: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w700,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: AlpResponsive.contentMaxWidth(context),
+                          ),
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            physics: const ClampingScrollPhysics(),
+                            child: _PrasannamFormShell(
+                              key: ValueKey<int>(_formResetKey),
+                              isEnglish: isEnglish,
+                              child: AlpResponsive.isWideStudio(context)
+                                  ? Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        // Left Studio Column: Seed Projection Generator
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              _GoldActionButton(
+                                                label: isEnglish
+                                                    ? 'Generate Random Number'
+                                                    : 'சீரற்ற எண் உருவாக்கு',
+                                                isEnglish: isEnglish,
+                                                onPressed: _generateRandomNumber,
+                                              ),
+                                              const SizedBox(
+                                                  height: HoroscopeFormLayout
+                                                      .fieldGap),
+                                              AlpFormTextField(
+                                                dense: true,
+                                                label: isEnglish
+                                                    ? 'Prasanna Number'
+                                                    : 'பிரசன்ன எண்',
+                                                hint: isEnglish
+                                                    ? 'Number between 1 to 120'
+                                                    : '1 முதல் 120 வரை',
+                                                prefixIcon: Icons.tag_outlined,
+                                                controller: _prashnaController,
+                                                keyboardType:
+                                                    TextInputType.number,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter
+                                                      .digitsOnly,
+                                                  LengthLimitingTextInputFormatter(
+                                                      3),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 16),
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.all(16),
+                                                decoration: BoxDecoration(
+                                                  color: AlpBrandColors
+                                                      .homeGoldLight
+                                                      .withValues(alpha: 0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(16),
+                                                  border: Border.all(
+                                                    color: AlpBrandColors
+                                                        .homeGoldBorder
+                                                        .withValues(alpha: 0.6),
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Row(
+                                                      children: [
+                                                        const Icon(
+                                                          Icons
+                                                              .auto_awesome_outlined,
+                                                          color: AlpBrandColors
+                                                              .homeGold,
+                                                          size: 20,
+                                                        ),
+                                                        const SizedBox(
+                                                            width: 8),
+                                                        Text(
+                                                          isEnglish
+                                                              ? 'Mathematical Projection'
+                                                              : 'கணித முன்கணிப்பு',
+                                                          style:
+                                                              context.alpFont(
+                                                            TextStyle(
+                                                              fontSize: 14,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w700,
+                                                              color:
+                                                                  AlpBrandColors
+                                                                      .homeGold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 6),
+                                                    Text(
+                                                      isEnglish
+                                                          ? 'The selected seed projects dynamic planetary coordinates and sub-lord alignments with sub-arcsecond accuracy.'
+                                                          : 'தேர்ந்தெடுக்கப்பட்ட எண் மூலப்புள்ளி அடிப்படையில் துல்லியமான கிரக மற்றும் உப-அதிபதி நிலைகள் கணக்கிடப்படும்.',
+                                                      style: context.alpFont(
+                                                        const TextStyle(
+                                                          fontSize: 12.5,
+                                                          color: AlpBrandColors
+                                                              .textSecondary,
+                                                          height: 1.4,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                      ),
+                                        const SizedBox(width: 24),
+                                        // Right Studio Column: Place of Query & Coordinates
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              HoroscopeFormSectionDivider(
+                                                title: isEnglish
+                                                    ? 'Place of query'
+                                                    : 'கேள்வி இடம்',
+                                                isEnglish: isEnglish,
+                                              ),
+                                              KeyedSubtree(
+                                                key: _placeSectionKey,
+                                                child:
+                                                    HoroscopeBirthPlaceSection(
+                                                  isEnglish: isEnglish,
+                                                  compact: true,
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                  height: HoroscopeFormLayout
+                                                      .fieldGap),
+                                              Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: AlpFormReadOnlyField(
+                                                      label: isEnglish
+                                                          ? 'Latitude'
+                                                          : 'அட்சரேகை',
+                                                      value: latText,
+                                                      icon: Icons
+                                                          .explore_outlined,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Expanded(
+                                                    child: AlpFormReadOnlyField(
+                                                      label: isEnglish
+                                                          ? 'Longitude'
+                                                          : 'தீர்க்கரேகை',
+                                                      value: lonText,
+                                                      icon: Icons
+                                                          .explore_outlined,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              const SizedBox(
+                                                  height: HoroscopeFormLayout
+                                                      .fieldGap),
+                                              Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                children: [
+                                                  Expanded(
+                                                    child: AlpFormReadOnlyField(
+                                                      label: isEnglish
+                                                          ? 'Time Zone'
+                                                          : 'நேர மண்டலம்',
+                                                      value: tzText,
+                                                      icon: Icons
+                                                          .language_outlined,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  SizedBox(
+                                                    height: 44,
+                                                    child: OutlinedButton(
+                                                      onPressed:
+                                                          _scrollToPlace,
+                                                      style: OutlinedButton
+                                                          .styleFrom(
+                                                        foregroundColor:
+                                                            AlpBrandColors
+                                                                .homeGold,
+                                                        side: const BorderSide(
+                                                          color: AlpBrandColors
+                                                              .homeGoldBorder,
+                                                        ),
+                                                        shape:
+                                                          RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                        ),
+                                                        padding:
+                                                          const EdgeInsets
+                                                              .symmetric(
+                                                          horizontal: 14,
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        isEnglish
+                                                            ? 'Modify'
+                                                            : 'மாற்று',
+                                                        style: AlpTypography
+                                                            .forLanguage(
+                                                          isEnglish: isEnglish,
+                                                          textStyle:
+                                                              const TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _GoldActionButton(
+                                          label: isEnglish
+                                              ? 'Generate Random Number'
+                                              : 'சீரற்ற எண் உருவாக்கு',
+                                          isEnglish: isEnglish,
+                                          onPressed: _generateRandomNumber,
+                                        ),
+                                        const SizedBox(
+                                            height:
+                                                HoroscopeFormLayout.fieldGap),
+                                        AlpFormTextField(
+                                          dense: true,
+                                          label: isEnglish
+                                              ? 'Prasanna Number'
+                                              : 'பிரசன்ன எண்',
+                                          hint: isEnglish
+                                              ? 'Number between 1 to 120'
+                                              : '1 முதல் 120 வரை',
+                                          prefixIcon: Icons.tag_outlined,
+                                          controller: _prashnaController,
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                            LengthLimitingTextInputFormatter(3),
+                                          ],
+                                        ),
+                                        HoroscopeFormSectionDivider(
+                                          title: isEnglish
+                                              ? 'Place of query'
+                                              : 'கேள்வி இடம்',
+                                          isEnglish: isEnglish,
+                                        ),
+                                        KeyedSubtree(
+                                          key: _placeSectionKey,
+                                          child: HoroscopeBirthPlaceSection(
+                                            isEnglish: isEnglish,
+                                            compact: true,
+                                          ),
+                                        ),
+                                        const SizedBox(
+                                            height:
+                                                HoroscopeFormLayout.fieldGap),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: AlpFormReadOnlyField(
+                                                label: isEnglish
+                                                    ? 'Latitude'
+                                                    : 'அட்சரேகை',
+                                                value: latText,
+                                                icon: Icons.explore_outlined,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: AlpFormReadOnlyField(
+                                                label: isEnglish
+                                                    ? 'Longitude'
+                                                    : 'தீர்க்கரேகை',
+                                                value: lonText,
+                                                icon: Icons.explore_outlined,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(
+                                            height:
+                                                HoroscopeFormLayout.fieldGap),
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Expanded(
+                                              child: AlpFormReadOnlyField(
+                                                label: isEnglish
+                                                    ? 'Time Zone'
+                                                    : 'நேர மண்டலம்',
+                                                value: tzText,
+                                                icon: Icons.language_outlined,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            SizedBox(
+                                              height: 44,
+                                              child: OutlinedButton(
+                                                onPressed: _scrollToPlace,
+                                                style: OutlinedButton.styleFrom(
+                                                  foregroundColor:
+                                                      AlpBrandColors.homeGold,
+                                                  side: const BorderSide(
+                                                    color: AlpBrandColors
+                                                        .homeGoldBorder,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 14,
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  isEnglish
+                                                      ? 'Modify'
+                                                      : 'மாற்று',
+                                                  style:
+                                                      AlpTypography.forLanguage(
+                                                    isEnglish: isEnglish,
+                                                    textStyle: const TextStyle(
+                                                      fontSize: 13,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                            ),
                           ),
                         ),
                       ),

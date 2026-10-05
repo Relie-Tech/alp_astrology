@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:alp_database/alp_database.dart';
 
@@ -19,9 +20,10 @@ class LocationSeeder {
   final LocationLocalDataSource _dataSource;
   final LocationIndexCache _indexCache;
 
-  /// Imports seed data when the database is empty.
+  /// Imports seed data when the database is empty or partially seeded.
   Future<void> seedIfNeeded() async {
-    if (await _dataSource.count() > 0) {
+    final count = await _dataSource.count();
+    if (count >= 30000) {
       if (!_indexCache.isLoaded) {
         await _indexCache.loadFromDisk();
       }
@@ -29,7 +31,32 @@ class LocationSeeder {
       return;
     }
 
-    final raw = await rootBundle.loadString(assetPath);
+    if (count > 0 && count < 30000) {
+      debugPrint('ALP LocationSeeder: Partial seed detected ($count items). Clearing and re-seeding...');
+      await _dataSource.clearAll();
+    }
+
+    String? raw;
+    final candidates = <String>[
+      assetPath,
+      'packages/alp_mobile_app/$assetPath',
+      'alp_astrology/apps/mobile_app/$assetPath',
+    ];
+    for (final path in candidates) {
+      try {
+        final content = await rootBundle.loadString(path);
+        if (content.trim().isNotEmpty) {
+          raw = content;
+          break;
+        }
+      } catch (_) {}
+    }
+
+    if (raw == null || raw.isEmpty) {
+      debugPrint('ALP LocationSeeder: FATAL ERROR - Could not load seed file on Web!');
+      return;
+    }
+    debugPrint('ALP LocationSeeder: Successfully loaded ${raw.length} bytes of seed data');
     final countries = <String>{};
     final statesByCountry = <String, Set<String>>{};
     final batch = <LocationCollection>[];
@@ -66,6 +93,7 @@ class LocationSeeder {
     );
     await _indexCache.saveToDisk();
     await ensureAliasLocations();
+    debugPrint('ALP LocationSeeder: Finished seeding ${countries.length} countries');
   }
 
   /// Adds common alternate spellings missing from older seed imports.

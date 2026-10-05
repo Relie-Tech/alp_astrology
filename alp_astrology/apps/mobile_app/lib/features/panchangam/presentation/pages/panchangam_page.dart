@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../shared/widgets/alp_gradient_app_bar.dart';
 import '../../../../shared/widgets/alp_responsive_screen.dart';
 import '../../../../shared/widgets/alp_screen_watermark.dart';
@@ -151,86 +152,93 @@ class _PanchangamPageState extends ConsumerState<PanchangamPage>
             child: Stack(
               children: [
                 const AlpScreenWatermark(),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-              PanchangamViewModeToggle(
-                isMonthView: _isMonthView,
-                isEnglish: isEnglish,
-                onChanged: (isMonth) {
-                  setState(() {
-                    _isMonthView = isMonth;
-                    if (isMonth) {
-                      _focusedMonth = DateTime(
-                        _selectedDate.year,
-                        _selectedDate.month,
-                      );
-                    }
-                  });
-                },
-              ),
-              if (_isMonthView)
-                Expanded(
-                  child: PanchangamMonthView(
-                    focusedMonth: _focusedMonth,
-                    isEnglish: isEnglish,
-                    onMonthChanged: (month) {
-                      setState(() {
-                        _focusedMonth = DateTime(month.year, month.month);
-                      });
-                    },
-                    onDateSelected: _openDayView,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: AlpResponsive.contentMaxWidth(context),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        PanchangamViewModeToggle(
+                          isMonthView: _isMonthView,
+                          isEnglish: isEnglish,
+                          onChanged: (isMonth) {
+                            setState(() {
+                              _isMonthView = isMonth;
+                              if (isMonth) {
+                                _focusedMonth = DateTime(
+                                  _selectedDate.year,
+                                  _selectedDate.month,
+                                );
+                              }
+                            });
+                          },
+                        ),
+                        if (_isMonthView)
+                          Expanded(
+                            child: PanchangamMonthView(
+                              focusedMonth: _focusedMonth,
+                              isEnglish: isEnglish,
+                              onMonthChanged: (month) {
+                                setState(() {
+                                  _focusedMonth = DateTime(month.year, month.month);
+                                });
+                              },
+                              onDateSelected: _openDayView,
+                            ),
+                          )
+                        else ...[
+                          _PanchangamScreenHeader(
+                            selectedDate: _selectedDate,
+                            isEnglish: isEnglish,
+                            onPreviousDay: () => _shiftDay(-1),
+                            onNextDay: () => _shiftDay(1),
+                            onPickDate: () => _pickDate(isEnglish),
+                          ),
+                          AlpPremiumTabBar(
+                            controller: _tabController,
+                            tabs: [
+                              for (final tab in PanchangamTab.values)
+                                Tab(text: tab.label(isEnglish: isEnglish)),
+                            ],
+                          ),
+                          Expanded(
+                            child: TabBarView(
+                              controller: _tabController,
+                              children: [
+                                PanchangamGridTab(
+                                  selectedDate: _selectedDate,
+                                  isEnglish: isEnglish,
+                                ),
+                                PanchangamKundaliTab(
+                                  selectedDate: _selectedDate,
+                                  isEnglish: isEnglish,
+                                ),
+                                PanchangamHoraTab(
+                                  selectedDate: _selectedDate,
+                                  isEnglish: isEnglish,
+                                ),
+                                PanchangamPanchaPakshiTab(
+                                  selectedDate: _selectedDate,
+                                  isEnglish: isEnglish,
+                                ),
+                                PanchangamPanchabhootaTab(
+                                  selectedDate: _selectedDate,
+                                  isEnglish: isEnglish,
+                                ),
+                                PanchangamMukkunaVelaiTab(
+                                  selectedDate: _selectedDate,
+                                  isEnglish: isEnglish,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                )
-              else ...[
-              _PanchangamScreenHeader(
-                selectedDate: _selectedDate,
-                isEnglish: isEnglish,
-                onPreviousDay: () => _shiftDay(-1),
-                onNextDay: () => _shiftDay(1),
-                onPickDate: () => _pickDate(isEnglish),
-              ),
-              AlpPremiumTabBar(
-                controller: _tabController,
-                tabs: [
-                  for (final tab in PanchangamTab.values)
-                    Tab(text: tab.label(isEnglish: isEnglish)),
-                ],
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    PanchangamGridTab(
-                      selectedDate: _selectedDate,
-                      isEnglish: isEnglish,
-                    ),
-                    PanchangamKundaliTab(
-                      selectedDate: _selectedDate,
-                      isEnglish: isEnglish,
-                    ),
-                    PanchangamHoraTab(
-                      selectedDate: _selectedDate,
-                      isEnglish: isEnglish,
-                    ),
-                    PanchangamPanchaPakshiTab(
-                      selectedDate: _selectedDate,
-                      isEnglish: isEnglish,
-                    ),
-                    PanchangamPanchabhootaTab(
-                      selectedDate: _selectedDate,
-                      isEnglish: isEnglish,
-                    ),
-                    PanchangamMukkunaVelaiTab(
-                      selectedDate: _selectedDate,
-                      isEnglish: isEnglish,
-                    ),
-                  ],
                 ),
-              ),
-              ],
-            ],
-          ),
         ],
       ),
     ),

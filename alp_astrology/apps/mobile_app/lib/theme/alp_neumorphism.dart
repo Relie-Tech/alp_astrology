@@ -2,23 +2,23 @@ import 'package:flutter/material.dart';
 
 /// Subtle neumorphic shadows for ALP home surfaces.
 abstract final class AlpNeumorphism {
-  /// Canvas behind neumorphic cards — slightly off-white.
-  static const Color surface = Color(0xFFF2F3F7);
+  /// Canvas behind neumorphic cards — clean airy tint.
+  static const Color surface = Color(0xFFF6F7FB);
 
   /// Raised element on [surface] (menu cards).
   static List<BoxShadow> raised({Color? base}) {
     final bg = base ?? surface;
     return <BoxShadow>[
       BoxShadow(
-        color: _darken(bg, 0.12),
-        offset: const Offset(5, 5),
-        blurRadius: 12,
+        color: _darken(bg, 0.08),
+        offset: const Offset(3, 4),
+        blurRadius: 10,
         spreadRadius: 0,
       ),
       BoxShadow(
-        color: Colors.white.withValues(alpha: 0.92),
-        offset: const Offset(-4, -4),
-        blurRadius: 10,
+        color: Colors.white,
+        offset: const Offset(-2, -3),
+        blurRadius: 8,
         spreadRadius: 0,
       ),
     ];
@@ -27,14 +27,14 @@ abstract final class AlpNeumorphism {
   /// Embossed white disc on gradient banner (logo holder).
   static List<BoxShadow> embossedDiscOnGradient = <BoxShadow>[
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.18),
-      offset: const Offset(4, 5),
-      blurRadius: 10,
+      color: Colors.black.withValues(alpha: 0.12),
+      offset: const Offset(0, 4),
+      blurRadius: 12,
     ),
     BoxShadow(
-      color: Colors.white.withValues(alpha: 0.85),
-      offset: const Offset(-3, -3),
-      blurRadius: 8,
+      color: Colors.white.withValues(alpha: 0.9),
+      offset: const Offset(0, -2),
+      blurRadius: 6,
     ),
   ];
 

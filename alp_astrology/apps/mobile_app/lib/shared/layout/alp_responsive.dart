@@ -17,9 +17,24 @@ abstract final class AlpResponsive {
   static EdgeInsets viewInsetsOf(BuildContext context) =>
       MediaQuery.viewInsetsOf(context);
 
+  static bool isWideStudio(BuildContext context) =>
+      AlpBreakpoints.isWideStudio(widthOf(context));
+
+  static bool isLaptop(BuildContext context) =>
+      AlpBreakpoints.isLaptop(widthOf(context));
+
+  static bool isDesktop(BuildContext context) =>
+      AlpBreakpoints.isDesktop(widthOf(context));
+
   /// Horizontal page padding that scales with viewport width.
   static double pageHorizontalPadding(BuildContext context) {
     final width = widthOf(context);
+    if (width >= AlpBreakpoints.desktop) {
+      return 48;
+    }
+    if (width >= AlpBreakpoints.laptop) {
+      return 36;
+    }
     if (width >= AlpBreakpoints.largeTablet) {
       return 32;
     }
@@ -44,6 +59,9 @@ abstract final class AlpResponsive {
 
   static double gridSpacing(BuildContext context) {
     final width = widthOf(context);
+    if (width >= AlpBreakpoints.laptop) {
+      return AlpFormLayout.fieldGap * 1.25;
+    }
     if (width >= AlpBreakpoints.tablet) {
       return AlpFormLayout.fieldGap;
     }
@@ -56,9 +74,15 @@ abstract final class AlpResponsive {
   static int gridColumnCountForWidth(double width) =>
       AlpBreakpoints.gridColumnCount(width);
 
-  /// Max content width on tablets / foldables (centred column).
+  /// Max content width on tablets / laptops / desktops (centred column).
   static double contentMaxWidth(BuildContext context) {
     final width = widthOf(context);
+    if (width >= AlpBreakpoints.desktop) {
+      return 1200;
+    }
+    if (width >= AlpBreakpoints.laptop) {
+      return 1024;
+    }
     if (width >= AlpBreakpoints.largeTablet) {
       return 960;
     }

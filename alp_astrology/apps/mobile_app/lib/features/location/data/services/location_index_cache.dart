@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// In-memory country/state index for fast dropdowns.
@@ -36,6 +37,7 @@ class LocationIndexCache {
 
   /// Loads index from app documents, if present.
   Future<bool> loadFromDisk() async {
+    if (kIsWeb) return false;
     final file = await _indexFile();
     if (!await file.exists()) {
       return false;
@@ -59,6 +61,7 @@ class LocationIndexCache {
 
   /// Persists index to app documents.
   Future<void> saveToDisk() async {
+    if (kIsWeb) return;
     final file = await _indexFile();
     final payload = <String, dynamic>{
       'countries': _countries,

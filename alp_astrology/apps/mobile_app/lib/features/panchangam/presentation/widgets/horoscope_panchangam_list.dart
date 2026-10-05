@@ -290,26 +290,36 @@ class _TimingsAppendix extends StatelessWidget {
             label: isEnglish ? 'Rahu Kaalam' : 'ராகு காலம்',
             value: PanchangamDisplayMapper.formatTimeRange(result.rahuKalam),
             labelFont: labelFont,
+            icon: Icons.warning_amber_rounded,
+            iconColor: const Color(0xFFD32F2F),
           ),
           _TimingLine(
             label: isEnglish ? 'Yamagandam' : 'எமகண்டம்',
             value: PanchangamDisplayMapper.formatTimeRange(result.yamagandam),
             labelFont: labelFont,
+            icon: Icons.schedule_rounded,
+            iconColor: const Color(0xFFE65100),
           ),
           _TimingLine(
             label: isEnglish ? 'Gulikai Kaalam' : 'குளிகை காலம்',
             value: PanchangamDisplayMapper.formatTimeRange(result.gulikai),
             labelFont: labelFont,
+            icon: Icons.check_circle_outline_rounded,
+            iconColor: const Color(0xFF2E7D32),
           ),
           _TimingLine(
             label: isEnglish ? 'Sunrise' : 'சூரிய உதயம்',
             value: PanchangamDisplayMapper.formatSunTime(result.sunrise),
             labelFont: labelFont,
+            icon: Icons.wb_sunny_rounded,
+            iconColor: const Color(0xFFF57C00),
           ),
           _TimingLine(
             label: isEnglish ? 'Sunset' : 'சூரிய அஸ்தமனம்',
             value: PanchangamDisplayMapper.formatSunTime(result.sunset),
             labelFont: labelFont,
+            icon: Icons.nightlight_round,
+            iconColor: const Color(0xFF5C6BC0),
           ),
         ],
       ),
@@ -322,21 +332,29 @@ class _TimingLine extends StatelessWidget {
     required this.label,
     required this.value,
     required this.labelFont,
+    this.icon,
+    this.iconColor,
   });
 
   final String label;
   final String value;
   final TextStyle labelFont;
+  final IconData? icon;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          if (icon != null) ...[
+            Icon(icon, size: 15, color: iconColor ?? AlpBrandColors.homeGold),
+            const SizedBox(width: 6),
+          ],
           SizedBox(
-            width: 118,
+            width: 110,
             child: Text(
               label,
               style: labelFont.copyWith(
