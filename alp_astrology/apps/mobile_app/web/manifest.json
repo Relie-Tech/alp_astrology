@@ -1,11 +1,11 @@
 {
-    "name": "alp_mobile_app",
-    "short_name": "alp_mobile_app",
+    "name": "ALP Astrology",
+    "short_name": "ALP Astro",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FF9800",
+    "theme_color": "#FF9800",
+    "description": "Akshaya Lagna Paddhati Astrology Application",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

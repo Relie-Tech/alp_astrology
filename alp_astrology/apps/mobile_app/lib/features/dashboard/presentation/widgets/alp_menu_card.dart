@@ -30,6 +30,7 @@ class AlpMenuCard extends StatefulWidget {
 
 class _AlpMenuCardState extends State<AlpMenuCard> {
   bool _pressed = false;
+  bool _isHovered = false;
 
   Future<void> _handleTap() async {
     HapticFeedback.lightImpact();
@@ -43,7 +44,7 @@ class _AlpMenuCardState extends State<AlpMenuCard> {
   Widget build(BuildContext context) {
     final metrics = widget.metrics;
     final isSelected = widget.isSelected;
-    final cardScale = _pressed ? 0.97 : 1.0;
+    final cardScale = _pressed ? 0.97 : (_isHovered ? 1.02 : 1.0);
 
     final titleStyle = AlpTypography.forLanguage(isEnglish: widget.isEnglish).copyWith(
       fontSize: metrics.menuFontSize,
@@ -58,30 +59,35 @@ class _AlpMenuCardState extends State<AlpMenuCard> {
       curve: Curves.easeOutCubic,
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
-          onTap: _handleTap,
-          onTapDown: (_) => setState(() => _pressed = true),
-          onTapCancel: () => setState(() => _pressed = false),
-          borderRadius: BorderRadius.circular(metrics.cardRadius),
-          splashColor: AlpBrandColors.homeGold.withValues(alpha: 0.08),
-          highlightColor: Colors.transparent,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            height: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(metrics.cardRadius),
-              border: Border.all(
-                color: isSelected
-                    ? AlpBrandColors.primary.withValues(alpha: 0.55)
-                    : AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
-                width: isSelected ? 1.5 : 1,
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _isHovered = true),
+          onExit: (_) => setState(() => _isHovered = false),
+          child: InkWell(
+            onTap: _handleTap,
+            onTapDown: (_) => setState(() => _pressed = true),
+            onTapCancel: () => setState(() => _pressed = false),
+            borderRadius: BorderRadius.circular(metrics.cardRadius),
+            splashColor: AlpBrandColors.homeGold.withValues(alpha: 0.08),
+            highlightColor: Colors.transparent,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(metrics.cardRadius),
+                border: Border.all(
+                  color: isSelected
+                      ? AlpBrandColors.primary.withValues(alpha: 0.55)
+                      : AlpBrandColors.homeGoldBorder.withValues(alpha: _isHovered ? 1.0 : 0.85),
+                  width: isSelected ? 1.5 : (_isHovered ? 1.2 : 1),
+                ),
+                boxShadow: isSelected
+                    ? AlpBrandColors.selectedCardShadow
+                    : (_isHovered 
+                        ? [BoxShadow(color: AlpBrandColors.homeGold.withValues(alpha: 0.2), blurRadius: 16, offset: const Offset(0, 8))]
+                        : AlpBrandColors.homeCardShadow),
               ),
-              boxShadow: isSelected
-                  ? AlpBrandColors.selectedCardShadow
-                  : AlpBrandColors.homeCardShadow,
-            ),
-            padding: EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
               horizontal: metrics.cardPaddingH,
               vertical: metrics.cardPaddingV,
             ),
@@ -131,6 +137,7 @@ class _AlpMenuCardState extends State<AlpMenuCard> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

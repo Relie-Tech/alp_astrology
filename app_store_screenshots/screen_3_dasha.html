@@ -3,319 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <title>Screenshot 3 - Dasha Chronometry</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  :root {
+    --primary-orange: #F97316;
+    --primary-gradient: linear-gradient(135deg, #FF8A00 0%, #E52E71 100%);
+    --gold-gradient: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+    --bg-dark: #0A0A0A;
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --surface: #FFFFFF;
+    --surface-secondary: #F9FAFB;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     width: 1290px;
     height: 2796px;
-    background: radial-gradient(circle at 50% 15%, #2B1508 0%, #150A04 45%, #0B0502 100%);
+    background: radial-gradient(circle at 50% -10%, #2A103C 0%, #0D0514 45%, #05020A 100%);
+    font-family: 'Outfit', sans-serif;
     overflow: hidden;
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
-  .orbit-1 {
-    position: absolute;
-    width: 1500px;
-    height: 1500px;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(253, 185, 55, 0.15);
-    top: -450px;
-    pointer-events: none;
-  }
-  .orbit-2 {
-    position: absolute;
-    width: 950px;
-    height: 950px;
-    border-radius: 50%;
-    border: 1px solid rgba(224, 86, 21, 0.2);
-    top: -220px;
-    pointer-events: none;
-  }
   
-  .marketing-header {
-    width: 100%;
-    padding: 120px 80px 40px 80px;
-    text-align: center;
-    z-index: 10;
-  }
-  .pill-badge {
-    display: inline-block;
-    padding: 12px 30px;
-    background: rgba(253, 185, 55, 0.12);
-    border: 1.5px solid rgba(253, 185, 55, 0.55);
-    border-radius: 30px;
-    color: #FDB937;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: 3.5px;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-  }
-  .main-headline {
-    font-size: 76px;
-    font-weight: 800;
-    line-height: 1.12;
-    color: #FFFFFF;
-    letter-spacing: -1.5px;
-    margin-bottom: 20px;
-    text-shadow: 0 4px 25px rgba(0,0,0,0.6);
-  }
-  .highlight-gold {
-    background: linear-gradient(135deg, #FFF0B3 0%, #FDB937 45%, #E05615 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .sub-headline {
-    font-size: 33px;
-    font-weight: 400;
-    color: #D6CAB8;
-    line-height: 1.35;
-    max-width: 1060px;
-    margin: 0 auto;
-  }
+  .glow-orb-1 { position: absolute; width: 800px; height: 800px; background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%); top: -200px; left: -200px; pointer-events: none; filter: blur(60px); }
+  .glow-orb-2 { position: absolute; width: 1000px; height: 1000px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); top: 200px; right: -300px; pointer-events: none; filter: blur(80px); }
+  .orbit-1 { position: absolute; width: 1500px; height: 1500px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.05); top: -450px; pointer-events: none; }
   
-  .device-frame {
-    width: 980px;
-    height: 2080px;
-    background: #FAF9F6;
-    border-radius: 68px;
-    border: 14px solid #382C24;
-    box-shadow: 
-      0 0 0 3px #1F1712,
-      0 50px 130px rgba(0, 0, 0, 0.9),
-      0 0 100px rgba(224, 86, 21, 0.3);
-    position: relative;
-    overflow: hidden;
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-  }
+  .marketing-header { width: 100%; padding: 120px 80px 50px 80px; text-align: center; z-index: 10; }
+  .pill-badge { display: inline-flex; align-items: center; gap: 12px; padding: 14px 32px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 40px; color: #FDBA74; font-size: 20px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 30px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); }
+  .main-headline { font-size: 82px; font-weight: 800; line-height: 1.1; color: #FFFFFF; letter-spacing: -2px; margin-bottom: 24px; text-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+  .highlight-gold { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub-headline { font-family: 'Inter', sans-serif; font-size: 32px; font-weight: 400; color: rgba(255, 255, 255, 0.7); line-height: 1.5; max-width: 900px; margin: 0 auto; }
   
-  .dynamic-island {
-    position: absolute;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 250px;
-    height: 56px;
-    background: #000000;
-    border-radius: 28px;
-    z-index: 100;
-  }
+  .device-frame { width: 980px; height: 2080px; background: #FFFFFF; border-radius: 72px; border: 20px solid #1A1A24; box-shadow: 0 0 0 4px #333344, inset 0 0 0 8px #000000, 0 60px 150px rgba(0, 0, 0, 0.8), 0 0 80px rgba(249, 115, 22, 0.15); position: relative; overflow: hidden; display: flex; flex-direction: column; z-index: 10; }
+  .dynamic-island { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 260px; height: 60px; background: #000000; border-radius: 30px; z-index: 100; box-shadow: inset 0 0 10px rgba(255,255,255,0.1); }
+  .status-bar { height: 100px; padding: 34px 64px 0 64px; display: flex; justify-content: space-between; align-items: center; font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 600; color: #111827; z-index: 90; background: transparent; }
+  .status-icons { display: flex; gap: 12px; align-items: center; }
   
-  .status-bar {
-    height: 90px;
-    padding: 24px 60px 0 60px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 26px;
-    font-weight: 600;
-    color: #1A1A1A;
-    z-index: 90;
-  }
+  .app-content { flex: 1; background: #F8FAFC; display: flex; flex-direction: column; padding: 20px 48px 40px 48px; }
   
-  .app-content {
-    flex: 1;
-    background: #FAF9F6;
-    display: flex;
-    flex-direction: column;
-    padding: 10px 36px 30px 36px;
-  }
+  .app-topbar { background: #FFFFFF; border-radius: 28px; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.05); }
+  .app-title { font-size: 30px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+  .status-badge { background: #F0FDF4; border: 1px solid #BBF7D0; color: #16A34A; padding: 8px 16px; border-radius: 16px; font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   
-  .app-topbar {
-    background: #FFFFFF;
-    border: 1.5px solid #F0E6D8;
-    border-radius: 24px;
-    padding: 18px 26px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-  }
-  .app-title {
-    font-size: 28px;
-    font-weight: 800;
-    color: #1F1A17;
-  }
-  .status-badge {
-    background: #E8F5E9;
-    border: 1px solid #A5D6A7;
-    color: #2E7D32;
-    padding: 6px 14px;
-    border-radius: 12px;
-    font-size: 19px;
-    font-weight: 700;
-  }
+  .hero-card { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.05); border-radius: 36px; padding: 36px; margin-bottom: 24px; box-shadow: 0 12px 35px rgba(0,0,0,0.04); position: relative; overflow: hidden; }
+  .hero-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: var(--primary-gradient); }
+  .hero-badge { display: inline-block; background: rgba(249,115,22,0.1); color: var(--primary-orange); padding: 8px 20px; border-radius: 14px; font-size: 16px; font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: 1px; margin-bottom: 16px; }
+  .hero-title { font-size: 42px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; letter-spacing: -1px; }
+  .hero-subtitle { font-family: 'Inter', sans-serif; font-size: 22px; color: var(--text-muted); margin-bottom: 24px; font-weight: 500; }
   
-  .hero-card {
-    background: #FFFFFF;
-    border: 2px solid #F3DFC8;
-    border-radius: 26px;
-    padding: 26px 26px;
-    margin-bottom: 20px;
-    box-shadow: 0 10px 30px rgba(180, 140, 100, 0.1);
-  }
-  .hero-badge {
-    display: inline-block;
-    background: #FDF4E7;
-    border: 1px solid #F9CCA4;
-    color: #B54209;
-    padding: 6px 16px;
-    border-radius: 10px;
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    margin-bottom: 10px;
-  }
-  .hero-title {
-    font-size: 36px;
-    font-weight: 900;
-    color: #1F1A17;
-    margin-bottom: 4px;
-  }
-  .hero-subtitle {
-    font-size: 21px;
-    color: #8C7867;
-    margin-bottom: 18px;
-  }
+  .segmented-bar { display: flex; background: #F1F5F9; border-radius: 20px; padding: 8px; gap: 8px; }
+  .seg-btn { flex: 1; text-align: center; padding: 14px 0; border-radius: 16px; font-size: 20px; font-family: 'Inter', sans-serif; font-weight: 600; color: var(--text-muted); }
+  .seg-btn.active { background: #FFFFFF; color: var(--primary-orange); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
   
-  .segmented-bar {
-    display: flex;
-    background: #F2ECE1;
-    border-radius: 16px;
-    padding: 6px;
-    gap: 6px;
-  }
-  .seg-btn {
-    flex: 1;
-    text-align: center;
-    padding: 12px 0;
-    border-radius: 12px;
-    font-size: 20px;
-    font-weight: 700;
-    color: #6E5F52;
-  }
-  .seg-btn.active {
-    background: #FFFFFF;
-    color: #B54209;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
-  }
+  .timeline-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+  .timeline-item { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.05); border-radius: 24px; padding: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: all 0.3s ease; }
+  .timeline-item.active { border: 2px solid var(--primary-orange); background: #FFF7ED; box-shadow: 0 10px 30px rgba(249, 115, 22, 0.1); transform: scale(1.02); }
+  .item-left { display: flex; align-items: center; gap: 20px; }
+  .item-icon { width: 60px; height: 60px; border-radius: 20px; display: flex; align-items: center; justify-content: center; }
+  .icon-done { background: #F0FDF4; color: #16A34A; }
+  .icon-current { background: var(--primary-gradient); color: #FFFFFF; box-shadow: 0 6px 15px rgba(249, 115, 22, 0.3); }
+  .icon-future { background: #F8FAFC; color: #94A3B8; }
   
-  .timeline-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .timeline-item {
-    background: #FFFFFF;
-    border: 1.5px solid #F0E6D8;
-    border-radius: 20px;
-    padding: 18px 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .timeline-item.active {
-    border: 2px solid #E05615;
-    background: #FFFBF8;
-    box-shadow: 0 8px 20px rgba(224, 86, 21, 0.12);
-  }
-  .item-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .item-icon {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-  }
-  .icon-done { background: #E8F5E9; color: #2E7D32; }
-  .icon-current { background: #FDF4E7; color: #E05615; border: 2px solid #F9CCA4; }
-  .icon-future { background: #F5F5F5; color: #9E9E9E; }
+  .item-title { font-size: 26px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; letter-spacing: -0.5px; }
+  .item-dates { font-family: 'Inter', sans-serif; font-size: 19px; color: var(--text-muted); font-weight: 500; }
   
-  .item-title {
-    font-size: 23px;
-    font-weight: 800;
-    color: #1F1A17;
-    margin-bottom: 3px;
-  }
-  .item-dates {
-    font-size: 18px;
-    color: #8C7867;
-    font-weight: 500;
-  }
-  .item-badge {
-    padding: 7px 14px;
-    border-radius: 10px;
-    font-size: 17px;
-    font-weight: 800;
-  }
-  .badge-active {
-    background: #E05615;
-    color: #FFFFFF;
-  }
-  .badge-done {
-    background: #F0F4F0;
-    color: #4CAF50;
-  }
-  .badge-future {
-    background: #F5F5F5;
-    color: #9E9E9E;
-  }
+  .item-badge { padding: 8px 16px; border-radius: 14px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+  .badge-active { background: var(--primary-orange); color: #FFFFFF; }
+  .badge-done { background: #F0FDF4; color: #16A34A; }
+  .badge-future { background: #F8FAFC; color: #64748B; }
   
-  .bottom-info-card {
-    background: #FFFFFF;
-    border: 1.5px solid #EADCCB;
-    border-radius: 20px;
-    padding: 18px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: #7A624E;
-    font-size: 19px;
-    font-weight: 600;
-  }
+  .bottom-info-card { background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.05); margin-top: auto; }
+  .info-item { display: flex; align-items: center; gap: 10px; }
   
-  .home-indicator {
-    width: 320px;
-    height: 6px;
-    background: #000000;
-    border-radius: 3px;
-    margin: 18px auto 8px auto;
-  }
+  .home-indicator { width: 340px; height: 8px; background: #111827; border-radius: 4px; margin: 32px auto 10px auto; }
 </style>
 </head>
 <body>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
   <div class="orbit-1"></div>
-  <div class="orbit-2"></div>
   
   <div class="marketing-header">
-    <div class="pill-badge">SUB-PERIOD CHRONOMETRY</div>
+    <div class="pill-badge">
+      <i data-lucide="clock"></i>
+      Sub-Period Chronometry
+    </div>
     <h1 class="main-headline">Multi-Tier Planetary <br><span class="highlight-gold">Dasha Timeline</span></h1>
-    <p class="sub-headline">Hierarchical planetary cycles calculated to the second with balance tracking</p>
+    <p class="sub-headline">Hierarchical planetary cycles calculated to the second with precise balance tracking.</p>
   </div>
   
   <div class="device-frame">
     <div class="dynamic-island"></div>
     <div class="status-bar">
       <span>9:41</span>
-      <span>●●● 5G &nbsp; 100%</span>
+      <div class="status-icons">
+        <i data-lucide="signal" style="width:24px; height:24px;"></i>
+        <i data-lucide="wifi" style="width:24px; height:24px;"></i>
+        <i data-lucide="battery-full" style="width:30px; height:30px;"></i>
+      </div>
     </div>
     
     <div class="app-content">
       <div class="app-topbar">
         <div class="app-title">Planetary Chronometry</div>
-        <div class="status-badge">● Synchronized</div>
+        <div class="status-badge"><i data-lucide="check-circle-2" style="width:20px; height:20px;"></i> Synchronized</div>
       </div>
       
       <div class="hero-card">
@@ -332,10 +129,9 @@
       </div>
       
       <div class="timeline-list">
-        <!-- Item 1 Completed -->
         <div class="timeline-item">
           <div class="item-left">
-            <div class="item-icon icon-done">✓</div>
+            <div class="item-icon icon-done"><i data-lucide="check" style="width:28px; height:28px;"></i></div>
             <div>
               <div class="item-title">Mercury - Moon</div>
               <div class="item-dates">2021-01-18 → 2022-06-18</div>
@@ -344,10 +140,9 @@
           <div class="item-badge badge-done">COMPLETED</div>
         </div>
         
-        <!-- Item 2 Completed -->
         <div class="timeline-item">
           <div class="item-left">
-            <div class="item-icon icon-done">✓</div>
+            <div class="item-icon icon-done"><i data-lucide="check" style="width:28px; height:28px;"></i></div>
             <div>
               <div class="item-title">Mercury - Mars</div>
               <div class="item-dates">2022-06-18 → 2023-06-15</div>
@@ -356,10 +151,9 @@
           <div class="item-badge badge-done">COMPLETED</div>
         </div>
         
-        <!-- Item 3 Active -->
         <div class="timeline-item active">
           <div class="item-left">
-            <div class="item-icon icon-current">⚡</div>
+            <div class="item-icon icon-current"><i data-lucide="zap" style="width:28px; height:28px;"></i></div>
             <div>
               <div class="item-title">Mercury - Rahu</div>
               <div class="item-dates">2023-06-15 → 2026-01-02</div>
@@ -368,10 +162,9 @@
           <div class="item-badge badge-active">CURRENT</div>
         </div>
         
-        <!-- Item 4 Future -->
         <div class="timeline-item">
           <div class="item-left">
-            <div class="item-icon icon-future">⏳</div>
+            <div class="item-icon icon-future"><i data-lucide="hourglass" style="width:28px; height:28px;"></i></div>
             <div>
               <div class="item-title">Mercury - Jupiter</div>
               <div class="item-dates">2026-01-02 → 2028-04-08</div>
@@ -380,10 +173,9 @@
           <div class="item-badge badge-future">UPCOMING</div>
         </div>
         
-        <!-- Item 5 Future -->
         <div class="timeline-item">
           <div class="item-left">
-            <div class="item-icon icon-future">⏳</div>
+            <div class="item-icon icon-future"><i data-lucide="hourglass" style="width:28px; height:28px;"></i></div>
             <div>
               <div class="item-title">Mercury - Saturn</div>
               <div class="item-dates">2028-04-08 → 2030-12-16</div>
@@ -392,10 +184,9 @@
           <div class="item-badge badge-future">UPCOMING</div>
         </div>
         
-        <!-- Item 6 Future -->
         <div class="timeline-item">
           <div class="item-left">
-            <div class="item-icon icon-future">⏳</div>
+            <div class="item-icon icon-future"><i data-lucide="hourglass" style="width:28px; height:28px;"></i></div>
             <div>
               <div class="item-title">Mercury - Ketu</div>
               <div class="item-dates">2030-12-16 → 2031-12-13</div>
@@ -403,27 +194,19 @@
           </div>
           <div class="item-badge badge-future">UPCOMING</div>
         </div>
-        
-        <!-- Item 7 Future -->
-        <div class="timeline-item">
-          <div class="item-left">
-            <div class="item-icon icon-future">⏳</div>
-            <div>
-              <div class="item-title">Mercury - Venus</div>
-              <div class="item-dates">2031-12-13 → 2034-10-14</div>
-            </div>
-          </div>
-          <div class="item-badge badge-future">UPCOMING</div>
-        </div>
       </div>
       
       <div class="bottom-info-card">
-        <span>📐 365.25 Solar Year Precision</span>
-        <span>🛰️ Moshier Ephemeris Basis</span>
+        <div class="info-item"><i data-lucide="target" style="color:var(--primary-orange);"></i> 365.25 Solar Year Precision</div>
+        <div class="info-item"><i data-lucide="orbit" style="color:var(--primary-orange);"></i> Moshier Ephemeris Basis</div>
       </div>
       
       <div class="home-indicator"></div>
     </div>
   </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
 </body>
 </html>

@@ -10,6 +10,7 @@ import '../../../../shared/widgets/alp_form_widgets.dart';
 import '../../../../shared/widgets/alp_gradient_app_bar.dart';
 import '../../../../shared/widgets/alp_responsive_screen.dart';
 import '../../../../shared/widgets/alp_screen_watermark.dart';
+import '../../../../shared/widgets/alp_page_shell.dart';
 import '../../../../shared/widgets/app_language_builder.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../shared/widgets/paid_feature_gate_page.dart';
@@ -100,76 +101,78 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
           builder: (context, isPaid, _) {
             final canShare = isPaid && resultAsync.hasValue;
 
-            return Scaffold(
-              backgroundColor: AlpBrandColors.homeCream,
-              appBar: AlpGradientAppBar(
-                title: isEnglish ? 'ALP Ephemeris Result' : 'ஜாதக முடிவு',
-                showShare: canShare,
-                showPrint: canShare,
-                onShare: canShare
-                    ? () => _bodyKey.currentState?.shareKundaliReport()
-                    : null,
-                onPrint: canShare
-                    ? () => _bodyKey.currentState?.printKundaliReport()
-                    : null,
-              ),
-              body: AlpResponsiveScreen(
-                top: false,
-                child: Stack(
-                  children: [
-                    const AlpScreenWatermark(),
-                    resultAsync.when(
-                      loading: () => Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const CircularProgressIndicator(
-                              color: AlpBrandColors.homeGold,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
+            return AlpPageShell(
+              child: Scaffold(
+                backgroundColor: AlpBrandColors.homeCream,
+                appBar: AlpGradientAppBar(
+                  title: isEnglish ? 'ALP Ephemeris Result' : 'ஜாதக முடிவு',
+                  showShare: canShare,
+                  showPrint: canShare,
+                  onShare: canShare
+                      ? () => _bodyKey.currentState?.shareKundaliReport()
+                      : null,
+                  onPrint: canShare
+                      ? () => _bodyKey.currentState?.printKundaliReport()
+                      : null,
+                ),
+                body: AlpResponsiveScreen(
+                  top: false,
+                  child: Stack(
+                    children: [
+                      const AlpScreenWatermark(),
+                      resultAsync.when(
+                        loading: () => Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const CircularProgressIndicator(
+                                color: AlpBrandColors.homeGold,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                isEnglish
+                                    ? 'Calculating ephemeris…'
+                                    : 'ஜாதகம் கணக்கிடப்படுகிறது…',
+                                style: context.alpFont(TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: AlpBrandColors.textSecondary,
+                                )),
+                              ),
+                            ],
+                          ),
+                        ),
+                        error: (error, _) => Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
                               isEnglish
-                                  ? 'Calculating ephemeris…'
-                                  : 'ஜாதகம் கணக்கிடப்படுகிறது…',
+                                  ? 'Unable to calculate horoscope: $error'
+                                  : 'ஜாதகம் கணக்கிட முடியவில்லை: $error',
+                              textAlign: TextAlign.center,
                               style: context.alpFont(TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
                                 color: AlpBrandColors.textSecondary,
                               )),
                             ),
-                          ],
-                        ),
-                      ),
-                      error: (error, _) => Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            isEnglish
-                                ? 'Unable to calculate horoscope: $error'
-                                : 'ஜாதகம் கணக்கிட முடியவில்லை: $error',
-                            textAlign: TextAlign.center,
-                            style: context.alpFont(TextStyle(
-                              color: AlpBrandColors.textSecondary,
-                            )),
                           ),
                         ),
+                        data: (result) => _HoroscopeResultBody(
+                          key: _bodyKey,
+                          result: result,
+                          isEnglish: isEnglish,
+                          birthDetails: _birthDetails,
+                          isPaid: isPaid,
+                          onBirthTimeChanged: _applyBirthTimeCorrection,
+                          onBirthTimeCorrectionLocked: isPaid
+                              ? null
+                              : () => _openBirthTimeUnlockGate(
+                                    isEnglish: isEnglish,
+                                  ),
+                        ),
                       ),
-                      data: (result) => _HoroscopeResultBody(
-                        key: _bodyKey,
-                        result: result,
-                        isEnglish: isEnglish,
-                        birthDetails: _birthDetails,
-                        isPaid: isPaid,
-                        onBirthTimeChanged: _applyBirthTimeCorrection,
-                        onBirthTimeCorrectionLocked: isPaid
-                            ? null
-                            : () => _openBirthTimeUnlockGate(
-                                  isEnglish: isEnglish,
-                                ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
@@ -204,7 +207,7 @@ class _HoroscopeResultBody extends ConsumerStatefulWidget {
 }
 
 class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late TabController _tabController;
   late final ScrollController _chartsScrollController = ScrollController();
   late final ValueNotifier<DateTime> _navEventMoment;
@@ -217,7 +220,16 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   static const _paidTabCount = _freeTabCount + _premiumTabCount;
   static const _contentDebounceDuration = Duration(milliseconds: 120);
 
-  int get _tabCount => widget.isPaid ? _paidTabCount : _freeTabCount;
+  int get _tabCount {
+    final baseCount = widget.isPaid ? _paidTabCount : _freeTabCount;
+    if (!mounted) return baseCount;
+    try {
+      final isWideStudio = AlpResponsive.isWideStudio(context);
+      return isWideStudio ? baseCount - 1 : baseCount;
+    } catch (_) {
+      return baseCount;
+    }
+  }
 
   @override
   void initState() {
@@ -468,7 +480,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
       error: (_, __) => _cachedEventResult ?? widget.result,
     );
 
-    final tabs = <Tab>[
+    var tabs = <Tab>[
       Tab(text: isEnglish ? 'Kundali' : 'குண்டலி'),
       Tab(text: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
       Tab(text: isEnglish ? 'Dasha' : 'தசா'),
@@ -480,8 +492,13 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
       ],
     ];
 
-    final index = _tabController.index.clamp(0, _tabCount - 1);
     final isWideStudio = AlpResponsive.isWideStudio(context);
+
+    if (isWideStudio) {
+      tabs = tabs.sublist(1);
+    }
+
+    final index = _tabController.index.clamp(0, _tabCount - 1);
 
     final toolbarAndNav = ValueListenableBuilder<DateTime>(
       valueListenable: _navEventMoment,
@@ -561,8 +578,8 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
 
     if (isWideStudio) {
       // In Wide Studio mode, left pane displays the South Indian chart permanently.
-      // Right pane displays the selected analytical tab (defaults to Dasha if Kundali is selected).
-      final rightIndex = (index == 0) ? 2 : index;
+      // Right pane displays the selected analytical tab.
+      final rightIndex = index + 1;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

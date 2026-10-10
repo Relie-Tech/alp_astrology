@@ -3,308 +3,115 @@
 <head>
 <meta charset="UTF-8">
 <title>Screenshot 5 - Vedic Ephemeris</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  :root {
+    --primary-orange: #F97316;
+    --primary-gradient: linear-gradient(135deg, #FF8A00 0%, #E52E71 100%);
+    --gold-gradient: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+    --bg-dark: #0A0A0A;
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --surface: #FFFFFF;
+    --surface-secondary: #F9FAFB;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     width: 1290px;
     height: 2796px;
-    background: radial-gradient(circle at 50% 15%, #2B1508 0%, #150A04 45%, #0B0502 100%);
+    background: radial-gradient(circle at 50% -10%, #2A103C 0%, #0D0514 45%, #05020A 100%);
+    font-family: 'Outfit', sans-serif;
     overflow: hidden;
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
-  .orbit-1 {
-    position: absolute;
-    width: 1500px;
-    height: 1500px;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(253, 185, 55, 0.15);
-    top: -450px;
-    pointer-events: none;
-  }
-  .orbit-2 {
-    position: absolute;
-    width: 950px;
-    height: 950px;
-    border-radius: 50%;
-    border: 1px solid rgba(224, 86, 21, 0.2);
-    top: -220px;
-    pointer-events: none;
-  }
   
-  .marketing-header {
-    width: 100%;
-    padding: 120px 80px 40px 80px;
-    text-align: center;
-    z-index: 10;
-  }
-  .pill-badge {
-    display: inline-block;
-    padding: 12px 30px;
-    background: rgba(253, 185, 55, 0.12);
-    border: 1.5px solid rgba(253, 185, 55, 0.55);
-    border-radius: 30px;
-    color: #FDB937;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: 3.5px;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-  }
-  .main-headline {
-    font-size: 76px;
-    font-weight: 800;
-    line-height: 1.12;
-    color: #FFFFFF;
-    letter-spacing: -1.5px;
-    margin-bottom: 20px;
-    text-shadow: 0 4px 25px rgba(0,0,0,0.6);
-  }
-  .highlight-gold {
-    background: linear-gradient(135deg, #FFF0B3 0%, #FDB937 45%, #E05615 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .sub-headline {
-    font-size: 33px;
-    font-weight: 400;
-    color: #D6CAB8;
-    line-height: 1.35;
-    max-width: 1060px;
-    margin: 0 auto;
-  }
+  .glow-orb-1 { position: absolute; width: 800px; height: 800px; background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%); top: -200px; left: -200px; pointer-events: none; filter: blur(60px); }
+  .glow-orb-2 { position: absolute; width: 1000px; height: 1000px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); top: 200px; right: -300px; pointer-events: none; filter: blur(80px); }
+  .orbit-1 { position: absolute; width: 1500px; height: 1500px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.05); top: -450px; pointer-events: none; }
   
-  .device-frame {
-    width: 980px;
-    height: 2080px;
-    background: #FAF9F6;
-    border-radius: 68px;
-    border: 14px solid #382C24;
-    box-shadow: 
-      0 0 0 3px #1F1712,
-      0 50px 130px rgba(0, 0, 0, 0.9),
-      0 0 100px rgba(224, 86, 21, 0.3);
-    position: relative;
-    overflow: hidden;
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-  }
+  .marketing-header { width: 100%; padding: 120px 80px 50px 80px; text-align: center; z-index: 10; }
+  .pill-badge { display: inline-flex; align-items: center; gap: 12px; padding: 14px 32px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 40px; color: #FDBA74; font-size: 20px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 30px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); }
+  .main-headline { font-size: 82px; font-weight: 800; line-height: 1.1; color: #FFFFFF; letter-spacing: -2px; margin-bottom: 24px; text-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+  .highlight-gold { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub-headline { font-family: 'Inter', sans-serif; font-size: 32px; font-weight: 400; color: rgba(255, 255, 255, 0.7); line-height: 1.5; max-width: 900px; margin: 0 auto; }
   
-  .dynamic-island {
-    position: absolute;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 250px;
-    height: 56px;
-    background: #000000;
-    border-radius: 28px;
-    z-index: 100;
-  }
+  .device-frame { width: 980px; height: 2080px; background: #FFFFFF; border-radius: 72px; border: 20px solid #1A1A24; box-shadow: 0 0 0 4px #333344, inset 0 0 0 8px #000000, 0 60px 150px rgba(0, 0, 0, 0.8), 0 0 80px rgba(249, 115, 22, 0.15); position: relative; overflow: hidden; display: flex; flex-direction: column; z-index: 10; }
+  .dynamic-island { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 260px; height: 60px; background: #000000; border-radius: 30px; z-index: 100; box-shadow: inset 0 0 10px rgba(255,255,255,0.1); }
+  .status-bar { height: 100px; padding: 34px 64px 0 64px; display: flex; justify-content: space-between; align-items: center; font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 600; color: #111827; z-index: 90; background: transparent; }
+  .status-icons { display: flex; gap: 12px; align-items: center; }
   
-  .status-bar {
-    height: 90px;
-    padding: 24px 60px 0 60px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 26px;
-    font-weight: 600;
-    color: #1A1A1A;
-    z-index: 90;
-  }
+  .app-content { flex: 1; background: #F8FAFC; display: flex; flex-direction: column; padding: 20px 48px 40px 48px; }
   
-  .app-content {
-    flex: 1;
-    background: #FAF9F6;
-    display: flex;
-    flex-direction: column;
-    padding: 10px 36px 30px 36px;
-  }
+  .app-topbar { background: #FFFFFF; border-radius: 28px; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.05); }
+  .app-title { font-size: 30px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+  .refresh-pill { background: rgba(249,115,22,0.1); color: var(--primary-orange); padding: 8px 16px; border-radius: 16px; font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   
-  .app-topbar {
-    background: #FFFFFF;
-    border: 1.5px solid #F0E6D8;
-    border-radius: 24px;
-    padding: 18px 26px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-  }
-  .app-title {
-    font-size: 28px;
-    font-weight: 800;
-    color: #1F1A17;
-  }
-  .refresh-pill {
-    background: #FDF4E7;
-    border: 1.5px solid #F9CCA4;
-    color: #E05615;
-    padding: 6px 16px;
-    border-radius: 12px;
-    font-size: 19px;
-    font-weight: 700;
-  }
+  .epoch-card { background: #FFFFFF; border-radius: 24px; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.05); }
+  .epoch-item { font-family: 'Inter', sans-serif; font-size: 19px; color: var(--text-muted); font-weight: 500; }
+  .epoch-item strong { color: var(--text-main); font-weight: 700; }
   
-  .epoch-card {
-    background: #FFFDF8;
-    border: 1.5px solid #EEDBC8;
-    border-radius: 20px;
-    padding: 14px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-  .epoch-item {
-    font-size: 18px;
-    color: #7A624E;
-    font-weight: 600;
-  }
-  .epoch-item strong {
-    color: #2D1A0C;
-  }
+  .tab-bar { display: flex; gap: 12px; margin-bottom: 24px; }
+  .tab-btn { flex: 1; padding: 16px 0; text-align: center; border-radius: 20px; font-size: 20px; font-weight: 700; color: var(--text-muted); background: #FFFFFF; border: 1px solid rgba(0,0,0,0.05); }
+  .tab-btn.active { background: var(--text-main); color: #FFFFFF; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
   
-  .tab-bar {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  .tab-btn {
-    flex: 1;
-    padding: 12px 0;
-    text-align: center;
-    border-radius: 14px;
-    font-size: 20px;
-    font-weight: 700;
-    color: #736457;
-    background: #EFE8DE;
-  }
-  .tab-btn.active {
-    background: #2D1A0C;
-    color: #FFE082;
-  }
+  .transit-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+  .transit-card { background: #FFFFFF; border: 1px solid rgba(0,0,0,0.05); border-radius: 24px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.02); transition: all 0.3s ease; }
+  .transit-card:hover { box-shadow: 0 10px 25px rgba(0,0,0,0.05); transform: translateY(-2px); }
+  .transit-left { display: flex; align-items: center; gap: 20px; }
+  .planet-symbol { width: 64px; height: 64px; border-radius: 20px; background: #F8FAFC; border: 1px solid rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; color: var(--primary-orange); }
+  .planet-name { font-size: 24px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
+  .ingress-time { font-family: 'Inter', sans-serif; font-size: 18px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
   
-  .transit-list {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    margin-bottom: 18px;
-  }
-  .transit-card {
-    background: #FFFFFF;
-    border: 1.5px solid #F0E6D8;
-    border-radius: 20px;
-    padding: 14px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 4px 15px rgba(180, 140, 100, 0.05);
-  }
-  .transit-left {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .planet-symbol {
-    width: 52px;
-    height: 52px;
-    border-radius: 14px;
-    background: #FAF5EE;
-    border: 1.5px solid #E5D5C2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-  }
-  .planet-name {
-    font-size: 22px;
-    font-weight: 800;
-    color: #1F1A17;
-    margin-bottom: 2px;
-  }
-  .ingress-time {
-    font-size: 17px;
-    color: #8C7867;
-    font-weight: 500;
-  }
+  .transit-right { text-align: right; }
+  .degree-val { font-size: 24px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; letter-spacing: 1px; }
+  .sign-tag { display: inline-block; padding: 6px 14px; border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 600; background: #F1F5F9; color: var(--text-muted); }
+  .retro-badge { background: #FAF5FF; color: #9333EA; border: 1px solid #E9D5FF; }
+  .retro-deg { color: #9333EA; }
   
-  .transit-right {
-    text-align: right;
-  }
-  .degree-val {
-    font-size: 21px;
-    font-weight: 800;
-    color: #E05615;
-    margin-bottom: 2px;
-  }
-  .sign-tag {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 700;
-    background: #F5EFEB;
-    color: #5C4332;
-  }
-  .retro-badge {
-    background: #F3E5F5;
-    color: #7B1FA2;
-    border: 1px solid #CE93D8;
-  }
+  .bottom-info-card { background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; justify-content: space-between; align-items: center; color: var(--text-muted); font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.05); margin-top: auto; }
+  .info-item { display: flex; align-items: center; gap: 10px; }
   
-  .bottom-info-card {
-    background: #FFFFFF;
-    border: 1.5px solid #EADCCB;
-    border-radius: 18px;
-    padding: 16px 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: #7A624E;
-    font-size: 18px;
-    font-weight: 600;
-  }
-  
-  .home-indicator {
-    width: 320px;
-    height: 6px;
-    background: #000000;
-    border-radius: 3px;
-    margin: 16px auto 6px auto;
-  }
+  .home-indicator { width: 340px; height: 8px; background: #111827; border-radius: 4px; margin: 32px auto 10px auto; }
 </style>
 </head>
 <body>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
   <div class="orbit-1"></div>
-  <div class="orbit-2"></div>
   
   <div class="marketing-header">
-    <div class="pill-badge">SWISS EPHEMERIS ACCURACY</div>
+    <div class="pill-badge">
+      <i data-lucide="crosshairs"></i>
+      Swiss Ephemeris Accuracy
+    </div>
     <h1 class="main-headline">Vedic Ephemeris &amp; <br><span class="highlight-gold">Planetary Transits</span></h1>
-    <p class="sub-headline">Real-time planetary longitude, retrograde stations, and ingress timings</p>
+    <p class="sub-headline">Real-time planetary longitude, retrograde stations, and ingress timings.</p>
   </div>
   
   <div class="device-frame">
     <div class="dynamic-island"></div>
     <div class="status-bar">
       <span>9:41</span>
-      <span>●●● 5G &nbsp; 100%</span>
+      <div class="status-icons">
+        <i data-lucide="signal" style="width:24px; height:24px;"></i>
+        <i data-lucide="wifi" style="width:24px; height:24px;"></i>
+        <i data-lucide="battery-full" style="width:30px; height:30px;"></i>
+      </div>
     </div>
     
     <div class="app-content">
       <div class="app-topbar">
         <div class="app-title">Planetary Transit Data</div>
-        <div class="refresh-pill">🔄 Live Sync</div>
+        <div class="refresh-pill"><i data-lucide="refresh-cw" style="width:20px;height:20px;"></i> Live Sync</div>
       </div>
       
       <div class="epoch-card">
-        <div class="epoch-item">Ayanamsa: <strong>Lahiri (Chitrapaksha)</strong></div>
+        <div class="epoch-item">Ayanamsa: <strong>Lahiri (Chitra)</strong></div>
         <div class="epoch-item">Epoch: <strong>J2000.0</strong></div>
       </div>
       
@@ -315,13 +122,12 @@
       </div>
       
       <div class="transit-list">
-        <!-- Sun -->
         <div class="transit-card">
           <div class="transit-left">
-            <div class="planet-symbol">☀️</div>
+            <div class="planet-symbol"><i data-lucide="sun" style="width:32px;height:32px;"></i></div>
             <div>
               <div class="planet-name">Sun (Surya)</div>
-              <div class="ingress-time">Ingress: 17-Sep 07:05:12</div>
+              <div class="ingress-time"><i data-lucide="calendar-clock" style="width:16px;height:16px;"></i> Ingress: 17-Sep 07:05</div>
             </div>
           </div>
           <div class="transit-right">
@@ -330,13 +136,12 @@
           </div>
         </div>
         
-        <!-- Moon -->
         <div class="transit-card">
           <div class="transit-left">
-            <div class="planet-symbol">🌙</div>
+            <div class="planet-symbol"><i data-lucide="moon" style="width:32px;height:32px;"></i></div>
             <div>
               <div class="planet-name">Moon (Chandra)</div>
-              <div class="ingress-time">Ingress: 03-Sep 07:17:06</div>
+              <div class="ingress-time"><i data-lucide="calendar-clock" style="width:16px;height:16px;"></i> Ingress: 03-Sep 07:17</div>
             </div>
           </div>
           <div class="transit-right">
@@ -345,13 +150,12 @@
           </div>
         </div>
         
-        <!-- Mars -->
         <div class="transit-card">
           <div class="transit-left">
-            <div class="planet-symbol">♂️</div>
+            <div class="planet-symbol"><i data-lucide="sword" style="width:32px;height:32px;"></i></div>
             <div>
               <div class="planet-name">Mars (Sevvai)</div>
-              <div class="ingress-time">Ingress: 20-Oct 22:12:48</div>
+              <div class="ingress-time"><i data-lucide="calendar-clock" style="width:16px;height:16px;"></i> Ingress: 20-Oct 22:12</div>
             </div>
           </div>
           <div class="transit-right">
@@ -360,28 +164,26 @@
           </div>
         </div>
         
-        <!-- Mercury (Retrograde) -->
-        <div class="transit-card">
+        <div class="transit-card" style="border-color: #E9D5FF; background:#FAF5FF;">
           <div class="transit-left">
-            <div class="planet-symbol">☿️</div>
+            <div class="planet-symbol" style="color:#9333EA; background:#F3E8FF; border-color:#E9D5FF;"><i data-lucide="message-square-dashed" style="width:32px;height:32px;"></i></div>
             <div>
               <div class="planet-name">Mercury (Budha)</div>
-              <div class="ingress-time">Station: 08-Oct 15:42:10</div>
+              <div class="ingress-time"><i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i> Station: 08-Oct 15:42</div>
             </div>
           </div>
           <div class="transit-right">
-            <div class="degree-val" style="color: #7B1FA2;">02° 14' 30"</div>
+            <div class="degree-val retro-deg">02° 14' 30"</div>
             <div class="sign-tag retro-badge">RETROGRADE (R)</div>
           </div>
         </div>
         
-        <!-- Jupiter -->
         <div class="transit-card">
           <div class="transit-left">
-            <div class="planet-symbol">♃</div>
+            <div class="planet-symbol"><i data-lucide="book-open" style="width:32px;height:32px;"></i></div>
             <div>
               <div class="planet-name">Jupiter (Guru)</div>
-              <div class="ingress-time">Station: 14-May 09:18:22</div>
+              <div class="ingress-time"><i data-lucide="calendar-clock" style="width:16px;height:16px;"></i> Station: 14-May 09:18</div>
             </div>
           </div>
           <div class="transit-right">
@@ -390,13 +192,12 @@
           </div>
         </div>
         
-        <!-- Venus -->
         <div class="transit-card">
           <div class="transit-left">
-            <div class="planet-symbol">♀️</div>
+            <div class="planet-symbol"><i data-lucide="heart" style="width:32px;height:32px;"></i></div>
             <div>
               <div class="planet-name">Venus (Sukra)</div>
-              <div class="ingress-time">Ingress: 13-Oct 19:40:05</div>
+              <div class="ingress-time"><i data-lucide="calendar-clock" style="width:16px;height:16px;"></i> Ingress: 13-Oct 19:40</div>
             </div>
           </div>
           <div class="transit-right">
@@ -404,30 +205,19 @@
             <div class="sign-tag">Thulam</div>
           </div>
         </div>
-        
-        <!-- Saturn (Retrograde) -->
-        <div class="transit-card">
-          <div class="transit-left">
-            <div class="planet-symbol">♄</div>
-            <div>
-              <div class="planet-name">Saturn (Sani)</div>
-              <div class="ingress-time">Station: 29-Jun 12:45:00</div>
-            </div>
-          </div>
-          <div class="transit-right">
-            <div class="degree-val" style="color: #7B1FA2;">15° 40' 12"</div>
-            <div class="sign-tag retro-badge">RETROGRADE (R)</div>
-          </div>
-        </div>
       </div>
       
       <div class="bottom-info-card">
-        <span>🛰️ NASA JPL DE406 Core</span>
-        <span>🌐 Sub-Arcsecond Precision</span>
+        <div class="info-item"><i data-lucide="satellite" style="color:var(--primary-orange);"></i> NASA JPL DE406 Core</div>
+        <div class="info-item"><i data-lucide="globe-2" style="color:var(--primary-orange);"></i> Sub-Arcsecond Precision</div>
       </div>
       
       <div class="home-indicator"></div>
     </div>
   </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
 </body>
 </html>

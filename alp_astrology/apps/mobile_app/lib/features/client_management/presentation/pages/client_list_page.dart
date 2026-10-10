@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../shared/layout/alp_breakpoints.dart';
 import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../shared/widgets/alp_form_widgets.dart';
 import '../../../../shared/widgets/alp_gradient_app_bar.dart';
@@ -23,7 +24,9 @@ import '../../../horoscope/presentation/pages/horoscope_result_page.dart';
 
 /// Premium client list with search and expandable client detail panel.
 class ClientListPage extends ConsumerStatefulWidget {
-  const ClientListPage({super.key});
+  const ClientListPage({super.key, this.isSelectionMode = false});
+  
+  final bool isSelectionMode;
 
   @override
   ConsumerState<ClientListPage> createState() => _ClientListPageState();
@@ -103,52 +106,73 @@ class _ClientListPageState extends ConsumerState<ClientListPage> {
                       Expanded(
                         child: clients.isEmpty
                             ? _EmptyClientsState(isEnglish: isEnglish)
-                            : ListView.separated(
-                                padding: EdgeInsets.fromLTRB(
-                                  AlpResponsive.pageHorizontalPadding(context),
-                                  8,
-                                  AlpResponsive.pageHorizontalPadding(context),
-                                  AlpFormLayout.sectionGap,
-                                ),
-                                itemCount: clients.length,
-                                separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 10),
-                                itemBuilder: (context, index) {
-                                  final client = clients[index];
-                                  final isExpanded =
-                                      _expandedClientId == client.id;
-                                  return _ClientListEntry(
-                                    listNumber: index + 1,
-                                    client: client,
+                            : AlpBreakpoints.useTableLayout(AlpResponsive.widthOf(context))
+                                ? _DesktopClientTable(
+                                    clients: clients,
                                     isEnglish: isEnglish,
-                                    isExpanded: isExpanded,
-                                    onHeaderTap: () => _toggleExpanded(client),
-                                    expansion: isExpanded
-                                        ? ClientDetailExpansionCard(
-                                            client: client,
-                                            isEnglish: isEnglish,
-                                            deleteFromCloud:
-                                                _deleteFromCloud[client.id] ??
-                                                    false,
-                                            onDeleteFromCloudChanged: (value) {
-                                              setState(() {
-                                                _deleteFromCloud[client.id] =
-                                                    value ?? false;
-                                              });
-                                            },
-                                            onSendEmail: () =>
-                                                _sendClientEmail(context, client),
-                                            onLoadHoroscope: () =>
-                                                _loadHoroscope(context, client),
-                                            onModifyData: () =>
-                                                _openEdit(context, client),
-                                            onDelete: () =>
-                                                _confirmDelete(context, client),
-                                          )
-                                        : null,
-                                  );
-                                },
-                              ),
+                                    isSelectionMode: widget.isSelectionMode,
+                                    onSelect: (client) => Navigator.of(context).pop(client),
+                                    onLoadHoroscope: (client) => _loadHoroscope(context, client),
+                                    onEdit: (client) => _openEdit(context, client),
+                                    onDelete: (client) => _confirmDelete(context, client),
+                                  )
+                                : ListView.separated(
+                                    padding: EdgeInsets.fromLTRB(
+                                      AlpResponsive.pageHorizontalPadding(context),
+                                      8,
+                                      AlpResponsive.pageHorizontalPadding(context),
+                                      AlpFormLayout.sectionGap,
+                                    ),
+                                    itemCount: clients.length,
+                                    separatorBuilder: (_, __) =>
+                                        const SizedBox(height: 10),
+                                    itemBuilder: (context, index) {
+                                      final client = clients[index];
+                                      final isExpanded =
+                                          _expandedClientId == client.id;
+                                      return _ClientListEntry(
+                                        listNumber: index + 1,
+                                        client: client,
+                                        isEnglish: isEnglish,
+                                        isExpanded: isExpanded,
+                                        onHeaderTap: () {
+                                          if (widget.isSelectionMode) {
+                                            Navigator.of(context).pop(client);
+                                          } else {
+                                            _toggleExpanded(client);
+                                          }
+                                        },
+                                        expansion: isExpanded
+                                            ? ClientDetailExpansionCard(
+                                                client: client,
+                                                isEnglish: isEnglish,
+                                                deleteFromCloud:
+                                                    _deleteFromCloud[client.id] ??
+                                                        false,
+                                                onDeleteFromCloudChanged: (value) {
+                                                  setState(() {
+                                                    _deleteFromCloud[client.id] =
+                                                        value ?? false;
+                                                  });
+                                                },
+                                                onSendEmail: () =>
+                                                    _sendClientEmail(context, client),
+                                                onLoadHoroscope: () {
+                                                  if (widget.isSelectionMode) {
+                                                    Navigator.of(context).pop(client);
+                                                  } else {
+                                                    _loadHoroscope(context, client);
+                                                  }
+                                                },
+                                                onModifyData: () =>
+                                                    _openEdit(context, client),
+                                                onDelete: () =>
+                                                    _confirmDelete(context, client),
+                                              )
+                                            : null,
+                                      );
+                                    },
+                                  ),
                       ),
                     ],
                   ),
@@ -435,6 +459,220 @@ class _EmptyClientsState extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _DesktopClientTable extends StatelessWidget {
+  const _DesktopClientTable({
+    required this.clients,
+    required this.isEnglish,
+    required this.isSelectionMode,
+    required this.onSelect,
+    required this.onLoadHoroscope,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final List<Client> clients;
+  final bool isEnglish;
+  final bool isSelectionMode;
+  final ValueChanged<Client> onSelect;
+  final ValueChanged<Client> onLoadHoroscope;
+  final ValueChanged<Client> onEdit;
+  final ValueChanged<Client> onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final pageH = AlpResponsive.pageHorizontalPadding(context);
+    
+    return Padding(
+      padding: EdgeInsets.fromLTRB(pageH, 8, pageH, AlpFormLayout.sectionGap),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.02),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            )
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Table Header
+            Container(
+              color: AlpBrandColors.homeCream,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: _HeaderLabel(isEnglish ? 'Name' : 'பெயர்', isEnglish: isEnglish),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: _HeaderLabel(isEnglish ? 'Date of Birth' : 'பிறந்த தேதி', isEnglish: isEnglish),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: _HeaderLabel(isEnglish ? 'Time' : 'நேரம்', isEnglish: isEnglish),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: _HeaderLabel(isEnglish ? 'Location' : 'ஊர்', isEnglish: isEnglish),
+                  ),
+                  if (!isSelectionMode)
+                    const SizedBox(width: 140), // Actions column width
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            // Table Rows
+            Expanded(
+              child: ListView.separated(
+                itemCount: clients.length,
+                separatorBuilder: (_, __) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final client = clients[index];
+                  return _TableRow(
+                    client: client,
+                    isEnglish: isEnglish,
+                    isSelectionMode: isSelectionMode,
+                    onSelect: () => onSelect(client),
+                    onLoadHoroscope: () => onLoadHoroscope(client),
+                    onEdit: () => onEdit(client),
+                    onDelete: () => onDelete(client),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HeaderLabel extends StatelessWidget {
+  const _HeaderLabel(this.text, {required this.isEnglish});
+  final String text;
+  final bool isEnglish;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text.toUpperCase(),
+      style: AlpTypography.forLanguage(isEnglish: isEnglish).copyWith(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+        color: AlpBrandColors.textSecondary,
+      ),
+    );
+  }
+}
+
+class _TableRow extends StatelessWidget {
+  const _TableRow({
+    required this.client,
+    required this.isEnglish,
+    required this.isSelectionMode,
+    required this.onSelect,
+    required this.onLoadHoroscope,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final Client client;
+  final bool isEnglish;
+  final bool isSelectionMode;
+  final VoidCallback onSelect;
+  final VoidCallback onLoadHoroscope;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final fontStyle = AlpTypography.forLanguage(isEnglish: isEnglish);
+    final valStyle = fontStyle.copyWith(fontSize: 14, color: AlpBrandColors.textPrimary);
+    
+    final dobStr = client.dateOfBirth != null 
+        ? DateFormat('dd MMM yyyy').format(client.dateOfBirth!)
+        : '—';
+    final tobStr = client.timeOfBirth != null
+        ? DateFormat('hh:mm a').format(client.timeOfBirth!)
+        : '—';
+
+    Widget rowContent = Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: Text(
+            client.name,
+            style: valStyle.copyWith(fontWeight: FontWeight.w600),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        Expanded(
+          flex: 2,
+          child: Text(dobStr, style: valStyle),
+        ),
+        Expanded(
+          flex: 2,
+          child: Text(tobStr, style: valStyle),
+        ),
+        Expanded(
+          flex: 2,
+          child: Text(
+            client.city.isEmpty ? '—' : client.city,
+            style: valStyle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (!isSelectionMode)
+          SizedBox(
+            width: 140,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  tooltip: isEnglish ? 'Load Horoscope' : 'ஜாதகம்',
+                  icon: const Icon(Icons.auto_awesome, size: 20),
+                  color: AlpBrandColors.primary,
+                  onPressed: onLoadHoroscope,
+                ),
+                IconButton(
+                  tooltip: isEnglish ? 'Edit' : 'திருத்து',
+                  icon: const Icon(Icons.edit_outlined, size: 20),
+                  color: AlpBrandColors.textSecondary,
+                  onPressed: onEdit,
+                ),
+                IconButton(
+                  tooltip: isEnglish ? 'Delete' : 'நீக்கு',
+                  icon: const Icon(Icons.delete_outline, size: 20),
+                  color: Colors.red.shade400,
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+
+    return InkWell(
+      onTap: isSelectionMode ? onSelect : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+        child: rowContent,
       ),
     );
   }

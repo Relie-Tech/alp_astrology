@@ -2,16 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import 'package:alp_licensing/alp_licensing.dart';
 
-
-
 import '../../data/local_license_store.dart';
 
 import '../../domain/license_unlock_service.dart';
 
-
-
 /// Whether the app is running in paid (unlocked) mode.
-
 final ValueNotifier<bool> isPaidVersionNotifier = ValueNotifier<bool>(false);
 
 enum AppLicenseTier {
@@ -27,21 +22,18 @@ enum AppLicenseTier {
 final ValueNotifier<AppLicenseTier> appLicenseTierNotifier =
     ValueNotifier<AppLicenseTier>(AppLicenseTier.free);
 
-
-
 /// Active license details when paid mode is enabled.
-
 final ValueNotifier<LicenseRecord?> activeLicenseNotifier =
-
     ValueNotifier<LicenseRecord?>(null);
 
-
+/// Cached singleton — opened once during [loadAppLicense] and reused on web
+/// to avoid repeated [SharedPreferences.getInstance] calls that can hang.
+LicenseUnlockService? _cachedService;
 
 /// Loads persisted license state. Defaults to free until unlock is verified.
-
 Future<void> loadAppLicense() async {
-
   final service = await LicenseUnlockService.open();
+  _cachedService = service;
 
   final record = await service.loadActiveRecord();
 
@@ -49,46 +41,34 @@ Future<void> loadAppLicense() async {
 
   isPaidVersionNotifier.value = record != null;
   appLicenseTierNotifier.value = _tierFromRecord(record);
-
 }
 
 
 
 /// Verifies and persists a pasted unlock code.
-
+///
+/// Reuses the cached [LicenseUnlockService] from [loadAppLicense] (or opens
+/// a fresh one if this is the first call) so that [SharedPreferences.getInstance]
+/// is not called concurrently, which can cause an indefinite hang on web.
 Future<LicenseUnlockResult> activateUnlockCode({
-
   required String unlockCode,
-
   String? expectedEmail,
-
 }) async {
-
-  final service = await LicenseUnlockService.open();
+  // Reuse cached service; open lazily if not yet initialised.
+  final service = _cachedService ??= await LicenseUnlockService.open();
 
   final result = await service.activateUnlockCode(
-
     unlockCode: unlockCode,
-
     expectedEmail: expectedEmail,
-
   );
 
-
-
   if (result is LicenseUnlockSuccess) {
-
     activeLicenseNotifier.value = result.record;
-
     isPaidVersionNotifier.value = true;
     appLicenseTierNotifier.value = _tierFromRecord(result.record);
-
   }
 
-
-
   return result;
-
 }
 
 
@@ -110,18 +90,12 @@ Future<void> setPaidVersionUnlocked(bool unlocked) async {
 }
 
 /// Clears stored license (testing / logout).
-
 Future<void> clearPaidVersionUnlock() async {
-
-  final service = await LicenseUnlockService.open();
-
+  final service = _cachedService ??= await LicenseUnlockService.open();
   await service.clearLicense();
-
   activeLicenseNotifier.value = null;
-
   isPaidVersionNotifier.value = false;
   appLicenseTierNotifier.value = AppLicenseTier.free;
-
 }
 
 AppLicenseTier _tierFromRecord(LicenseRecord? record) {

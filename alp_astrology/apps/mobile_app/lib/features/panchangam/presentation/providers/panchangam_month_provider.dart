@@ -12,6 +12,7 @@ final panchangamMonthProvider =
     final cells = <PanchangamMonthDayCell>[];
 
     for (var day = 1; day <= lastDay; day++) {
+      await Future.delayed(Duration.zero);
       final date = DateTime(key.year, key.month, day);
       final timingsKey = PanchangamTimingsKey(
         date: date,

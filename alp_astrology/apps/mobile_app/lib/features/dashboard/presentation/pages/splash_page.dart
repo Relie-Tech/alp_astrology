@@ -6,7 +6,7 @@ import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
 import '../../../location/presentation/providers/countries_provider.dart';
-import 'home_page.dart';
+import 'main_dashboard_page.dart';
 
 /// Minimal premium splash — cream background, centred logo and tagline.
 class SplashPage extends ConsumerStatefulWidget {
@@ -35,7 +35,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const HomePage(),
+            const MainDashboardPage(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -66,7 +66,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
               ),
               const SizedBox(height: 28),
               Text(
-                'Akshaya Lagna Paddati',
+                'Akshaya Lagna Paddhati',
                 textAlign: TextAlign.center,
                 style: AlpTypography.english().copyWith(
                   fontSize: 20,

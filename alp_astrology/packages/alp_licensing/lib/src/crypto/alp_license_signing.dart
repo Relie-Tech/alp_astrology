@@ -9,8 +9,8 @@ abstract final class AlpLicenseSigning {
   static const String tokenPrefix = 'ALP1';
 
   /// HMAC signing secret — override per build via dart-define.
-  static String get signingSecret => String.fromEnvironment(
-        'ALP_LICENSE_SIGNING_SECRET',
-        defaultValue: _defaultSigningSecret,
-      );
+  static const String signingSecret = String.fromEnvironment(
+    'ALP_LICENSE_SIGNING_SECRET',
+    defaultValue: _defaultSigningSecret,
+  );
 }

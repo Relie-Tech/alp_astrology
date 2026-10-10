@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:alp_licensing/alp_licensing.dart';
 
 import '../data/local_license_store.dart';
@@ -33,16 +34,25 @@ class LicenseUnlockService {
     String? expectedEmail,
   }) async {
     try {
+      debugPrint('[LicenseUnlockService] Starting unlock code activation...');
       final token = SignedUnlockCodec.verifyUnlockCode(unlockCode);
+      debugPrint('[LicenseUnlockService] Verified token for email: ${token.email}');
+
       if (expectedEmail != null &&
           expectedEmail.trim().isNotEmpty &&
           token.email != expectedEmail.trim().toLowerCase()) {
+        debugPrint(
+          '[LicenseUnlockService] Email mismatch. Expected: ${expectedEmail.trim().toLowerCase()}, Token email: ${token.email}',
+        );
         return LicenseUnlockFailure(
           'Unlock code does not match the email on this device.',
         );
       }
 
+      debugPrint('[LicenseUnlockService] Retrieving device fingerprint...');
       final fingerprint = await _store.deviceFingerprint();
+      debugPrint('[LicenseUnlockService] Device fingerprint: $fingerprint');
+
       final activatedAt = DateTime.now().toUtc();
       final record = LicenseRecord(
         licenseId: '${token.productCode}:${token.email}',
@@ -55,10 +65,16 @@ class LicenseUnlockService {
         subscriptionStartsAt: token.subscriptionStartsAt,
       );
 
+      debugPrint('[LicenseUnlockService] Saving license record to store...');
       await _store.saveRecord(record);
+      debugPrint('[LicenseUnlockService] License record saved successfully!');
       return LicenseUnlockSuccess(record);
     } on FormatException catch (error) {
+      debugPrint('[LicenseUnlockService] FormatException: ${error.message}');
       return LicenseUnlockFailure(error.message);
+    } catch (error, stackTrace) {
+      debugPrint('[LicenseUnlockService] Unexpected Error: $error\n$stackTrace');
+      return LicenseUnlockFailure('Unlock failed due to error: $error');
     }
   }
 

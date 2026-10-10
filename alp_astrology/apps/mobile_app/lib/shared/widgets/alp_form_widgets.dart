@@ -120,8 +120,19 @@ class AlpFormTextField extends StatelessWidget {
       children: [
         AlpFormLabel(text: label),
         const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: TextFormField(
+            controller: controller,
             onChanged: onChanged,
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
@@ -131,13 +142,15 @@ class AlpFormTextField extends StatelessWidget {
             readOnly: readOnly,
             style: context.alpFont(TextStyle(
               fontSize: 14,
-              fontWeight: FontWeight.w500,
+              fontWeight: FontWeight.w600,
+              color: AlpBrandColors.textPrimary,
             )),
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: context.alpFont(TextStyle(
-                color: AlpBrandColors.textSecondary.withValues(alpha: 0.7)),
-              ),
+                color: AlpBrandColors.textSecondary.withValues(alpha: 0.55),
+                fontWeight: FontWeight.w500,
+              )),
               prefixIcon: Icon(
                 prefixIcon,
                 size: AlpFormLayout.iconSize,
@@ -146,26 +159,22 @@ class AlpFormTextField extends StatelessWidget {
               filled: true,
               fillColor: AlpPremiumFormScope.fieldFill(context),
               contentPadding: EdgeInsets.symmetric(
-                horizontal: 12,
+                horizontal: 16,
                 vertical: verticalPad,
               ),
               border: OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(AlpFormLayout.fieldRadius),
-                borderSide: BorderSide(
-                  color: AlpPremiumFormScope.borderColor(context),
-                ),
+                borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
+                borderSide: BorderSide.none,
               ),
               enabledBorder: OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(AlpFormLayout.fieldRadius),
+                borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
                 borderSide: BorderSide(
-                  color: AlpPremiumFormScope.borderColor(context),
+                  color: AlpPremiumFormScope.borderColor(context).withValues(alpha: 0.5),
+                  width: 1,
                 ),
               ),
               focusedBorder: OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(AlpFormLayout.fieldRadius),
+                borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
                 borderSide: BorderSide(
                   color: errorText == null
                       ? AlpPremiumFormScope.focusColor(context)
@@ -180,11 +189,11 @@ class AlpFormTextField extends StatelessWidget {
                 color: Colors.red.shade700,
               )),
               errorBorder: OutlineInputBorder(
-                borderRadius:
-                    BorderRadius.circular(AlpFormLayout.fieldRadius),
-                borderSide: BorderSide(color: Colors.red.shade400),
+                borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
+                borderSide: BorderSide(color: Colors.red.shade400, width: 1.5),
               ),
             ),
+          ),
         ),
       ],
     );
@@ -279,8 +288,7 @@ class AlpFormDropdownField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AlpFormLabel(text: label),
-        const SizedBox(height: 6),
-        GestureDetector(
+        const SizedBox(height: 6),        GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: canTap ? onTap : null,
           child: Container(

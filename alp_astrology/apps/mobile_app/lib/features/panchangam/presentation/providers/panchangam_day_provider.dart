@@ -40,9 +40,8 @@ final panchangamDayProvider =
       timezone: place.timezone,
       timezoneOffsetHours: timezoneOffset,
     );
-    final positions = await ephemeris.calculatePlanetaryLongitudes(input);
-    final sun = positions.firstWhere((p) => p.planetName == 'Sun');
-    final moon = positions.firstWhere((p) => p.planetName == 'Moon');
+    final sun = await ephemeris.calculatePlanetPosition(input, planetName: 'Sun');
+    final moon = await ephemeris.calculatePlanetPosition(input, planetName: 'Moon');
     return (sun: sun.longitude, moon: moon.longitude);
   }
 

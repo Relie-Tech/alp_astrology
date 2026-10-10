@@ -30,12 +30,11 @@ class AlpHomeWelcome extends StatelessWidget {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Akshaya Lagna Paddati', style: taglineStyle),
-        const SizedBox(height: 2),
         Text(
-          isEnglish ? 'Welcome to ALP AstroCalc' : 'ALP ஜோதிடத்திற்கு வருக',
-          textAlign: TextAlign.center,
+          isEnglish ? 'Akshaya Lagna Paddhati' : 'அட்சய லக்ன பத்ததி',
+          textAlign: TextAlign.left,
           style: titleStyle.copyWith(height: 1.05),
         ),
         const SizedBox(height: 2),

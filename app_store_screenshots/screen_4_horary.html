@@ -3,391 +3,121 @@
 <head>
 <meta charset="UTF-8">
 <title>Screenshot 4 - Horary Matrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  :root {
+    --primary-orange: #F97316;
+    --primary-gradient: linear-gradient(135deg, #FF8A00 0%, #E52E71 100%);
+    --gold-gradient: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+    --bg-dark: #0A0A0A;
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --surface: #FFFFFF;
+    --surface-secondary: #F9FAFB;
+  }
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     width: 1290px;
     height: 2796px;
-    background: radial-gradient(circle at 50% 15%, #2B1508 0%, #150A04 45%, #0B0502 100%);
+    background: radial-gradient(circle at 50% -10%, #2A103C 0%, #0D0514 45%, #05020A 100%);
+    font-family: 'Outfit', sans-serif;
     overflow: hidden;
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
   }
-  .orbit-1 {
-    position: absolute;
-    width: 1500px;
-    height: 1500px;
-    border-radius: 50%;
-    border: 1.5px dashed rgba(253, 185, 55, 0.15);
-    top: -450px;
-    pointer-events: none;
-  }
-  .orbit-2 {
-    position: absolute;
-    width: 950px;
-    height: 950px;
-    border-radius: 50%;
-    border: 1px solid rgba(224, 86, 21, 0.2);
-    top: -220px;
-    pointer-events: none;
-  }
   
-  .marketing-header {
-    width: 100%;
-    padding: 120px 80px 40px 80px;
-    text-align: center;
-    z-index: 10;
-  }
-  .pill-badge {
-    display: inline-block;
-    padding: 12px 30px;
-    background: rgba(253, 185, 55, 0.12);
-    border: 1.5px solid rgba(253, 185, 55, 0.55);
-    border-radius: 30px;
-    color: #FDB937;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: 3.5px;
-    text-transform: uppercase;
-    margin-bottom: 24px;
-  }
-  .main-headline {
-    font-size: 76px;
-    font-weight: 800;
-    line-height: 1.12;
-    color: #FFFFFF;
-    letter-spacing: -1.5px;
-    margin-bottom: 20px;
-    text-shadow: 0 4px 25px rgba(0,0,0,0.6);
-  }
-  .highlight-gold {
-    background: linear-gradient(135deg, #FFF0B3 0%, #FDB937 45%, #E05615 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .sub-headline {
-    font-size: 33px;
-    font-weight: 400;
-    color: #D6CAB8;
-    line-height: 1.35;
-    max-width: 1060px;
-    margin: 0 auto;
-  }
+  .glow-orb-1 { position: absolute; width: 800px; height: 800px; background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%); top: -200px; left: -200px; pointer-events: none; filter: blur(60px); }
+  .glow-orb-2 { position: absolute; width: 1000px; height: 1000px; background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%); top: 200px; right: -300px; pointer-events: none; filter: blur(80px); }
+  .orbit-1 { position: absolute; width: 1500px; height: 1500px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.05); top: -450px; pointer-events: none; }
   
-  .device-frame {
-    width: 980px;
-    height: 2080px;
-    background: #FAF9F6;
-    border-radius: 68px;
-    border: 14px solid #382C24;
-    box-shadow: 
-      0 0 0 3px #1F1712,
-      0 50px 130px rgba(0, 0, 0, 0.9),
-      0 0 100px rgba(224, 86, 21, 0.3);
-    position: relative;
-    overflow: hidden;
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-  }
+  .marketing-header { width: 100%; padding: 120px 80px 50px 80px; text-align: center; z-index: 10; }
+  .pill-badge { display: inline-flex; align-items: center; gap: 12px; padding: 14px 32px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 40px; color: #FDBA74; font-size: 20px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 30px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); }
+  .main-headline { font-size: 82px; font-weight: 800; line-height: 1.1; color: #FFFFFF; letter-spacing: -2px; margin-bottom: 24px; text-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+  .highlight-gold { background: var(--gold-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub-headline { font-family: 'Inter', sans-serif; font-size: 32px; font-weight: 400; color: rgba(255, 255, 255, 0.7); line-height: 1.5; max-width: 900px; margin: 0 auto; }
   
-  .dynamic-island {
-    position: absolute;
-    top: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 250px;
-    height: 56px;
-    background: #000000;
-    border-radius: 28px;
-    z-index: 100;
-  }
+  .device-frame { width: 980px; height: 2080px; background: #FFFFFF; border-radius: 72px; border: 20px solid #1A1A24; box-shadow: 0 0 0 4px #333344, inset 0 0 0 8px #000000, 0 60px 150px rgba(0, 0, 0, 0.8), 0 0 80px rgba(249, 115, 22, 0.15); position: relative; overflow: hidden; display: flex; flex-direction: column; z-index: 10; }
+  .dynamic-island { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); width: 260px; height: 60px; background: #000000; border-radius: 30px; z-index: 100; box-shadow: inset 0 0 10px rgba(255,255,255,0.1); }
+  .status-bar { height: 100px; padding: 34px 64px 0 64px; display: flex; justify-content: space-between; align-items: center; font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 600; color: #111827; z-index: 90; background: transparent; }
+  .status-icons { display: flex; gap: 12px; align-items: center; }
   
-  .status-bar {
-    height: 90px;
-    padding: 24px 60px 0 60px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 26px;
-    font-weight: 600;
-    color: #1A1A1A;
-    z-index: 90;
-  }
+  .app-content { flex: 1; background: #F8FAFC; display: flex; flex-direction: column; padding: 20px 48px 40px 48px; }
   
-  .app-content {
-    flex: 1;
-    background: #FAF9F6;
-    display: flex;
-    flex-direction: column;
-    padding: 10px 36px 30px 36px;
-  }
+  .app-topbar { background: #FFFFFF; border-radius: 28px; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.05); }
+  .app-title { font-size: 30px; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+  .mode-pill { background: rgba(249,115,22,0.1); color: var(--primary-orange); padding: 8px 16px; border-radius: 16px; font-family: 'Inter', sans-serif; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   
-  .app-topbar {
-    background: #FFFFFF;
-    border: 1.5px solid #F0E6D8;
-    border-radius: 24px;
-    padding: 18px 26px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-  }
-  .app-title {
-    font-size: 28px;
-    font-weight: 800;
-    color: #1F1A17;
-  }
-  .mode-pill {
-    background: #FDF4E7;
-    border: 1.5px solid #F9CCA4;
-    color: #B54209;
-    padding: 6px 16px;
-    border-radius: 12px;
-    font-size: 19px;
-    font-weight: 700;
-  }
+  .seed-card { background: #FFFFFF; border-radius: 36px; padding: 32px; margin-bottom: 24px; box-shadow: 0 12px 35px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05); }
+  .seed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .seed-label { font-size: 24px; font-weight: 700; color: var(--text-main); }
+  .seed-range { font-family: 'Inter', sans-serif; font-size: 18px; color: var(--text-muted); font-weight: 500; }
+  .seed-input-row { display: flex; gap: 16px; align-items: center; }
+  .seed-number-box { flex: 1; background: #F8FAFC; border: 2px solid rgba(0,0,0,0.05); border-radius: 20px; padding: 20px 24px; font-size: 42px; font-weight: 800; color: var(--primary-orange); letter-spacing: 2px; }
+  .seed-gen-btn { background: var(--primary-gradient); color: #FFFFFF; border-radius: 20px; padding: 22px 32px; font-size: 22px; font-weight: 700; box-shadow: 0 10px 25px rgba(249, 115, 22, 0.3); display: flex; align-items: center; gap: 10px; cursor: pointer; }
   
-  .seed-card {
-    background: #FFFFFF;
-    border: 2px solid #F3DFC8;
-    border-radius: 26px;
-    padding: 24px 26px;
-    margin-bottom: 20px;
-    box-shadow: 0 8px 25px rgba(180, 140, 100, 0.08);
-  }
-  .seed-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-  }
-  .seed-label {
-    font-size: 22px;
-    font-weight: 700;
-    color: #1F1A17;
-  }
-  .seed-range {
-    font-size: 18px;
-    color: #8C7867;
-    font-weight: 500;
-  }
-  .seed-input-row {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-  }
-  .seed-number-box {
-    flex: 1;
-    background: #FAF5EE;
-    border: 2px solid #EADCCB;
-    border-radius: 18px;
-    padding: 16px 22px;
-    font-size: 36px;
-    font-weight: 900;
-    color: #E05615;
-    letter-spacing: 2px;
-  }
-  .seed-gen-btn {
-    background: linear-gradient(135deg, #FFE082 0%, #FDB937 40%, #E05615 100%);
-    color: #FFFFFF;
-    border-radius: 18px;
-    padding: 18px 26px;
-    font-size: 21px;
-    font-weight: 800;
-    box-shadow: 0 6px 18px rgba(224, 86, 21, 0.3);
-  }
+  .location-card { background: #FFFFFF; border-radius: 36px; padding: 32px; margin-bottom: 24px; box-shadow: 0 12px 35px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.05); }
+  .search-mockup { background: #F1F5F9; border-radius: 20px; padding: 18px 24px; display: flex; align-items: center; gap: 16px; color: #94A3B8; font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 500; margin-bottom: 24px; }
+  .city-selected { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
+  .pin-icon { width: 64px; height: 64px; border-radius: 20px; background: rgba(249,115,22,0.1); color: var(--primary-orange); display: flex; align-items: center; justify-content: center; }
+  .city-name { font-size: 28px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; }
+  .city-details { font-family: 'Inter', sans-serif; font-size: 19px; color: var(--text-muted); font-weight: 500; }
+  .coords-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .coord-box { background: #F8FAFC; border-radius: 16px; padding: 16px; text-align: center; border: 1px solid rgba(0,0,0,0.03); }
+  .coord-label { font-family: 'Inter', sans-serif; font-size: 16px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+  .coord-val { font-size: 20px; font-weight: 800; color: var(--text-main); }
   
-  .location-card {
-    background: #FFFFFF;
-    border: 1.5px solid #F0E6D8;
-    border-radius: 26px;
-    padding: 24px 26px;
-    margin-bottom: 20px;
-    box-shadow: 0 8px 25px rgba(180, 140, 100, 0.08);
-  }
-  .search-mockup {
-    background: #F4EFE6;
-    border: 1.5px solid #E2D7C8;
-    border-radius: 16px;
-    padding: 14px 20px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    color: #8C7867;
-    font-size: 21px;
-    margin-bottom: 18px;
-  }
-  .city-selected {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-  .pin-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    background: #FDF1E6;
-    border: 2px solid #F9CCA4;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    color: #E05615;
-  }
-  .city-name {
-    font-size: 25px;
-    font-weight: 800;
-    color: #1F1A17;
-    margin-bottom: 3px;
-  }
-  .city-details {
-    font-size: 18px;
-    color: #8C7867;
-    font-weight: 500;
-  }
-  .coords-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-  }
-  .coord-box {
-    background: #FAF7F2;
-    border: 1px solid #EAE0D2;
-    border-radius: 14px;
-    padding: 10px;
-    text-align: center;
-  }
-  .coord-label {
-    font-size: 15px;
-    color: #8C7867;
-    margin-bottom: 2px;
-    font-weight: 600;
-  }
-  .coord-val {
-    font-size: 18px;
-    font-weight: 800;
-    color: #2D1A0C;
-  }
+  .solar-hud { background: #FFFFFF; border-radius: 24px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.05); }
+  .solar-item { display: flex; align-items: center; gap: 10px; font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 600; color: var(--text-main); }
+  .solar-item i { color: var(--primary-orange); }
   
-  .solar-hud {
-    background: #FFFDF8;
-    border: 1.5px solid #EEDBC8;
-    border-radius: 20px;
-    padding: 16px 22px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
-  }
-  .solar-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 19px;
-    font-weight: 700;
-    color: #382415;
-  }
+  .matrix-result-card { background: #FFFFFF; border: 2px solid var(--primary-orange); border-radius: 32px; padding: 32px; margin-bottom: 24px; box-shadow: 0 15px 40px rgba(249, 115, 22, 0.15); position: relative; overflow: hidden; }
+  .matrix-result-card::before { content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%; background: var(--primary-gradient); }
+  .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .result-title { font-size: 26px; font-weight: 800; color: var(--text-main); }
+  .result-badge { background: #F0FDF4; color: #16A34A; padding: 6px 16px; border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .res-col { background: #F8FAFC; padding: 16px 20px; border-radius: 16px; }
+  .res-lbl { font-family: 'Inter', sans-serif; font-size: 16px; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+  .res-val { font-size: 22px; font-weight: 800; color: var(--text-main); }
   
-  /* Matrix Result Card */
-  .matrix-result-card {
-    background: #FFFFFF;
-    border: 2px solid #F9CCA4;
-    border-radius: 24px;
-    padding: 22px 24px;
-    margin-bottom: 20px;
-    box-shadow: 0 8px 25px rgba(224, 86, 21, 0.1);
-  }
-  .result-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .result-title {
-    font-size: 22px;
-    font-weight: 800;
-    color: #B54209;
-  }
-  .result-badge {
-    background: #E8F5E9;
-    color: #2E7D32;
-    padding: 4px 12px;
-    border-radius: 10px;
-    font-size: 17px;
-    font-weight: 700;
-  }
-  .result-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-  .res-col {
-    background: #FAF6F0;
-    padding: 10px 14px;
-    border-radius: 12px;
-  }
-  .res-lbl {
-    font-size: 15px;
-    color: #8C7867;
-    margin-bottom: 2px;
-    font-weight: 600;
-  }
-  .res-val {
-    font-size: 18px;
-    font-weight: 800;
-    color: #1F1A17;
-  }
+  .submit-btn { background: var(--text-main); color: #FFFFFF; border-radius: 24px; padding: 24px; text-align: center; font-size: 24px; font-weight: 700; box-shadow: 0 15px 30px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: auto; }
   
-  .submit-btn {
-    background: linear-gradient(135deg, #E05615 0%, #C4430A 100%);
-    color: #FFFFFF;
-    border-radius: 22px;
-    padding: 22px;
-    text-align: center;
-    font-size: 26px;
-    font-weight: 800;
-    box-shadow: 0 10px 25px rgba(224, 86, 21, 0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-  }
-  
-  .home-indicator {
-    width: 320px;
-    height: 6px;
-    background: #000000;
-    border-radius: 3px;
-    margin: 20px auto 8px auto;
-  }
+  .home-indicator { width: 340px; height: 8px; background: #111827; border-radius: 4px; margin: 32px auto 10px auto; }
 </style>
 </head>
 <body>
+  <div class="glow-orb-1"></div>
+  <div class="glow-orb-2"></div>
   <div class="orbit-1"></div>
-  <div class="orbit-2"></div>
   
   <div class="marketing-header">
-    <div class="pill-badge">INSTANT TIME MATRIX</div>
+    <div class="pill-badge">
+      <i data-lucide="zap"></i>
+      Instant Time Matrix
+    </div>
     <h1 class="main-headline">Universal Horary <br><span class="highlight-gold">Coordinate Engine</span></h1>
-    <p class="sub-headline">1-1200 mathematical seed projection and worldwide offline city database</p>
+    <p class="sub-headline">1-1200 mathematical seed projection and worldwide offline city database.</p>
   </div>
   
   <div class="device-frame">
     <div class="dynamic-island"></div>
     <div class="status-bar">
       <span>9:41</span>
-      <span>●●● 5G &nbsp; 100%</span>
+      <div class="status-icons">
+        <i data-lucide="signal" style="width:24px; height:24px;"></i>
+        <i data-lucide="wifi" style="width:24px; height:24px;"></i>
+        <i data-lucide="battery-full" style="width:30px; height:30px;"></i>
+      </div>
     </div>
     
     <div class="app-content">
       <div class="app-topbar">
-        <div class="app-title">Horary Calculation Matrix</div>
-        <div class="mode-pill">Real-Time Sync</div>
+        <div class="app-title">Horary Calculation</div>
+        <div class="mode-pill"><i data-lucide="radio" style="width:20px;height:20px;"></i> Real-Time Sync</div>
       </div>
       
       <div class="seed-card">
@@ -397,18 +127,18 @@
         </div>
         <div class="seed-input-row">
           <div class="seed-number-box">742</div>
-          <div class="seed-gen-btn">🎲 Random Seed</div>
+          <div class="seed-gen-btn"><i data-lucide="dices"></i> Random</div>
         </div>
       </div>
       
       <div class="location-card">
         <div class="search-mockup">
-          <span>🔍</span>
-          <span>Search Worldwide Cities (Chennai, London, NY...)</span>
+          <i data-lucide="search"></i>
+          <span>Search Worldwide Cities (Chennai, London...)</span>
         </div>
         
         <div class="city-selected">
-          <div class="pin-icon">📍</div>
+          <div class="pin-icon"><i data-lucide="map-pin" style="width:32px;height:32px;"></i></div>
           <div>
             <div class="city-name">Chennai, Tamil Nadu</div>
             <div class="city-details">India &nbsp;|&nbsp; Verified Global Coordinates</div>
@@ -432,9 +162,9 @@
       </div>
       
       <div class="solar-hud">
-        <div class="solar-item">🌅 Sunrise: <strong>06:02 AM</strong></div>
-        <div class="solar-item">🌇 Sunset: <strong>06:14 PM</strong></div>
-        <div class="solar-item">⚠️ Rahu: <strong>10:30 AM</strong></div>
+        <div class="solar-item"><i data-lucide="sunrise"></i> 06:02 AM</div>
+        <div class="solar-item"><i data-lucide="sunset"></i> 06:14 PM</div>
+        <div class="solar-item"><i data-lucide="alert-triangle"></i> Rahu: 10:30 AM</div>
       </div>
       
       <div class="matrix-result-card">
@@ -445,7 +175,7 @@
         <div class="result-grid">
           <div class="res-col">
             <div class="res-lbl">Projected Sign</div>
-            <div class="res-val" style="color:#B54209;">Leo (Simham 24°40')</div>
+            <div class="res-val" style="color:var(--primary-orange);">Leo (Simham 24°40')</div>
           </div>
           <div class="res-col">
             <div class="res-lbl">Star Lord</div>
@@ -455,11 +185,15 @@
       </div>
       
       <div class="submit-btn">
-        <span>✨ Calculate Horary Matrix</span>
+        <i data-lucide="sparkles"></i> Calculate Horary Matrix
       </div>
       
       <div class="home-indicator"></div>
     </div>
   </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
 </body>
 </html>

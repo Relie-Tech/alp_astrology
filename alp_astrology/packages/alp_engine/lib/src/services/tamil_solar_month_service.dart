@@ -138,10 +138,10 @@ class TamilSolarMonthService {
     DateTime local,
     EphemerisBirthInput place,
   ) async {
-    final positions = await _ephemeris.calculatePlanetaryLongitudes(
+    final sun = await _ephemeris.calculatePlanetPosition(
       _inputAt(local, place),
+      planetName: 'Sun',
     );
-    final sun = positions.firstWhere((entry) => entry.planetName == 'Sun');
     return sun.longitude;
   }
 

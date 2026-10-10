@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "113719236093",
+    "project_id": "alp-astrology-46027",
+    "storage_bucket": "alp-astrology-46027.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:113719236093:android:dd158981a8af6d8468f594",
+        "android_client_info": {
+          "package_name": "com.relietech.alp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9O65DNBYDBO8P8y__QEDNFMaVb4jGehA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

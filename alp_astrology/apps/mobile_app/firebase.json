@@ -1,0 +1,39 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "alp-astrology-46027",
+          "appId": "1:113719236093:android:dd158981a8af6d8468f594",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "alp-astrology-46027",
+          "configurations": {
+            "android": "1:113719236093:android:dd158981a8af6d8468f594",
+            "ios": "1:113719236093:ios:54f537d704e1b42c68f594",
+            "macos": "1:113719236093:ios:1605df73065f4cff68f594",
+            "web": "1:113719236093:web:d171cec95b9d833a68f594",
+            "windows": "1:113719236093:web:0af91648c813791368f594"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

@@ -152,99 +152,188 @@ class _PanchangamPageState extends ConsumerState<PanchangamPage>
             child: Stack(
               children: [
                 const AlpScreenWatermark(),
-                Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: AlpResponsive.contentMaxWidth(context),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        PanchangamViewModeToggle(
-                          isMonthView: _isMonthView,
-                          isEnglish: isEnglish,
-                          onChanged: (isMonth) {
-                            setState(() {
-                              _isMonthView = isMonth;
-                              if (isMonth) {
-                                _focusedMonth = DateTime(
-                                  _selectedDate.year,
-                                  _selectedDate.month,
-                                );
-                              }
-                            });
-                          },
-                        ),
-                        if (_isMonthView)
-                          Expanded(
-                            child: PanchangamMonthView(
-                              focusedMonth: _focusedMonth,
-                              isEnglish: isEnglish,
-                              onMonthChanged: (month) {
-                                setState(() {
-                                  _focusedMonth = DateTime(month.year, month.month);
-                                });
-                              },
-                              onDateSelected: _openDayView,
-                            ),
-                          )
-                        else ...[
-                          _PanchangamScreenHeader(
-                            selectedDate: _selectedDate,
-                            isEnglish: isEnglish,
-                            onPreviousDay: () => _shiftDay(-1),
-                            onNextDay: () => _shiftDay(1),
-                            onPickDate: () => _pickDate(isEnglish),
-                          ),
-                          AlpPremiumTabBar(
-                            controller: _tabController,
-                            tabs: [
-                              for (final tab in PanchangamTab.values)
-                                Tab(text: tab.label(isEnglish: isEnglish)),
-                            ],
-                          ),
-                          Expanded(
-                            child: TabBarView(
-                              controller: _tabController,
-                              children: [
-                                PanchangamGridTab(
-                                  selectedDate: _selectedDate,
-                                  isEnglish: isEnglish,
-                                ),
-                                PanchangamKundaliTab(
-                                  selectedDate: _selectedDate,
-                                  isEnglish: isEnglish,
-                                ),
-                                PanchangamHoraTab(
-                                  selectedDate: _selectedDate,
-                                  isEnglish: isEnglish,
-                                ),
-                                PanchangamPanchaPakshiTab(
-                                  selectedDate: _selectedDate,
-                                  isEnglish: isEnglish,
-                                ),
-                                PanchangamPanchabhootaTab(
-                                  selectedDate: _selectedDate,
-                                  isEnglish: isEnglish,
-                                ),
-                                PanchangamMukkunaVelaiTab(
-                                  selectedDate: _selectedDate,
-                                  isEnglish: isEnglish,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-        ],
-      ),
-    ),
+                if (AlpResponsive.isWideStudio(context))
+                  _buildDesktopLayout(context, isEnglish)
+                else
+                  _buildMobileLayout(context, isEnglish),
+              ],
+            ),
+          ),
         );
       },
     );
+  }
+
+  Widget _buildMobileLayout(BuildContext context, bool isEnglish) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: AlpResponsive.contentMaxWidth(context),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PanchangamViewModeToggle(
+              isMonthView: _isMonthView,
+              isEnglish: isEnglish,
+              onChanged: (isMonth) {
+                setState(() {
+                  _isMonthView = isMonth;
+                  if (isMonth) {
+                    _focusedMonth = DateTime(
+                      _selectedDate.year,
+                      _selectedDate.month,
+                    );
+                  }
+                });
+              },
+            ),
+            if (_isMonthView)
+              Expanded(
+                child: PanchangamMonthView(
+                  focusedMonth: _focusedMonth,
+                  isEnglish: isEnglish,
+                  onMonthChanged: (month) {
+                    setState(() {
+                      _focusedMonth = DateTime(month.year, month.month);
+                    });
+                  },
+                  onDateSelected: _openDayView,
+                ),
+              )
+            else ...[
+              _PanchangamScreenHeader(
+                selectedDate: _selectedDate,
+                isEnglish: isEnglish,
+                onPreviousDay: () => _shiftDay(-1),
+                onNextDay: () => _shiftDay(1),
+                onPickDate: () => _pickDate(isEnglish),
+              ),
+              AlpPremiumTabBar(
+                controller: _tabController,
+                tabs: [
+                  for (final tab in PanchangamTab.values)
+                    Tab(text: tab.label(isEnglish: isEnglish)),
+                ],
+              ),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: _buildTabViews(isEnglish),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopLayout(BuildContext context, bool isEnglish) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AlpResponsive.pageHorizontalPadding(context),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Left Pane: Always show the Month Calendar
+          Expanded(
+            flex: 11,
+            child: Column(
+              children: [
+                const SizedBox(height: 12),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.5),
+                      ),
+                      boxShadow: AlpBrandColors.homeCardShadow,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: PanchangamMonthView(
+                      focusedMonth: _focusedMonth,
+                      isEnglish: isEnglish,
+                      onMonthChanged: (month) {
+                        setState(() {
+                          _focusedMonth = DateTime(month.year, month.month);
+                        });
+                      },
+                      onDateSelected: _openDayView,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+          const SizedBox(width: 24),
+          // Right Pane: Always show the selected day's details (Grid/Tabs)
+          Expanded(
+            flex: 12,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 12),
+                _PanchangamScreenHeader(
+                  selectedDate: _selectedDate,
+                  isEnglish: isEnglish,
+                  onPreviousDay: () => _shiftDay(-1),
+                  onNextDay: () => _shiftDay(1),
+                  onPickDate: () => _pickDate(isEnglish),
+                ),
+                AlpPremiumTabBar(
+                  controller: _tabController,
+                  tabs: [
+                    for (final tab in PanchangamTab.values)
+                      Tab(text: tab.label(isEnglish: isEnglish)),
+                  ],
+                ),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: _buildTabViews(isEnglish),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildTabViews(bool isEnglish) {
+    return [
+      PanchangamGridTab(
+        selectedDate: _selectedDate,
+        isEnglish: isEnglish,
+      ),
+      PanchangamKundaliTab(
+        selectedDate: _selectedDate,
+        isEnglish: isEnglish,
+      ),
+      PanchangamHoraTab(
+        selectedDate: _selectedDate,
+        isEnglish: isEnglish,
+      ),
+      PanchangamPanchaPakshiTab(
+        selectedDate: _selectedDate,
+        isEnglish: isEnglish,
+      ),
+      PanchangamPanchabhootaTab(
+        selectedDate: _selectedDate,
+        isEnglish: isEnglish,
+      ),
+      PanchangamMukkunaVelaiTab(
+        selectedDate: _selectedDate,
+        isEnglish: isEnglish,
+      ),
+    ];
   }
 }
 

@@ -61,7 +61,7 @@ class _PurchasePageState extends State<PurchasePage> {
   }
 
   Future<void> _unlock({required bool isEnglish}) async {
-    final code = _unlockController.text.trim();
+    final code = _unlockController.text.replaceAll(RegExp(r'[\s\r\n]+'), '');
     if (code.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -77,42 +77,77 @@ class _PurchasePageState extends State<PurchasePage> {
     }
 
     setState(() => _isUnlocking = true);
-    final result = await activateUnlockCode(
-      unlockCode: code,
-      expectedEmail: _emailController.text.trim(),
-    );
-    if (!mounted) {
-      return;
-    }
-    setState(() => _isUnlocking = false);
+    debugPrint('[PurchasePage] Initiating unlock process with code length: ${code.length}');
 
-    if (result is LicenseUnlockSuccess) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isEnglish
-                ? 'Premium unlocked successfully!'
-                : 'பிரீமியம் வெற்றிகரமாக unlock ஆனது!',
-            style: AlpTypography.forLanguage(isEnglish: isEnglish),
-          ),
-          backgroundColor: const Color(0xFF1B7F4B),
-        ),
+    try {
+      final result = await activateUnlockCode(
+        unlockCode: code,
+        expectedEmail: _emailController.text.trim(),
       );
-      return;
-    }
+      debugPrint('[PurchasePage] activateUnlockCode finished with result type: ${result.runtimeType}');
 
-    if (result is LicenseUnlockFailure) {
+      if (!mounted) {
+        return;
+      }
+
+      if (result is LicenseUnlockSuccess) {
+        debugPrint('[PurchasePage] Unlock SUCCESS! Plan: ${result.record.planName}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isEnglish
+                  ? 'Premium unlocked successfully!'
+                  : 'பிரீமியம் வெற்றிகரமாக unlock ஆனது!',
+              style: AlpTypography.forLanguage(isEnglish: isEnglish),
+            ),
+            backgroundColor: const Color(0xFF1B7F4B),
+          ),
+        );
+      } else if (result is LicenseUnlockFailure) {
+        debugPrint('[PurchasePage] Unlock FAILURE message: ${result.message}');
+        final String tamilError;
+        final msg = result.message.toLowerCase();
+        if (msg.contains('format')) {
+          tamilError = 'Unlock குறியீட்டின் வடிவம் தவறானது (முழு குறியீடும் ALP1. உடன் தொடங்க வேண்டும்).';
+        } else if (msg.contains('email') || msg.contains('match')) {
+          tamilError = 'இந்த Unlock குறியீடு கொடுக்கப்பட்டுள்ள மின்னஞ்சலுக்கு பொருந்தவில்லை.';
+        } else if (msg.contains('expired')) {
+          tamilError = 'Unlock குறியீடு காலாவதியானது.';
+        } else if (msg.contains('signature')) {
+          tamilError = 'Unlock குறியீட்டின் கையொப்பம் தவறானது அல்லது எழுத்துப் பிழை உள்ளது.';
+        } else {
+          tamilError = 'Unlock தோல்வி: ${result.message}';
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isEnglish ? result.message : tamilError,
+              style: AlpTypography.forLanguage(isEnglish: isEnglish),
+            ),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    } catch (e, stackTrace) {
+      debugPrint('[PurchasePage] Exception caught during unlock: $e\n$stackTrace');
+      if (!mounted) {
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            isEnglish
-                ? result.message
-                : 'Unlock குறியீடு தவறானது அல்லது காலாவதியானது.',
+            isEnglish ? 'Error activating unlock key: $e' : 'பிழை: $e',
             style: AlpTypography.forLanguage(isEnglish: isEnglish),
           ),
           backgroundColor: Colors.red.shade700,
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isUnlocking = false);
+        debugPrint('[PurchasePage] Reset _isUnlocking flag to false');
+      }
     }
   }
 
@@ -724,6 +759,8 @@ class _UnlockCodeField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      maxLines: 3,
+      minLines: 1,
       decoration: _inputDecoration(
         isEnglish ? 'Paste your unlock code here' : 'Unlock குறியீட்டை paste செய்யுங்கள்',
         isEnglish: isEnglish,

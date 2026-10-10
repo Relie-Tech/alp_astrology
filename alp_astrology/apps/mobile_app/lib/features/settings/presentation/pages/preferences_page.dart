@@ -8,8 +8,6 @@ import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../shared/widgets/alp_gradient_app_bar.dart';
 import '../../../../shared/widgets/alp_responsive_screen.dart';
 import '../../../../theme/alp_brand_colors.dart';
-
-/// Consistent spacing rhythm for preferences screen.
 abstract final class _PrefLayout {
   static const double sectionGap = 20;
   static const double fieldGap = 16;
@@ -1102,3 +1100,4 @@ class _ChoiceOption {
   final String id;
   final String label;
 }
+

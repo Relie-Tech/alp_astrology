@@ -85,8 +85,47 @@ class _HoroscopeBirthFormPageState
   }
 
   Future<void> _openClientList() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const ClientListPage()),
+    final client = await Navigator.of(context).push<Client>(
+      MaterialPageRoute<Client>(
+        builder: (_) => const ClientListPage(isSelectionMode: true),
+      ),
+    );
+
+    if (client == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _loadedClientId = client.id;
+      _nameController.text = client.name;
+      _gender = client.gender;
+      
+      final dob = client.dateOfBirth;
+      if (dob != null) {
+        _dayController.text = dob.day.toString().padLeft(2, '0');
+        _monthController.text = dob.month.toString().padLeft(2, '0');
+        _yearController.text = dob.year.toString().padLeft(4, '0');
+        _dobTouched = true;
+      }
+      
+      final tob = client.timeOfBirth;
+      if (tob != null) {
+        final h = tob.hour;
+        _isPm = h >= 12;
+        final displayH = h > 12 ? h - 12 : (h == 0 ? 12 : h);
+        _hourController.text = displayH.toString().padLeft(2, '0');
+        _minuteController.text = tob.minute.toString().padLeft(2, '0');
+        _secondController.text = tob.second.toString().padLeft(2, '0');
+      }
+    });
+
+    ref.read(selectedLocationProvider.notifier).loadFromClient(
+      country: client.country,
+      stateName: client.state,
+      city: client.city,
+      latitude: client.latitude,
+      longitude: client.longitude,
+      timezone: client.timezone,
     );
   }
 
@@ -219,9 +258,281 @@ class _HoroscopeBirthFormPageState
       return;
     }
 
-    await Navigator.of(context).pushReplacement(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => HoroscopeResultPage(birthDetails: birthDetails),
+      ),
+    );
+  }
+
+  Widget _buildDesktopForm(BuildContext context, bool isEnglish) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Header
+          Padding(
+            padding: const EdgeInsets.fromLTRB(32, 32, 32, 24),
+            child: Text(
+              isEnglish ? 'New Horoscope Calculation' : 'புதிய ஜாதகம் கணிப்பு',
+              style: AlpTypography.forLanguage(isEnglish: isEnglish).copyWith(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: AlpBrandColors.textPrimary,
+              ),
+            ),
+          ),
+          // Form Content
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Left Column: Personal Info
+                  Expanded(
+                    child: _DesktopCard(
+                      title: isEnglish ? 'Personal Information' : 'தனிப்பட்ட விவரங்கள்',
+                      icon: Icons.person_outline,
+                      isEnglish: isEnglish,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AlpFormTextField(
+                            dense: true,
+                            label: isEnglish ? 'Name' : 'பெயர்',
+                            hint: isEnglish ? 'Enter name' : 'பெயரை உள்ளிடவும்',
+                            prefixIcon: Icons.person_outline,
+                            controller: _nameController,
+                            textCapitalization: TextCapitalization.words,
+                            inputFormatters: [NameWordCapitalizationFormatter()],
+                          ),
+                          const SizedBox(height: 16),
+                          AlpBirthDateInput(
+                            compact: true,
+                            label: isEnglish ? 'Date of Birth' : 'பிறந்த தேதி',
+                            isEnglish: isEnglish,
+                            dayController: _dayController,
+                            monthController: _monthController,
+                            yearController: _yearController,
+                            errorText: _dobTouched ? _dobError : null,
+                            onChanged: _onBirthDateChanged,
+                          ),
+                          const SizedBox(height: 16),
+                          AlpFormTimeOfBirthInput(
+                            compact: true,
+                            label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
+                            hourController: _hourController,
+                            minuteController: _minuteController,
+                            secondController: _secondController,
+                            isPm: _isPm,
+                            onPeriodChanged: (isPm) => setState(() => _isPm = isPm),
+                          ),
+                          const SizedBox(height: 16),
+                          HoroscopeGenderField(
+                            label: isEnglish ? 'Gender' : 'பாலினம்',
+                            value: _gender,
+                            isEnglish: isEnglish,
+                            onChanged: (gender) => setState(() => _gender = gender),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  // Right Column: Location & Actions
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _DesktopCard(
+                          title: isEnglish ? 'Birth Location' : 'பிறந்த இடம்',
+                          icon: Icons.location_on_outlined,
+                          isEnglish: isEnglish,
+                          child: HoroscopeBirthPlaceSection(
+                            isEnglish: isEnglish,
+                            compact: true,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        // Desktop Actions Card
+                        _DesktopCard(
+                          title: isEnglish ? 'Actions' : 'செயல்பாடுகள்',
+                          icon: Icons.flash_on,
+                          isEnglish: isEnglish,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Checkbox(
+                                    value: _saveOnPhone,
+                                    activeColor: AlpBrandColors.primary,
+                                    onChanged: (v) => setState(() => _saveOnPhone = v ?? true),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      isEnglish ? 'Save client to database' : 'தரவுத்தளத்தில் சேமி',
+                                      style: TextStyle(
+                                        color: AlpBrandColors.textSecondary,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: _openClientList,
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(vertical: 16),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                      ),
+                                      child: Text(isEnglish ? 'Open Client' : 'வாடிக்கையாளரைத் திற'),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: _clearForm,
+                                      style: OutlinedButton.styleFrom(
+                                        padding: const EdgeInsets.symmetric(vertical: 16),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                      ),
+                                      child: Text(isEnglish ? 'Clear Form' : 'அழி'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              ElevatedButton(
+                                onPressed: _submit,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AlpBrandColors.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                ),
+                                child: Text(
+                                  isEnglish ? 'Calculate Horoscope' : 'ஜாதகம் கணி',
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileForm(BuildContext context, bool isEnglish) {
+    return Scaffold(
+      backgroundColor: AlpBrandColors.homeCream,
+      appBar: AlpGradientAppBar(
+        title: isEnglish ? 'ALP Calculation' : 'ஜாதகம்',
+      ),
+      body: AlpPremiumFormScope(
+        child: AlpResponsiveScreen(
+          top: false,
+          bottom: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: AlpResponsive.pagePadding(context).copyWith(
+                    top: 8,
+                    bottom: 8,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: AlpResponsive.contentMaxWidth(context),
+                      ),
+                      child: SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
+                        child: HoroscopePremiumFormShell(
+                          key: ValueKey<int>(_formResetKey),
+                          isEnglish: isEnglish,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AlpFormTextField(
+                                dense: true,
+                                label: isEnglish ? 'Name' : 'பெயர்',
+                                hint: isEnglish ? 'Enter name' : 'பெயரை உள்ளிடவும்',
+                                prefixIcon: Icons.person_outline,
+                                controller: _nameController,
+                                textCapitalization: TextCapitalization.words,
+                                inputFormatters: [NameWordCapitalizationFormatter()],
+                              ),
+                              const SizedBox(height: HoroscopeFormLayout.fieldGap),
+                              AlpBirthDateInput(
+                                compact: true,
+                                label: isEnglish ? 'Date of Birth' : 'பிறந்த தேதி',
+                                isEnglish: isEnglish,
+                                dayController: _dayController,
+                                monthController: _monthController,
+                                yearController: _yearController,
+                                errorText: _dobTouched ? _dobError : null,
+                                onChanged: _onBirthDateChanged,
+                              ),
+                              const SizedBox(height: HoroscopeFormLayout.fieldGap),
+                              AlpFormTimeOfBirthInput(
+                                compact: true,
+                                label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
+                                hourController: _hourController,
+                                minuteController: _minuteController,
+                                secondController: _secondController,
+                                isPm: _isPm,
+                                onPeriodChanged: (isPm) => setState(() => _isPm = isPm),
+                              ),
+                              const SizedBox(height: HoroscopeFormLayout.fieldGap),
+                              HoroscopeGenderField(
+                                label: isEnglish ? 'Gender' : 'பாலினம்',
+                                value: _gender,
+                                isEnglish: isEnglish,
+                                onChanged: (gender) => setState(() => _gender = gender),
+                              ),
+                              HoroscopeFormSectionDivider(
+                                title: isEnglish ? 'Birth Place' : 'பிறந்த இடம்',
+                                isEnglish: isEnglish,
+                              ),
+                              HoroscopeBirthPlaceSection(
+                                isEnglish: isEnglish,
+                                compact: true,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              _FormActionBar(
+                isEnglish: isEnglish,
+                saveOnPhone: _saveOnPhone,
+                onSaveOnPhoneChanged: (value) => setState(() => _saveOnPhone = value),
+                onOpen: _openClientList,
+                onClear: _clearForm,
+                onSubmit: _submit,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -230,231 +541,10 @@ class _HoroscopeBirthFormPageState
   Widget build(BuildContext context) {
     return AppLanguageBuilder(
       builder: (context, isEnglish) {
-        return Scaffold(
-          backgroundColor: AlpBrandColors.homeCream,
-          appBar: AlpGradientAppBar(
-            title: isEnglish ? 'ALP Calculation' : 'ஜாதகம்',
-          ),
-          body: AlpPremiumFormScope(
-            child: AlpResponsiveScreen(
-              top: false,
-              bottom: false,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: AlpResponsive.pagePadding(context).copyWith(
-                        top: 8,
-                        bottom: 8,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: AlpResponsive.contentMaxWidth(context),
-                          ),
-                          child: SingleChildScrollView(
-                            physics: const ClampingScrollPhysics(),
-                            child: HoroscopePremiumFormShell(
-                              key: ValueKey<int>(_formResetKey),
-                              isEnglish: isEnglish,
-                              child: AlpResponsive.isWideStudio(context)
-                                  ? Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        // Left Studio Column: Personal Birth Information
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              AlpFormTextField(
-                                                dense: true,
-                                                label: isEnglish
-                                                    ? 'Name'
-                                                    : 'பெயர்',
-                                                hint: isEnglish
-                                                    ? 'Enter name'
-                                                    : 'பெயரை உள்ளிடவும்',
-                                                prefixIcon:
-                                                    Icons.person_outline,
-                                                controller: _nameController,
-                                                textCapitalization:
-                                                    TextCapitalization.words,
-                                                inputFormatters: [
-                                                  NameWordCapitalizationFormatter(),
-                                                ],
-                                              ),
-                                              const SizedBox(
-                                                  height: HoroscopeFormLayout
-                                                      .fieldGap),
-                                              AlpBirthDateInput(
-                                                compact: true,
-                                                label: isEnglish
-                                                    ? 'Date of Birth'
-                                                    : 'பிறந்த தேதி',
-                                                isEnglish: isEnglish,
-                                                dayController: _dayController,
-                                                monthController:
-                                                    _monthController,
-                                                yearController: _yearController,
-                                                errorText: _dobTouched
-                                                    ? _dobError
-                                                    : null,
-                                                onChanged: _onBirthDateChanged,
-                                              ),
-                                              const SizedBox(
-                                                  height: HoroscopeFormLayout
-                                                      .fieldGap),
-                                              AlpFormTimeOfBirthInput(
-                                                compact: true,
-                                                label: isEnglish
-                                                    ? 'Time of Birth'
-                                                    : 'பிறந்த நேரம்',
-                                                hourController:
-                                                    _hourController,
-                                                minuteController:
-                                                    _minuteController,
-                                                secondController:
-                                                    _secondController,
-                                                isPm: _isPm,
-                                                onPeriodChanged: (isPm) =>
-                                                    setState(
-                                                        () => _isPm = isPm),
-                                              ),
-                                              const SizedBox(
-                                                  height: HoroscopeFormLayout
-                                                      .fieldGap),
-                                              HoroscopeGenderField(
-                                                label: isEnglish
-                                                    ? 'Gender'
-                                                    : 'பாலினம்',
-                                                value: _gender,
-                                                isEnglish: isEnglish,
-                                                onChanged: (gender) => setState(
-                                                    () => _gender = gender),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 24),
-                                        // Right Studio Column: Worldwide Location Coordinates
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              HoroscopeFormSectionDivider(
-                                                title: isEnglish
-                                                    ? 'Birth Place & Ephemeris Coordinates'
-                                                    : 'பிறந்த இடம் & ஆயத்தொலைவுகள்',
-                                                isEnglish: isEnglish,
-                                              ),
-                                              HoroscopeBirthPlaceSection(
-                                                isEnglish: isEnglish,
-                                                compact: true,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        AlpFormTextField(
-                                          dense: true,
-                                          label: isEnglish ? 'Name' : 'பெயர்',
-                                          hint: isEnglish
-                                              ? 'Enter name'
-                                              : 'பெயரை உள்ளிடவும்',
-                                          prefixIcon: Icons.person_outline,
-                                          controller: _nameController,
-                                          textCapitalization:
-                                              TextCapitalization.words,
-                                          inputFormatters: [
-                                            NameWordCapitalizationFormatter(),
-                                          ],
-                                        ),
-                                        const SizedBox(
-                                            height:
-                                                HoroscopeFormLayout.fieldGap),
-                                        AlpBirthDateInput(
-                                          compact: true,
-                                          label: isEnglish
-                                              ? 'Date of Birth'
-                                              : 'பிறந்த தேதி',
-                                          isEnglish: isEnglish,
-                                          dayController: _dayController,
-                                          monthController: _monthController,
-                                          yearController: _yearController,
-                                          errorText:
-                                              _dobTouched ? _dobError : null,
-                                          onChanged: _onBirthDateChanged,
-                                        ),
-                                        const SizedBox(
-                                            height:
-                                                HoroscopeFormLayout.fieldGap),
-                                        AlpFormTimeOfBirthInput(
-                                          compact: true,
-                                          label: isEnglish
-                                              ? 'Time of Birth'
-                                              : 'பிறந்த நேரம்',
-                                          hourController: _hourController,
-                                          minuteController: _minuteController,
-                                          secondController: _secondController,
-                                          isPm: _isPm,
-                                          onPeriodChanged: (isPm) =>
-                                              setState(() => _isPm = isPm),
-                                        ),
-                                        const SizedBox(
-                                            height:
-                                                HoroscopeFormLayout.fieldGap),
-                                        HoroscopeGenderField(
-                                          label: isEnglish
-                                              ? 'Gender'
-                                              : 'பாலினம்',
-                                          value: _gender,
-                                          isEnglish: isEnglish,
-                                          onChanged: (gender) =>
-                                              setState(() => _gender = gender),
-                                        ),
-                                        HoroscopeFormSectionDivider(
-                                          title: isEnglish
-                                              ? 'Birth Place'
-                                              : 'பிறந்த இடம்',
-                                          isEnglish: isEnglish,
-                                        ),
-                                        HoroscopeBirthPlaceSection(
-                                          isEnglish: isEnglish,
-                                          compact: true,
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _FormActionBar(
-                    isEnglish: isEnglish,
-                    saveOnPhone: _saveOnPhone,
-                    onSaveOnPhoneChanged: (value) =>
-                        setState(() => _saveOnPhone = value),
-                  onOpen: _openClientList,
-                  onClear: _clearForm,
-                  onSubmit: _submit,
-                ),
-              ],
-            ),
-          ),
-        ),
-        );
+        if (AlpResponsive.isWideStudio(context)) {
+          return _buildDesktopForm(context, isEnglish);
+        }
+        return _buildMobileForm(context, isEnglish);
       },
     );
   }
@@ -689,8 +779,7 @@ class _OutlineActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelFont =
-        AlpTypography.forLanguage(isEnglish: isEnglish);
+    final labelFont = AlpTypography.forLanguage(isEnglish: isEnglish);
 
     return OutlinedButton(
       onPressed: onPressed,
@@ -715,3 +804,58 @@ class _OutlineActionButton extends StatelessWidget {
     );
   }
 }
+
+class _DesktopCard extends StatelessWidget {
+  const _DesktopCard({
+    required this.title,
+    required this.icon,
+    required this.isEnglish,
+    required this.child,
+  });
+
+  final String title;
+  final IconData icon;
+  final bool isEnglish;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          )
+        ],
+      ),
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: AlpBrandColors.primary, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: AlpTypography.forLanguage(isEnglish: isEnglish).copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AlpBrandColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
