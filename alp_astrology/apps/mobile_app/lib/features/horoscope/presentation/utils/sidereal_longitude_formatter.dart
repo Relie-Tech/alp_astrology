@@ -4,10 +4,18 @@ abstract final class SiderealLongitudeFormatter {
     final normalized = ((longitude % 360) + 360) % 360;
     final signIndex = (normalized / 30).floor() % 12;
     final inSign = normalized - (signIndex * 30);
-    final degrees = inSign.floor();
+    var degrees = inSign.floor();
     final minuteTotal = (inSign - degrees) * 60;
-    final minutes = minuteTotal.floor();
-    final seconds = (((minuteTotal - minutes) * 60).floor()).clamp(0, 59);
+    var minutes = minuteTotal.floor();
+    var seconds = ((minuteTotal - minutes) * 60).round();
+    if (seconds >= 60) {
+      seconds -= 60;
+      minutes += 1;
+    }
+    if (minutes >= 60) {
+      minutes -= 60;
+      degrees += 1;
+    }
 
     return '${signIndex.toString().padLeft(2, '0')}s '
         '${degrees.toString().padLeft(2, '0')}° '

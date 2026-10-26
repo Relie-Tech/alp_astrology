@@ -1,6 +1,5 @@
 import '../models/alp_dasha_block.dart';
 import '../utils/alp_dasha_lord_cycle.dart';
-import 'alp_dasha_engine.dart';
 
 /// Navagraha lord assignment for every block in an [AlpDashaTimeline].
 abstract final class AlpDashaLordResolver {

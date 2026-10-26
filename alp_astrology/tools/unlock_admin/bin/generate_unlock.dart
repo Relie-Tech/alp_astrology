@@ -19,7 +19,7 @@ Future<void> main(List<String> args) async {
     final request = LicenseRequest.parse(parsed.requestKey);
     final subscriptionStartsAt =
         parsed.subscriptionStartsAt ?? DateTime.now().toUtc();
-    final unlockCode = SignedUnlockCodec.generateUnlockCode(
+    final unlockCode = await SignedUnlockCodec.generateUnlockCode(
       request: request,
       subscriptionStartsAt: subscriptionStartsAt,
     );
@@ -28,7 +28,7 @@ Future<void> main(List<String> args) async {
     stdout.writeln('Plan months : ${request.planMonths}');
     stdout.writeln('Starts at   : ${subscriptionStartsAt.toIso8601String()}');
     stdout.writeln(
-      'Expires at  : ${SignedUnlockCodec.decodeUnlockCode(unlockCode).expiresAt.toIso8601String()}',
+      'Expires at  : ${SignedUnlockCodec.decodePayload(unlockCode).expiresAt.toIso8601String()}',
     );
     stdout.writeln('');
     stdout.writeln('Unlock code:');

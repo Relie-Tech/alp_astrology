@@ -2,7 +2,7 @@ name: alp
 description: "ALP Astrology"
 publish_to: 'none'
 
-version: 1.0.2+5
+version: 1.0.6+7
 
 environment:
   sdk: ^3.9.2
@@ -16,6 +16,8 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   intl: ^0.20.2
+  youtube_player_iframe: ^6.0.2
+  pointer_interceptor: ^0.10.1+3
   alp_mobile_app:
     path: alp_astrology/apps/mobile_app
 
@@ -44,3 +46,4 @@ flutter:
     - alp_astrology/apps/mobile_app/assets/data/calendar/holidays_india.json
     - alp_astrology/apps/mobile_app/assets/data/calendar/muhurtham_days.json
     - alp_astrology/apps/mobile_app/assets/data/arp/dasha_rasi_map.json
+    - alp_astrology/apps/mobile_app/assets/data/training_lessons.json

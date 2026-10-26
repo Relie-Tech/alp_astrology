@@ -50,20 +50,20 @@ void main() {
     });
   });
 
-  group('SignedUnlockCodec', () {
+  group('SignedUnlockCodec (Ed25519 Asymmetric ALP2)', () {
     const requestKey = '2.4.0::ADV6Apt:tester@alp.com';
     final subscriptionStartsAt = DateTime.utc(2026, 6, 24, 10, 30);
 
-    test('generates and verifies unlock code', () {
+    test('generates and verifies asymmetric Ed25519 unlock code', () async {
       final request = LicenseRequest.parse(requestKey);
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: request,
         subscriptionStartsAt: subscriptionStartsAt,
       );
 
-      expect(unlockCode.startsWith('ALP1.'), isTrue);
+      expect(unlockCode.startsWith('ALP2.'), isTrue);
 
-      final token = SignedUnlockCodec.verifyUnlockCode(
+      final token = await SignedUnlockCodec.verifyUnlockCode(
         unlockCode,
         now: subscriptionStartsAt.add(const Duration(days: 1)),
       );
@@ -73,25 +73,25 @@ void main() {
       expect(token.expiresAt, DateTime.utc(2026, 12, 24, 10, 30));
     });
 
-    test('reset keeps original expiry even when generated later', () {
+    test('reset keeps original expiry even when generated later', () async {
       final request = LicenseRequest.parse(requestKey);
       final originalStart = DateTime.utc(2026, 1, 10, 8, 0);
       final resetGeneratedAt = DateTime.utc(2026, 4, 15, 12, 0);
 
-      final firstCode = SignedUnlockCodec.generateUnlockCode(
+      final firstCode = await SignedUnlockCodec.generateUnlockCode(
         request: request,
         subscriptionStartsAt: originalStart,
       );
-      final resetCode = SignedUnlockCodec.generateUnlockCode(
+      final resetCode = await SignedUnlockCodec.generateUnlockCode(
         request: request,
         subscriptionStartsAt: originalStart,
       );
 
-      final firstToken = SignedUnlockCodec.verifyUnlockCode(
+      final firstToken = await SignedUnlockCodec.verifyUnlockCode(
         firstCode,
         now: resetGeneratedAt,
       );
-      final resetToken = SignedUnlockCodec.verifyUnlockCode(
+      final resetToken = await SignedUnlockCodec.verifyUnlockCode(
         resetCode,
         now: resetGeneratedAt,
       );
@@ -101,13 +101,13 @@ void main() {
       expect(resetToken.subscriptionStartsAt, originalStart);
     });
 
-    test('rejects tampered signature', () {
+    test('rejects tampered signature', () async {
       final request = LicenseRequest.parse(requestKey);
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: request,
         subscriptionStartsAt: subscriptionStartsAt,
       );
-      final tampered = unlockCode.replaceFirst('ALP1.', 'ALP2.');
+      final tampered = unlockCode.replaceFirst('ALP2.', 'ALP1.');
 
       expect(
         () => SignedUnlockCodec.decodeUnlockCode(tampered),
@@ -115,9 +115,9 @@ void main() {
       );
     });
 
-    test('rejects expired unlock code on verify', () {
+    test('rejects expired unlock code on verify', () async {
       final request = LicenseRequest.parse(requestKey);
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: request,
         subscriptionStartsAt: subscriptionStartsAt,
       );
@@ -131,26 +131,26 @@ void main() {
       );
     });
 
-    test('decode allows reading expired code for admin reset', () {
+    test('decode allows reading expired code for admin reset', () async {
       final request = LicenseRequest.parse(requestKey);
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: request,
         subscriptionStartsAt: subscriptionStartsAt,
       );
 
-      final token = SignedUnlockCodec.decodeUnlockCode(unlockCode);
+      final token = await SignedUnlockCodec.decodeUnlockCode(unlockCode);
       expect(token.subscriptionStartsAt, subscriptionStartsAt);
       expect(token.expiresAt, DateTime.utc(2026, 12, 24, 10, 30));
     });
 
-    test('seven-day trial expires after seven days', () {
+    test('seven-day trial expires after seven days', () async {
       final request = LicenseRequest.parse('2.4.0::ADV7Day:tester@alp.com');
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: request,
         subscriptionStartsAt: subscriptionStartsAt,
       );
 
-      final activeToken = SignedUnlockCodec.verifyUnlockCode(
+      final activeToken = await SignedUnlockCodec.verifyUnlockCode(
         unlockCode,
         now: subscriptionStartsAt.add(const Duration(days: 6, hours: 23)),
       );
@@ -172,6 +172,43 @@ void main() {
         SignedUnlockCodec.expiryFor(request, subscriptionStartsAt),
         DateTime.utc(2026, 7, 8, 10, 30),
       );
+    });
+  });
+
+  group('SignedUnlockCodec (Legacy HMAC ALP1)', () {
+    const requestKey = '2.4.0::ADV6Apt:tester@alp.com';
+    final subscriptionStartsAt = DateTime.utc(2026, 6, 24, 10, 30);
+
+    test('generates and verifies legacy HMAC sync unlock code', () {
+      final request = LicenseRequest.parse(requestKey);
+      final unlockCode = SignedUnlockCodec.generateUnlockCodeSync(
+        request: request,
+        subscriptionStartsAt: subscriptionStartsAt,
+      );
+
+      expect(unlockCode.startsWith('ALP1.'), isTrue);
+
+      final token = SignedUnlockCodec.verifyUnlockCodeSync(
+        unlockCode,
+        now: subscriptionStartsAt.add(const Duration(days: 1)),
+      );
+      expect(token.email, 'tester@alp.com');
+      expect(token.productCode, 'ADV6Apt');
+    });
+
+    test('async verifyUnlockCode seamlessly accepts legacy ALP1 code', () async {
+      final request = LicenseRequest.parse(requestKey);
+      final unlockCode = SignedUnlockCodec.generateUnlockCodeSync(
+        request: request,
+        subscriptionStartsAt: subscriptionStartsAt,
+      );
+
+      final token = await SignedUnlockCodec.verifyUnlockCode(
+        unlockCode,
+        now: subscriptionStartsAt.add(const Duration(days: 1)),
+      );
+      expect(token.email, 'tester@alp.com');
+      expect(token.productCode, 'ADV6Apt');
     });
   });
 }

@@ -328,7 +328,7 @@ class BirthYearFormatter extends TextInputFormatter {
       return oldValue;
     }
 
-    if (text.length >= 1) {
+    if (text.isNotEmpty) {
       final first = int.parse(text[0]);
       if (first != 1 && first != 2) {
         return oldValue;

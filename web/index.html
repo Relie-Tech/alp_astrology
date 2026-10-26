@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ta" translate="no" class="notranslate">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Akshaya Lagna Paddhati (ALP) Scientific Precision Astrology Software by Dr. S. Pothuvudaimoorthy">
+  <meta name="google" content="notranslate">
+
+  <!-- Mobile & PWA viewport with iPhone notch/safe-area support -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ALP Astrology">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>ALP Astrology — Akshaya Lagna Paddhati</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Preload & Preconnect Tamil & English Google Fonts for Zero FOUT -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- World-Class Luxury Splash & Loading Styles -->
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #FAF8F5;
+      overflow: hidden;
+      font-family: 'Mukta Malar', 'Noto Sans Tamil', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    #alp-luxury-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 38%, #260c3b 0%, #120224 60%, #07000e 100%);
+      color: #ffffff;
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #alp-luxury-loader.fade-out {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .alp-emblem-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    /* Outer rotating golden astrology ring with 12 rasi notches */
+    .alp-chakra-ring {
+      position: absolute;
+      inset: 0;
+      border: 2px dashed rgba(255, 215, 0, 0.45);
+      border-radius: 50%;
+      animation: alpSpin 18s linear infinite;
+      box-shadow: 0 0 25px rgba(255, 179, 0, 0.2), inset 0 0 25px rgba(255, 179, 0, 0.1);
+    }
+
+    /* Inner counter-rotating subtle glow ring */
+    .alp-inner-ring {
+      position: absolute;
+      inset: 14px;
+      border: 1.5px solid rgba(255, 223, 128, 0.25);
+      border-top-color: #ffd700;
+      border-bottom-color: #ff9100;
+      border-radius: 50%;
+      animation: alpReverseSpin 8s ease-in-out infinite;
+    }
+
+    /* Central Golden Sun & Ascendant Emblem */
+    .alp-core-orb {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700 0%, #ff8f00 60%, #e65100 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 35px rgba(255, 160, 0, 0.55), 0 0 60px rgba(255, 215, 0, 0.25);
+      animation: alpPulse 2.8s ease-in-out infinite;
+    }
+
+    .alp-core-orb svg {
+      width: 44px;
+      height: 44px;
+      fill: #ffffff;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+    }
+
+    /* Brand Typography */
+    .alp-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff 30%, #ffecb3 70%, #ffd54f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+      text-align: center;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+    }
+
+    .alp-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: #ffd54f;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      text-align: center;
+      opacity: 0.9;
+    }
+
+    .alp-tagline {
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.8px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    /* Sleek Gold Gradient Progress Bar */
+    .alp-progress-container {
+      width: 220px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 14px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .alp-progress-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 50%;
+      background: linear-gradient(90deg, #ff9100, #ffd700, #ffecb3);
+      border-radius: 999px;
+      animation: alpProgress 1.8s ease-in-out infinite;
+      box-shadow: 0 0 12px #ffd700;
+    }
+
+    .alp-status-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 235, 179, 0.85);
+      letter-spacing: 0.4px;
+      text-align: center;
+      min-height: 18px;
+      animation: alpBlink 2.2s ease-in-out infinite;
+    }
+
+    /* Keyframe Animations */
+    @keyframes alpSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes alpReverseSpin {
+      0% { transform: rotate(0deg) scale(0.96); }
+      50% { transform: rotate(-180deg) scale(1.04); }
+      100% { transform: rotate(-360deg) scale(0.96); }
+    }
+
+    @keyframes alpPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 35px rgba(255, 160, 0, 0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 0 50px rgba(255, 215, 0, 0.75); }
+    }
+
+    @keyframes alpProgress {
+      0% { left: -50%; width: 40%; }
+      50% { left: 25%; width: 60%; }
+      100% { left: 100%; width: 40%; }
+    }
+
+    @keyframes alpBlink {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 🌟 World-Class Zero-Delay Luxury Preloader -->
+  <div id="alp-luxury-loader">
+    <div class="alp-emblem-wrap">
+      <div class="alp-chakra-ring"></div>
+      <div class="alp-inner-ring"></div>
+      <div class="alp-core-orb">
+        <!-- Golden Celestial Lagna Sun Emblem -->
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="5" fill="white" />
+          <path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" stroke="white" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+      </div>
+    </div>
+
+    <h1 class="alp-title">அட்சய லக்ன பத்ததி</h1>
+    <div class="alp-subtitle">AKSHAYA LAGNA PADDHATI</div>
+    <div class="alp-progress-container">
+      <div class="alp-progress-bar"></div>
+    </div>
+    <div class="alp-status-text" id="alp-status-text">செயலி தயாராகிறது...</div>
+  </div>
+
+  <!-- PWA Install Prompt Listener & Bootstrap Scripts -->
+  <script>
+    // 1. Capture PWA Install Prompt for 1-Click Install Banner
+    window.addEventListener('beforeinstallprompt', function(event) {
+      event.preventDefault();
+      window.deferredAlpInstallPrompt = event;
+      window.dispatchEvent(new CustomEvent('alp-pwa-installable'));
+    });
+
+    // Detect if app is already running as an installed standalone PWA
+    window.isAlpPwaInstalled = function() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+             window.navigator.standalone === true ||
+             (document.referrer && document.referrer.includes('android-app://')) ||
+             window.alpPwaInstalled === true;
+    };
+
+    window.addEventListener('appinstalled', function() {
+      window.alpPwaInstalled = true;
+      window.deferredAlpInstallPrompt = null;
+    });
+
+    // 2. Global trigger function for Flutter PWA Install button
+    window.triggerAlpPwaInstall = function() {
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      if (window.deferredAlpInstallPrompt) {
+        window.deferredAlpInstallPrompt.prompt();
+        window.deferredAlpInstallPrompt.userChoice.then(function(choice) {
+          if (choice && choice.outcome === 'accepted') {
+            window.alpPwaInstalled = true;
+          }
+          window.deferredAlpInstallPrompt = null;
+        });
+      } else if (isIOS) {
+        alert('iPhone / iPad-ல் ஆப்பாக நிறுவ:\n\n1. Safari உலாவியின் கீழே உள்ள Share (பகிர்வு ⎋) ஐகானை அழுத்தவும்.\n2. மெனுவை கீழே உருட்டி "Add to Home Screen" (+) என்பதைத் தேர்வு செய்யவும்.\n\nTo install on iPhone/iPad:\n1. Tap the Share button (⎋) at the bottom of Safari.\n2. Select "Add to Home Screen" (+).');
+      } else {
+        alert('உங்களது உலாவி மெனுவில் (Browser Menu) சென்று "Install ALP Astrology" அல்லது "Add to Home Screen" என்பதைத் தேர்வு செய்து ஆப்பாக நிறுவிக் கொள்ளலாம்.');
+      }
+    };
+
+    // 3. Smoothly dismiss luxury preloader once Flutter renders its first frame or after fallback timeout
+    function dismissAlpLoader() {
+      var loader = document.getElementById('alp-luxury-loader');
+      if (loader && !loader.classList.contains('fade-out')) {
+        loader.classList.add('fade-out');
+        setTimeout(function() {
+          if (loader && loader.parentNode) {
+            loader.parentNode.removeChild(loader);
+          }
+        }, 500);
+      }
+    }
+
+    window.addEventListener('flutter-first-frame', dismissAlpLoader);
+    window.addEventListener('flutter_initialized', dismissAlpLoader);
+    window.dismissAlpLoader = dismissAlpLoader;
+
+    // Hard fallback safety timeout: ALWAYS dismiss the loader after 1.8 seconds max so it never hangs
+    setTimeout(dismissAlpLoader, 1800);
+
+    // Also allow user to click/tap anywhere to dismiss immediately
+    window.addEventListener('DOMContentLoaded', function() {
+      var loader = document.getElementById('alp-luxury-loader');
+      if (loader) {
+        loader.addEventListener('click', dismissAlpLoader);
+      }
+    });
+
+    // 4. Strict Security Guard: Block any external YouTube popups, new tabs, or redirects
+    (function() {
+      // Intercept window.open calls attempting to open YouTube
+      var originalOpen = window.open;
+      window.open = function(url, target, features) {
+        if (url && typeof url === 'string') {
+          var lower = url.toLowerCase();
+          if (lower.indexOf('youtube.com') !== -1 || lower.indexOf('youtu.be') !== -1) {
+            console.warn('ALP Security Guard: Blocked attempt to open YouTube in new tab/window.');
+            return null; // Block external YouTube redirect!
+          }
+        }
+        return originalOpen ? originalOpen.apply(window, arguments) : null;
+      };
+
+      // Block native right-click / contextmenu anywhere on or near an iframe
+      window.addEventListener('contextmenu', function(e) {
+        var el = e.target;
+        while (el && el !== document.body) {
+          var tag = (el.tagName || '').toLowerCase();
+          var cls = (typeof el.className === 'string' ? el.className : '');
+          if (tag === 'iframe' || tag === 'video' || cls.indexOf('shield') !== -1 || el.querySelector('iframe')) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+          }
+          el = el.parentElement;
+        }
+      }, true);
+
+      function attachIframeShields() {
+        var iframes = document.querySelectorAll('iframe');
+        for (var i = 0; i < iframes.length; i++) {
+          var iframe = iframes[i];
+          var src = iframe.src || '';
+          if (src.indexOf('youtube') === -1 && src.indexOf('youtu.be') === -1) continue;
+
+          var parent = iframe.parentElement;
+          if (!parent) continue;
+
+          var cs = window.getComputedStyle(parent);
+          if (cs.position === 'static') {
+            parent.style.position = 'relative';
+          }
+
+          // Full Screen Shield: Covers 100% of the iframe to block all direct mouse clicks & right clicks
+          if (!parent.querySelector('.alp-dom-shield-full')) {
+            var fullShield = document.createElement('div');
+            fullShield.className = 'alp-dom-shield-full';
+            fullShield.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:2147483640;pointer-events:all;background:transparent;cursor:pointer;';
+            fullShield.addEventListener('contextmenu', function(e) { e.preventDefault(); e.stopPropagation(); return false; }, true);
+            fullShield.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            fullShield.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            fullShield.addEventListener('pointerdown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            parent.appendChild(fullShield);
+          }
+
+          // Top Shield: Blocks avatar, title, subtitle, share while keeping background video visible
+          if (!parent.querySelector('.alp-dom-shield-top')) {
+            var topShield = document.createElement('div');
+            topShield.className = 'alp-dom-shield-top';
+            topShield.style.cssText = 'position:absolute;top:0;left:0;right:140px;height:90px;z-index:2147483647;pointer-events:all;background:transparent;cursor:default;';
+            topShield.addEventListener('contextmenu', function(e) { e.preventDefault(); e.stopPropagation(); return false; }, true);
+            topShield.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            topShield.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            topShield.addEventListener('pointerdown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            parent.appendChild(topShield);
+          }
+
+          // Bottom-Left Shield: Blocks the chain/copy link button (🔗) completely
+          if (!parent.querySelector('.alp-dom-shield-bl')) {
+            var blShield = document.createElement('div');
+            blShield.className = 'alp-dom-shield-bl';
+            blShield.style.cssText = 'position:absolute;bottom:0;left:0;width:130px;height:130px;z-index:2147483647;pointer-events:all;background:transparent;cursor:default;';
+            blShield.addEventListener('contextmenu', function(e) { e.preventDefault(); e.stopPropagation(); return false; }, true);
+            blShield.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            blShield.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            blShield.addEventListener('pointerdown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            parent.appendChild(blShield);
+          }
+
+          // Bottom-Right Shield: Blocks YouTube watermark and the entire "Watch on YouTube" hit area above and to the left of the badge
+          if (!parent.querySelector('.alp-dom-shield-br')) {
+            var brShield = document.createElement('div');
+            brShield.className = 'alp-dom-shield-br';
+            brShield.style.cssText = 'position:absolute;bottom:0;right:0;width:290px;height:105px;z-index:2147483647;pointer-events:all;background:transparent;cursor:default;';
+            brShield.addEventListener('contextmenu', function(e) { e.preventDefault(); e.stopPropagation(); return false; }, true);
+            brShield.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            brShield.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            brShield.addEventListener('pointerdown', function(e) { e.preventDefault(); e.stopPropagation(); }, true);
+            parent.appendChild(brShield);
+          }
+        }
+      }
+
+      setInterval(attachIframeShields, 500);
+
+      // Watch for any iframes and sanitize permissions & shields
+      var observer = new MutationObserver(function(mutations) {
+        attachIframeShields();
+      });
+      if (document.body) {
+        observer.observe(document.body, { childList: true, subtree: true });
+      } else {
+        document.addEventListener('DOMContentLoaded', function() {
+          observer.observe(document.body, { childList: true, subtree: true });
+        });
+      }
+    })();
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

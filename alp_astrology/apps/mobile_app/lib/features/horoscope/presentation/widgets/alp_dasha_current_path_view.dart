@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import '../mappers/dasha_color_mapper.dart';
 import '../mappers/dasha_label_mapper.dart';
 import '../models/alp_dasha_ui_level.dart';
-import '../utils/dasha_date_formats.dart';
 import 'alp_dasha_row.dart';
 
 /// Linear view of the six active ALP dasha periods at [eventMoment].

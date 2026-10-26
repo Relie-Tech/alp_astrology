@@ -1,5 +1,4 @@
 import 'package:alp_engine/alp_engine.dart';
-import 'package:sweph/sweph.dart';
 
 import '../../../settings/domain/ayanamsa_preference_mapper.dart';
 import '../../../settings/domain/calculation_preference_mapper.dart';

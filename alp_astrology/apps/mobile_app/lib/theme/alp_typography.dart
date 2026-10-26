@@ -20,6 +20,30 @@ abstract final class AlpTypography {
   static TextStyle tamil([TextStyle? textStyle]) =>
       GoogleFonts.notoSansTamil(textStyle: textStyle);
 
+  /// Classical dignified Tamil headline font (Mukta Malar).
+  static TextStyle classicalTamil([TextStyle? textStyle]) =>
+      GoogleFonts.muktaMalar(textStyle: textStyle);
+
+  /// Dignified headline/title for headers, titles and executive banners.
+  static TextStyle headlineTitle({
+    required bool isEnglish,
+    TextStyle? textStyle,
+  }) {
+    if (isEnglish) {
+      return GoogleFonts.inter(
+        textStyle: (textStyle ?? const TextStyle()).copyWith(
+          fontWeight: FontWeight.w700,
+        ),
+      );
+    }
+    return GoogleFonts.muktaMalar(
+      textStyle: (textStyle ?? const TextStyle()).copyWith(
+        fontWeight: FontWeight.w700,
+        height: 1.28,
+      ),
+    );
+  }
+
   /// Picks the active UI font for [isEnglish].
   static TextStyle forLanguage({
     required bool isEnglish,
@@ -64,16 +88,14 @@ abstract final class AlpTypography {
     );
   }
 
-  /// Tabular figures for degree / time columns (English); unchanged for Tamil.
+  /// Tabular figures for degree / time / numerical columns in either language.
   static TextStyle tabular({
     required bool isEnglish,
     TextStyle? textStyle,
   }) {
-    final style = forLanguage(isEnglish: isEnglish, textStyle: textStyle);
-    if (!isEnglish) {
-      return style;
-    }
-    return style.copyWith(
+    return GoogleFonts.inter(
+      textStyle: textStyle,
+    ).copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
   }
@@ -82,9 +104,12 @@ abstract final class AlpTypography {
     if (style == null) {
       return null;
     }
-    return style.copyWith(height: (style.height ?? 1.25) + 0.1);
+    // Prevent clipping of tall Tamil vowel signs like ோ, ௌ, ீ
+    final current = style.height ?? 1.25;
+    return style.copyWith(height: current < 1.3 ? 1.32 : current);
   }
 }
+
 
 /// Language-aware text styles from [BuildContext].
 extension AlpTypographyContext on BuildContext {

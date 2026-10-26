@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:alp_mobile_app/features/horoscope/engine/calculators/implementations/lagnam_calculator_impl.dart';
 import 'package:alp_mobile_app/features/horoscope/engine/models/engine_calculation_request.dart';
 import 'package:alp_mobile_app/features/horoscope/engine/pipeline/horoscope_calculation_pipeline.dart';
 import 'fakes/fake_calculators.dart';

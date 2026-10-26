@@ -35,7 +35,7 @@ class LicenseUnlockService {
   }) async {
     try {
       debugPrint('[LicenseUnlockService] Starting unlock code activation...');
-      final token = SignedUnlockCodec.verifyUnlockCode(unlockCode);
+      final token = await SignedUnlockCodec.verifyUnlockCode(unlockCode);
       debugPrint('[LicenseUnlockService] Verified token for email: ${token.email}');
 
       if (expectedEmail != null &&
@@ -85,7 +85,7 @@ class LicenseUnlockService {
     }
 
     try {
-      final token = SignedUnlockCodec.verifyUnlockCode(
+      final token = await SignedUnlockCodec.verifyUnlockCode(
         stored.unlockCode,
         now: now,
       );

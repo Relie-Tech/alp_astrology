@@ -1,5 +1,5 @@
 /// Public exports for astrology engine architecture.
-library alp_engine;
+library;
 
 export 'src/arp_dasha/arp_dasha.dart';
 export 'src/contracts/contracts.dart';
@@ -13,3 +13,4 @@ export 'src/utils/sidereal_longitude_calibrator.dart';
 export 'src/vimshottari/models/dasha_period.dart';
 export 'src/vimshottari/vimshottari_rules.dart';
 export 'src/vimshottari/vimshottari_timeline_builder.dart';
+export 'package:sweph/sweph.dart' show SiderealMode;

@@ -18,7 +18,7 @@ void main() {
     test('re-verifies stored unlock code on load', () async {
       final store = await LocalLicenseStore.open();
       final fingerprint = await store.deviceFingerprint();
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: LicenseRequest.parse(requestKey),
         subscriptionStartsAt: subscriptionStartsAt,
       );
@@ -49,7 +49,7 @@ void main() {
     test('clears license when signature is tampered', () async {
       final store = await LocalLicenseStore.open();
       final fingerprint = await store.deviceFingerprint();
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: LicenseRequest.parse(requestKey),
         subscriptionStartsAt: subscriptionStartsAt,
       );
@@ -58,7 +58,7 @@ void main() {
         LicenseRecord(
           licenseId: 'ADV7Day:tester@alp.com',
           deviceFingerprint: fingerprint,
-          unlockCode: unlockCode.replaceFirst('ALP1.', 'ALP2.'),
+          unlockCode: '${unlockCode.substring(0, unlockCode.length - 4)}XXXX',
           activatedAt: subscriptionStartsAt,
           expiresAt: subscriptionStartsAt.add(const Duration(days: 7)),
           planName: 'ADV7Day',
@@ -78,7 +78,7 @@ void main() {
 
     test('clears license when device fingerprint mismatches', () async {
       final store = await LocalLicenseStore.open();
-      final unlockCode = SignedUnlockCodec.generateUnlockCode(
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
         request: LicenseRequest.parse(requestKey),
         subscriptionStartsAt: subscriptionStartsAt,
       );

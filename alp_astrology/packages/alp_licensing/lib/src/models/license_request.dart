@@ -47,6 +47,10 @@ class LicenseRequest {
     if (isDayPlan || isLifetimePlan) {
       return 0;
     }
+    final upper = productCode.toUpperCase();
+    if (upper.contains('TBSC3') || upper.contains('TBSC') || upper.contains('TRN3')) {
+      return 3;
+    }
     if (productCode.contains('12')) {
       return 12;
     }
@@ -56,8 +60,19 @@ class LicenseRequest {
     return 6;
   }
 
+  /// Whether this product is the ALP Training Lessons plan (e.g. `ALP3TBsc3`, `TRN90Day`).
+  bool get isTrainingPlan =>
+      productCode.toUpperCase().startsWith('TRN') ||
+      productCode.toUpperCase().contains('TBSC');
+
   String get _tierPrefix {
     final upper = productCode.toUpperCase();
+    if (upper.startsWith('ALP3TBSC')) {
+      return 'ALP3TBsc';
+    }
+    if (upper.startsWith('TRN')) {
+      return 'TRN';
+    }
     if (upper.startsWith('A2')) {
       return 'A2';
     }

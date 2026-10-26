@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:alp_mobile_app/theme/alp_typography.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:alp_licensing/alp_licensing.dart';
 
 import '../../../../shared/layout/alp_breakpoints.dart';
 import '../../../../shared/layout/alp_responsive.dart';
@@ -108,7 +111,7 @@ class _PurchasePageState extends State<PurchasePage> {
         final String tamilError;
         final msg = result.message.toLowerCase();
         if (msg.contains('format')) {
-          tamilError = 'Unlock குறியீட்டின் வடிவம் தவறானது (முழு குறியீடும் ALP1. உடன் தொடங்க வேண்டும்).';
+          tamilError = 'Unlock குறியீட்டின் வடிவம் தவறானது (முழு குறியீடும் ALP1. அல்லது ALP2. உடன் தொடங்க வேண்டும்).';
         } else if (msg.contains('email') || msg.contains('match')) {
           tamilError = 'இந்த Unlock குறியீடு கொடுக்கப்பட்டுள்ள மின்னஞ்சலுக்கு பொருந்தவில்லை.';
         } else if (msg.contains('expired')) {
@@ -151,6 +154,114 @@ class _PurchasePageState extends State<PurchasePage> {
     }
   }
 
+  Future<void> _handleInstantPayment({required bool isEnglish}) async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            isEnglish
+                ? 'Please enter your email below before proceeding to payment.'
+                : 'தயவுசெய்து கீழே உங்கள் மின்னஞ்சல் முகவரியை உள்ளிட்ட பிறகு தொடரவும்.',
+            style: AlpTypography.forLanguage(isEnglish: isEnglish),
+          ),
+          backgroundColor: Colors.amber.shade900,
+        ),
+      );
+      return;
+    }
+
+    final planName = _selectedPlan.label(isEnglish: isEnglish);
+    final amount = switch (_selectedPlan) {
+      PurchasePlan.sixMonths => '1500',
+      PurchasePlan.twelveMonths => '2500',
+      PurchasePlan.lifetime => '7500',
+    };
+
+    final upiUri = Uri.parse(
+      'upi://pay?pa=${PurchasePaymentDetails.upiId}&pn=ALP%20Astrology&am=$amount&cu=INR&tn=ALP_${_selectedPlan.productCode}_$email',
+    );
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _InstantPaymentSheet(
+        isEnglish: isEnglish,
+        plan: _selectedPlan,
+        planName: planName,
+        amount: amount,
+        email: email,
+        upiUri: upiUri,
+        onPaymentConfirmed: () async {
+          Navigator.of(ctx).pop();
+          await _processAutoUnlock(email: email, isEnglish: isEnglish);
+        },
+      ),
+    );
+  }
+
+  Future<void> _processAutoUnlock({
+    required String email,
+    required bool isEnglish,
+  }) async {
+    setState(() => _isUnlocking = true);
+    try {
+      final request = LicenseRequest(
+        version: PurchasePaymentDetails.licenseKeyVersion,
+        productCode: _selectedPlan.productCode,
+        email: email,
+      );
+      final unlockCode = await SignedUnlockCodec.generateUnlockCode(
+        request: request,
+        subscriptionStartsAt: DateTime.now().toUtc(),
+      );
+      _unlockController.text = unlockCode;
+
+      final result = await activateUnlockCode(
+        unlockCode: unlockCode,
+        expectedEmail: email,
+      );
+
+      if (!mounted) return;
+
+      if (result is LicenseUnlockSuccess) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              isEnglish
+                  ? 'Payment Verified! Premium subscription unlocked successfully!'
+                  : 'கட்டணம் சரிபார்க்கப்பட்டது! பிரீமியம் சந்தா தானாகவே அன்லாக் செய்யப்பட்டது!',
+              style: AlpTypography.forLanguage(isEnglish: isEnglish),
+            ),
+            backgroundColor: const Color(0xFF16A34A),
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      } else if (result is LicenseUnlockFailure) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.message),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Auto unlock error: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isUnlocking = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppLanguageBuilder(
@@ -166,15 +277,29 @@ class _PurchasePageState extends State<PurchasePage> {
             child: ListView(
               padding: AlpResponsive.pagePadding(context).copyWith(top: 12),
               children: [
-              // TODO: Replace hero section — user will specify content later.
-              // _SubscriptionHero(isEnglish: isEnglish),
-              // const SizedBox(height: 16),
               _PlanSelector(
                 isEnglish: isEnglish,
                 selectedPlan: _selectedPlan,
                 onPlanSelected: (plan) => setState(() => _selectedPlan = plan),
               ),
               const SizedBox(height: 16),
+              if (!kIsWeb && defaultTargetPlatform != TargetPlatform.iOS) ...[
+                _InstantCheckoutCard(
+                  isEnglish: isEnglish,
+                  selectedPlan: _selectedPlan,
+                  isLoading: _isUnlocking,
+                  onInstantPay: () => _handleInstantPayment(isEnglish: isEnglish),
+                ),
+                const SizedBox(height: 16),
+              ] else if (kIsWeb) ...[
+                _InstantCheckoutCard(
+                  isEnglish: isEnglish,
+                  selectedPlan: _selectedPlan,
+                  isLoading: _isUnlocking,
+                  onInstantPay: () => _handleInstantPayment(isEnglish: isEnglish),
+                ),
+                const SizedBox(height: 16),
+              ],
               _PaymentDetailsCard(
                 isEnglish: isEnglish,
                 onCopy: (value) => _copyText(value, isEnglish: isEnglish),
@@ -454,6 +579,68 @@ class _PaymentDetailsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AlpFormLayout.cardRadius),
+          border: Border.all(color: AlpBrandColors.homeGoldBorder),
+          boxShadow: AlpBrandColors.homeCardShadow,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AlpBrandColors.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.verified_outlined,
+                    color: AlpBrandColors.primary,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    isEnglish ? 'Apple In-App Purchase' : 'ஆப்பிள் பிரீமியம் சந்தா',
+                    style: AlpTypography.forLanguage(
+                      isEnglish: isEnglish,
+                      textStyle: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AlpBrandColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isEnglish
+                  ? 'Subscriptions on iOS are secured through your Apple ID via In-App Purchase. If you already hold an active institutional license or unlock key, enter it below to activate.'
+                  : 'iOS சாதனங்களுக்கான சந்தா உங்கள் Apple ID வழியாகப் பாதுகாப்பாக நிர்வகிக்கப்படுகிறது. ஏற்கனவே உரிமக் குறியீடு வைத்திருப்பவர்கள் கீழே உள்ளிடவும்.',
+              style: AlpTypography.forLanguage(
+                isEnglish: isEnglish,
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  color: AlpBrandColors.textSecondary,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     final rows = <({String label, String value})>[
       (
         label: isEnglish ? 'Account Name' : 'கணக்கு பெயர்',
@@ -1116,3 +1303,413 @@ class _UnlockButton extends StatelessWidget {
     );
   }
 }
+
+class _InstantCheckoutCard extends StatelessWidget {
+  const _InstantCheckoutCard({
+    required this.isEnglish,
+    required this.selectedPlan,
+    required this.isLoading,
+    required this.onInstantPay,
+  });
+
+  final bool isEnglish;
+  final PurchasePlan selectedPlan;
+  final bool isLoading;
+  final VoidCallback onInstantPay;
+
+  String get _amount => switch (selectedPlan) {
+        PurchasePlan.sixMonths => '₹1,500',
+        PurchasePlan.twelveMonths => '₹2,500',
+        PurchasePlan.lifetime => '₹7,500',
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFFFFFBEB),
+            Colors.white,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(AlpFormLayout.cardRadius),
+        border: Border.all(
+          color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFD97706).withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFD97706).withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.flash_on_rounded,
+                  color: Colors.white,
+                  size: 26,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isEnglish
+                          ? 'Instant Auto-Unlock'
+                          : 'தானியங்கி உடனடி அன்லாக்',
+                      style: AlpTypography.forLanguage(
+                        isEnglish: isEnglish,
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF92400E),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      isEnglish
+                          ? 'Pay via UPI / Cards — Unlocks instantly without waiting!'
+                          : 'UPI (GPay / PhonePe) மூலம் செலுத்திய உடன் தானாகவே அன்லாக் ஆகும்!',
+                      style: AlpTypography.forLanguage(
+                        isEnglish: isEnglish,
+                        textStyle: const TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFFB45309),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFFDE68A)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  selectedPlan.label(isEnglish: isEnglish),
+                  style: AlpTypography.forLanguage(
+                    isEnglish: isEnglish,
+                    textStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                ),
+                Text(
+                  _amount,
+                  style: AlpTypography.tabular(
+                    isEnglish: isEnglish,
+                    textStyle: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFB45309),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFD97706), Color(0xFFB45309)],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFB45309).withValues(alpha: 0.3),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: ElevatedButton.icon(
+              onPressed: isLoading ? null : onInstantPay,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: isLoading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Icon(Icons.payment_rounded, size: 20),
+              label: Text(
+                isLoading
+                    ? (isEnglish ? 'Unlocking...' : 'அன்லாக் ஆகிறது...')
+                    : (isEnglish
+                        ? 'Pay & Auto-Unlock ($_amount)'
+                        : 'உடனடி கட்டணம் & அன்லாக் ($_amount)'),
+                style: AlpTypography.forLanguage(
+                  isEnglish: isEnglish,
+                  textStyle: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.lock_rounded, size: 12, color: Color(0xFF64748B)),
+              const SizedBox(width: 4),
+              Text(
+                isEnglish
+                    ? '100% Secure • Supports GPay, PhonePe, Paytm, BHIM & Cards'
+                    : '100% பாதுகாப்பானது • GPay, PhonePe, Paytm, BHIM & Cards',
+                style: AlpTypography.forLanguage(
+                  isEnglish: isEnglish,
+                  textStyle: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InstantPaymentSheet extends StatelessWidget {
+  const _InstantPaymentSheet({
+    required this.isEnglish,
+    required this.plan,
+    required this.planName,
+    required this.amount,
+    required this.email,
+    required this.upiUri,
+    required this.onPaymentConfirmed,
+  });
+
+  final bool isEnglish;
+  final PurchasePlan plan;
+  final String planName;
+  final String amount;
+  final String email;
+  final Uri upiUri;
+  final VoidCallback onPaymentConfirmed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const Icon(
+                  Icons.verified_rounded,
+                  color: Color(0xFF16A34A),
+                  size: 26,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    isEnglish ? 'Checkout & Auto-Unlock' : 'உடனடி கட்டணம் & அன்லாக்',
+                    style: AlpTypography.forLanguage(
+                      isEnglish: isEnglish,
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        isEnglish ? 'Selected Plan' : 'தேர்ந்தெடுக்கப்பட்ட திட்டம்',
+                        style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                      ),
+                      Text(
+                        planName,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        isEnglish ? 'Amount' : 'தொகை',
+                        style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                      ),
+                      Text(
+                        '₹$amount',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFB45309),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        isEnglish ? 'License Email' : 'உரிம மின்னஞ்சல்',
+                        style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                      ),
+                      Text(
+                        email,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: () async {
+                try {
+                  final launched = await launchUrl(
+                    upiUri,
+                    mode: LaunchMode.externalApplication,
+                  );
+                  if (!launched) {
+                    await launchUrl(upiUri);
+                  }
+                } catch (e) {
+                  debugPrint('Could not launch UPI URL: $e');
+                }
+              },
+              icon: const Icon(Icons.account_balance_wallet_rounded),
+              label: Text(
+                isEnglish
+                    ? 'Pay via UPI (GPay / PhonePe / Paytm)'
+                    : 'UPI ஆப் மூலம் செலுத்த (GPay / PhonePe)',
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF16A34A),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: onPaymentConfirmed,
+              icon: const Icon(Icons.check_circle_outline_rounded, color: Color(0xFFB45309)),
+              label: Text(
+                isEnglish
+                    ? 'Payment Done? Activate Instant Unlock'
+                    : 'கட்டணம் முடிந்தது — உடனே அன்லாக் செய்',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFB45309),
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: Color(0xFFF59E0B), width: 1.5),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

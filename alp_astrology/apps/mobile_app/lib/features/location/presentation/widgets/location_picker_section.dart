@@ -533,12 +533,32 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
       ),
       error: (_, __) => AlpFormDropdownField(
         label: _isEnglish ? 'State / Province' : 'மாநிலம்',
-        value: selection.stateName,
-        placeholder: _isEnglish ? 'Unavailable' : 'கிடைக்கவில்லை',
+        value: selection.stateName ?? 'Tamil Nadu',
+        placeholder: _isEnglish ? 'Tap to pick fallback' : 'மாநிலம் தேர்வு',
         icon: Icons.map_outlined,
-        onTap: () {},
-        enabled: false,
         dense: widget.compact,
+        onTap: () => _pickFromList(
+          title: _isEnglish ? 'Select State' : 'மாநிலம் தேர்வு',
+          options: const [
+            'Tamil Nadu',
+            'Karnataka',
+            'Kerala',
+            'Andhra Pradesh',
+            'Telangana',
+            'Maharashtra',
+            'Delhi',
+            'Gujarat',
+            'West Bengal',
+            'Rajasthan',
+            'Uttar Pradesh',
+          ],
+          current: selection.stateName,
+          onSelected: (stateName) {
+            ref
+                .read(selectedLocationProvider.notifier)
+                .selectState(stateName);
+          },
+        ),
       ),
       data: (states) => AlpFormDropdownField(
         label: _isEnglish ? 'State / Province' : 'மாநிலம்',

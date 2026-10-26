@@ -10,7 +10,7 @@ class CalculationPrecisionException extends AstrologyEngineException {
     this.toleranceDegrees = 0.0001,
   }) : super(
           'Birth lagna precision drift ${deltaDegrees.toStringAsFixed(6)}° '
-          'exceeds tolerance ${toleranceDegrees}° '
+          'exceeds tolerance $toleranceDegrees° '
           '(input=${inputLagnaLongitude.toStringAsFixed(6)}°, '
           'calculated=${calculatedLagnaLongitude.toStringAsFixed(6)}°).',
         );

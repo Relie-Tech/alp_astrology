@@ -9,6 +9,7 @@ class SunriseService {
   SunriseService(this._ephemeris);
 
   final SwissEphemerisService _ephemeris;
+  final Map<String, RiseSetTimes> _riseSetCache = {};
 
   static const double _atmospherePressureHpa = 1013.25;
   static const double _atmosphereTemperatureC = 15;
@@ -21,9 +22,16 @@ class SunriseService {
     required double timezoneOffsetHours,
     String sunriseMethod = 'tip',
   }) async {
+    final day = DateTime(date.year, date.month, date.day);
+    final cacheKey =
+        '${day.year}-${day.month}-${day.day}:${latitude.toStringAsFixed(4)},${longitude.toStringAsFixed(4)}:$sunriseMethod';
+    final cached = _riseSetCache[cacheKey];
+    if (cached != null) {
+      return cached;
+    }
+
     await _ephemeris.initialize();
 
-    final day = DateTime(date.year, date.month, date.day);
     final geoPos = GeoPosition(longitude, latitude);
     final discFlag = _discFlag(sunriseMethod);
 
@@ -84,11 +92,13 @@ class SunriseService {
     }
     final nextSunrise = _localFromJulian(nextSunriseJd, timezoneOffsetHours);
 
-    return RiseSetTimes(
+    final result = RiseSetTimes(
       sunrise: sunrise,
       sunset: sunset,
       nextSunrise: nextSunrise,
     );
+    _riseSetCache[cacheKey] = result;
+    return result;
   }
 
   Future<double?> _nextEventJd({

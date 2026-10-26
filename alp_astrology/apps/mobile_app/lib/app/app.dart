@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +6,20 @@ import '../features/client_management/presentation/providers/clients_provider.da
 import '../features/dashboard/presentation/pages/splash_page.dart';
 import '../features/settings/presentation/controllers/app_language_controller.dart';
 import '../theme/app_theme.dart';
+
+/// Global scroll behavior enabling mouse, touch, trackpad and stylus dragging
+/// across desktop web and mobile platforms.
+class AlpAppScrollBehavior extends MaterialScrollBehavior {
+  const AlpAppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
+}
 
 /// Root application widget for ALP mobile app.
 class AlpMobileApp extends ConsumerWidget {
@@ -22,6 +37,7 @@ class AlpMobileApp extends ConsumerWidget {
 
         return MaterialApp(
           debugShowCheckedModeBanner: false,
+          scrollBehavior: const AlpAppScrollBehavior(),
           title: 'ALP Astrology',
           theme: AppTheme.light(isEnglish: isEnglish),
           home: const SplashPage(),

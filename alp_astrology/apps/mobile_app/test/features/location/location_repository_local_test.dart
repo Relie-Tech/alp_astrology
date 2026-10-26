@@ -85,6 +85,7 @@ class _InMemoryLocationDataSource implements LocationLocalDataSource {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late LocationRepositoryLocal repository;
   late LocationIndexCache indexCache;
 
@@ -94,6 +95,7 @@ void main() {
     repository = LocationRepositoryLocal(
       dataSource: dataSource,
       indexCache: indexCache,
+      autoSeed: false,
     );
 
     await dataSource.insertAll([

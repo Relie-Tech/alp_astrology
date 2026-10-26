@@ -73,6 +73,8 @@ class UnlockGeneratorService {
     return UnlockGeneratorService(store);
   }
 
+  List<AdminLicenseHistoryEntry> get recentHistory => _historyStore.allEntries;
+
   Future<GeneratedUnlockResult> generateNew(
     String requestKey, {
     AdminLicensePlan plan = AdminLicensePlan.fromKey,
@@ -92,7 +94,58 @@ class UnlockGeneratorService {
       AdminLicensePlan.lifetime => request.withLifetimePlan(),
     };
     final subscriptionStartsAt = DateTime.now().toUtc();
-    final result = _build(
+    final result = await _build(
+      mode: UnlockGenerationMode.newSubscription,
+      request: request,
+      subscriptionStartsAt: subscriptionStartsAt,
+    );
+
+    await _historyStore.save(
+      AdminLicenseHistoryEntry(
+        email: request.email,
+        productCode: request.productCode,
+        requestKey: request.wireKey,
+        subscriptionStartsAt: result.subscriptionStartsAt,
+        expiresAt: result.expiresAt,
+        savedAt: DateTime.now().toUtc(),
+      ),
+    );
+
+    return result;
+  }
+
+  /// Generates a training lessons license key for a student.
+  /// Accepts either a full wire request key (e.g. `2.4.0::ALP3TBsc3:veettusamayalhub@gmail.com`)
+  /// or a plain email address.
+  Future<GeneratedUnlockResult> generateTrainingKey({
+    required String requestOrEmail,
+    int? days,
+    String defaultProductCode = 'ALP3TBsc3',
+    String defaultVersion = '2.4.0',
+  }) async {
+    final trimmed = requestOrEmail.trim();
+    LicenseRequest request;
+    if (trimmed.contains('::')) {
+      request = LicenseRequest.parse(trimmed);
+      if (days != null && days > 0 && days != 90) {
+        request = request.withLicenseDays(days);
+      }
+    } else {
+      final cleanedEmail = trimmed.toLowerCase();
+      if (!cleanedEmail.contains('@') || !cleanedEmail.contains('.')) {
+        throw const FormatException('சரியான மின்னஞ்சல் (Email) அல்லது Request Key உள்ளிடவும்');
+      }
+      final productCode = (days != null && days > 0 && days != 90)
+          ? 'TRN${days}Day'
+          : defaultProductCode;
+      request = LicenseRequest(
+        version: defaultVersion,
+        productCode: productCode,
+        email: cleanedEmail,
+      );
+    }
+    final subscriptionStartsAt = DateTime.now().toUtc();
+    final result = await _build(
       mode: UnlockGenerationMode.newSubscription,
       request: request,
       subscriptionStartsAt: subscriptionStartsAt,
@@ -121,7 +174,7 @@ class UnlockGeneratorService {
       oldUnlockCode: oldUnlockCode,
     );
 
-    return generateReset(
+    return await generateReset(
       requestKey: requestKey,
       subscriptionStartsAt: dates.subscriptionStartsAt,
     );
@@ -175,10 +228,10 @@ class UnlockGeneratorService {
     );
   }
 
-  GeneratedUnlockResult generateReset({
+  Future<GeneratedUnlockResult> generateReset({
     required String requestKey,
     required DateTime subscriptionStartsAt,
-  }) {
+  }) async {
     final request = LicenseRequest.parse(requestKey);
     final start = subscriptionStartsAt.toUtc();
     final expiresAt = SignedUnlockCodec.expiryFor(request, start);
@@ -197,7 +250,7 @@ class UnlockGeneratorService {
   }
 
   ParsedUnlockCode parseExistingUnlockCode(String unlockCode) {
-    final token = SignedUnlockCodec.decodeUnlockCode(unlockCode);
+    final token = SignedUnlockCodec.decodePayload(unlockCode);
     final now = DateTime.now().toUtc();
     return ParsedUnlockCode(
       request: token.toLicenseRequest(),
@@ -207,16 +260,16 @@ class UnlockGeneratorService {
     );
   }
 
-  GeneratedUnlockResult _build({
+  Future<GeneratedUnlockResult> _build({
     required UnlockGenerationMode mode,
     required LicenseRequest request,
     required DateTime subscriptionStartsAt,
-  }) {
-    final unlockCode = SignedUnlockCodec.generateUnlockCode(
+  }) async {
+    final unlockCode = await SignedUnlockCodec.generateUnlockCode(
       request: request,
       subscriptionStartsAt: subscriptionStartsAt,
     );
-    final token = SignedUnlockCodec.decodeUnlockCode(unlockCode);
+    final token = SignedUnlockCodec.decodePayload(unlockCode);
 
     return GeneratedUnlockResult(
       mode: mode,

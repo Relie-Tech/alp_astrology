@@ -1,7 +1,6 @@
 import '../models/alp_dasha_block.dart';
 import '../models/alp_dasha_level.dart';
 import '../utils/alp_dasha_lord_cycle.dart';
-import 'alp_dasha_engine.dart';
 
 /// Active ALP dasha lords at an instant within a generated [AlpDashaTimeline].
 abstract final class AlpDashaPathResolver {

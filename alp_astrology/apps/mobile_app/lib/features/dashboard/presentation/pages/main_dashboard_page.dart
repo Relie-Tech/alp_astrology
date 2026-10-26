@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:alp_mobile_app/theme/alp_typography.dart';
 
 import '../../../../shared/layout/alp_breakpoints.dart';
 import '../../../../theme/alp_brand_colors.dart';
@@ -32,7 +32,6 @@ class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
     final isDesktop = width >= AlpBreakpoints.largeTablet;
 
     final isEnglish = appLanguageNotifier.value == 'en';
-    final fontStyle = AlpTypography.forLanguage(isEnglish: isEnglish);
 
     final selectedIndex = ref.watch(dashboardTabProvider);
     debugPrint('MainDashboardPage build: selectedIndex = $selectedIndex');
@@ -69,38 +68,197 @@ class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
       );
     }
 
-    // Mobile/Tablet View (Bottom Navigation)
+    // Mobile/Tablet View (Floating Center-Action Bottom Navigation)
     return Scaffold(
       body: bodyContent,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: _AlpCenterActionBottomBar(
         selectedIndex: selectedIndex,
-        onDestinationSelected: _onNavigate,
-        backgroundColor: Colors.white,
-        indicatorColor: AlpBrandColors.homeGold.withValues(alpha: 0.15),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.dashboard_outlined),
-            selectedIcon: const Icon(Icons.dashboard),
-            label: isEnglish ? 'Home' : 'முகப்பு',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.people_outline),
-            selectedIcon: const Icon(Icons.people),
-            label: isEnglish ? 'Clients' : 'வாடிக்கையாளர்',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.auto_awesome_outlined),
-            selectedIcon: const Icon(Icons.auto_awesome),
-            label: isEnglish ? 'Horoscope' : 'ஜாதகம்',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.calendar_month_outlined),
-            selectedIcon: const Icon(Icons.calendar_month),
-            label: isEnglish ? 'Almanac' : 'பஞ்சாங்கம்',
-          ),
-        ],
+        onTap: _onNavigate,
+        isEnglish: isEnglish,
       ),
     );
   }
 }
+
+class _AlpCenterActionBottomBar extends StatelessWidget {
+  const _AlpCenterActionBottomBar({
+    required this.selectedIndex,
+    required this.onTap,
+    required this.isEnglish,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onTap;
+  final bool isEnglish;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, -3),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavItem(
+                index: 0,
+                icon: Icons.dashboard_outlined,
+                selectedIcon: Icons.dashboard,
+                label: isEnglish ? 'Home' : 'முகப்பு',
+              ),
+              _buildNavItem(
+                index: 1,
+                icon: Icons.people_outline,
+                selectedIcon: Icons.people,
+                label: isEnglish ? 'Clients' : 'வாடிக்கையாளர்',
+              ),
+              // Center Raised Action Button: Horoscope (ஜாதகம்)
+              _buildCenterButton(),
+              _buildNavItem(
+                index: 3,
+                icon: Icons.calendar_month_outlined,
+                selectedIcon: Icons.calendar_month,
+                label: isEnglish ? 'Almanac' : 'பஞ்சாங்கம்',
+              ),
+              _buildNavItem(
+                index: 4,
+                icon: Icons.public_outlined,
+                selectedIcon: Icons.public,
+                label: isEnglish ? 'Transit' : 'கோச்சாரம்',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCenterButton() {
+    final isSelected = selectedIndex == 2;
+    return SizedBox(
+      width: 64,
+      height: 68,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.mediumImpact();
+          onTap(2);
+        },
+        behavior: HitTestBehavior.opaque,
+        child: OverflowBox(
+          maxHeight: 92,
+          alignment: Alignment.bottomCenter,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFFFBBF24), // Surya Golden Glow
+                      Color(0xFFD97706), // Royal Amber
+                      Color(0xFFB45309), // Deep Saffron
+                    ],
+                  ),
+                  border: Border.all(
+                    color: isSelected ? Colors.white : const Color(0xFFFEF3C7),
+                    width: 2.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFD97706).withValues(alpha: 0.45),
+                      blurRadius: 16,
+                      spreadRadius: 2,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.auto_awesome,
+                    color: Colors.white,
+                    size: 26,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                isEnglish ? 'Horoscope' : 'ஜாதகம்',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: isSelected ? const Color(0xFFD97706) : const Color(0xFF64748B),
+                ),
+              ),
+              const SizedBox(height: 6),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem({
+    required int index,
+    required IconData icon,
+    required IconData selectedIcon,
+    required String label,
+  }) {
+    final isSelected = selectedIndex == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap(index);
+        },
+        borderRadius: BorderRadius.circular(16),
+        splashColor: const Color(0xFFD97706).withValues(alpha: 0.1),
+        highlightColor: Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                isSelected ? selectedIcon : icon,
+                color: isSelected ? const Color(0xFFD97706) : const Color(0xFF64748B),
+                size: 22,
+              ),
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? const Color(0xFFD97706) : const Color(0xFF64748B),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 

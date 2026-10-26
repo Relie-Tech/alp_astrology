@@ -1,4 +1,3 @@
-import 'package:alp_mobile_app/features/horoscope/engine/models/antardasha_timeline.dart';
 import 'package:alp_mobile_app/features/horoscope/engine/models/dasha_balance_at_birth.dart';
 import 'package:alp_mobile_app/features/horoscope/engine/models/dasha_balance_remaining.dart';
 import 'package:alp_mobile_app/features/horoscope/engine/models/dasha_calculation_result.dart';

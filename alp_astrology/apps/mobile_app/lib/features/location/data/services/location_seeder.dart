@@ -74,21 +74,37 @@ class LocationSeeder {
           .add(collection.state);
 
       if (batch.length >= batchSize) {
-        await _dataSource.insertAll(batch);
+        try {
+          await _dataSource.insertAll(batch);
+        } catch (e) {
+          debugPrint('ALP LocationSeeder: Batch insert error (non-fatal): $e');
+        }
         batch.clear();
-        // Yield so the UI can paint (critical on first iOS launch).
-        await Future<void>.delayed(Duration.zero);
+        // Yield so the UI can paint (critical on first iOS launch, prevents thread freezing on Web).
+        if (kIsWeb) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        } else {
+          await Future<void>.delayed(Duration.zero);
+        }
       }
 
       linesSinceYield++;
       if (linesSinceYield >= 2000) {
         linesSinceYield = 0;
-        await Future<void>.delayed(Duration.zero);
+        if (kIsWeb) {
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        } else {
+          await Future<void>.delayed(Duration.zero);
+        }
       }
     }
 
     if (batch.isNotEmpty) {
-      await _dataSource.insertAll(batch);
+      try {
+        await _dataSource.insertAll(batch);
+      } catch (e) {
+        debugPrint('ALP LocationSeeder: Final batch insert error (non-fatal): $e');
+      }
     }
 
     if (!_indexCache.isLoaded) {

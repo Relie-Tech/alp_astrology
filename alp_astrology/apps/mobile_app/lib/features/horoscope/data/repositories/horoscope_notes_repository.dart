@@ -1,6 +1,3 @@
-import 'package:alp_database/alp_database.dart';
-import 'package:isar/isar.dart';
-
 import '../datasources/horoscope_notes_local_datasource.dart';
 
 /// Isar-backed horoscope notes persistence.

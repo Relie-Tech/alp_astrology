@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,7 +26,10 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       ref.read(locationIndexProvider);
       ref.read(locationStartupProvider);
     });
-    Future<void>.delayed(const Duration(milliseconds: 2200), _goHome);
+    final delay = kIsWeb
+        ? const Duration(milliseconds: 300)
+        : const Duration(milliseconds: 2200);
+    Future<void>.delayed(delay, _goHome);
   }
 
   void _goHome() {
@@ -59,10 +63,31 @@ class _SplashPageState extends ConsumerState<SplashPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AlpLogoImage(
+              Container(
                 width: logoSize,
                 height: logoSize,
-                errorIconSize: logoSize * 0.48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFFE2B057),
+                    width: 2.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFB45309).withValues(alpha: 0.22),
+                      blurRadius: 28,
+                      spreadRadius: 2,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.all(logoSize * 0.07),
+                child: AlpLogoImage(
+                  width: logoSize,
+                  height: logoSize,
+                  errorIconSize: logoSize * 0.48,
+                ),
               ),
               const SizedBox(height: 28),
               Text(

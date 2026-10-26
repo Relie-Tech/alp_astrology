@@ -1,28 +1,64 @@
 import 'package:flutter/material.dart';
 
+import 'pages/generate_unlock_page.dart';
 import 'pages/login_page.dart';
 import 'services/admin_auth_service.dart';
 import 'theme/admin_theme.dart';
-import 'pages/generate_unlock_page.dart';
 
 class AlpAdminApp extends StatefulWidget {
-  const AlpAdminApp({super.key, required this.isAuthenticated});
+  const AlpAdminApp({super.key, this.isAuthenticated});
 
-  final bool isAuthenticated;
+  final bool? isAuthenticated;
 
   @override
   State<AlpAdminApp> createState() => _AlpAdminAppState();
 }
 
 class _AlpAdminAppState extends State<AlpAdminApp> {
-  late bool _isAuthenticated = widget.isAuthenticated;
+  bool _isLoading = true;
+  bool _isAuthenticated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isAuthenticated != null) {
+      _isAuthenticated = widget.isAuthenticated!;
+      _isLoading = false;
+    } else {
+      _checkAuth();
+    }
+  }
+
+  Future<void> _checkAuth() async {
+    try {
+      final authed = await AdminAuthService.isAuthenticated();
+      if (mounted) {
+        setState(() {
+          _isAuthenticated = authed;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('AdminAuthService check failed: $e');
+      if (mounted) {
+        setState(() {
+          _isAuthenticated = false;
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   void _handleLoginSuccess() {
     setState(() => _isAuthenticated = true);
   }
 
   Future<void> _handleLogout() async {
-    await AdminAuthService.logout();
+    try {
+      await AdminAuthService.logout();
+    } catch (e) {
+      debugPrint('AdminAuthService logout failed: $e');
+    }
     if (!mounted) {
       return;
     }
@@ -32,12 +68,24 @@ class _AlpAdminAppState extends State<AlpAdminApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'ALP Admin',
+      title: 'ALP Admin Suite',
       debugShowCheckedModeBanner: false,
-      theme: AdminTheme.light(),
-      home: _isAuthenticated
-          ? GenerateUnlockPage(onLogout: _handleLogout)
-          : LoginPage(onLoginSuccess: _handleLoginSuccess),
+      theme: AdminTheme.darkTheme(),
+      darkTheme: AdminTheme.darkTheme(),
+      themeMode: ThemeMode.dark,
+      home: _isLoading
+          ? const Scaffold(
+              backgroundColor: AdminTheme.background,
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: AdminTheme.gold,
+                  strokeWidth: 2.5,
+                ),
+              ),
+            )
+          : (_isAuthenticated
+              ? GenerateUnlockPage(onLogout: _handleLogout)
+              : LoginPage(onLoginSuccess: _handleLoginSuccess)),
     );
   }
 }

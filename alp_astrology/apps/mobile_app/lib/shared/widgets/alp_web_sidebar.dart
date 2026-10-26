@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,6 +6,8 @@ import '../../features/dashboard/presentation/providers/dashboard_tab_provider.d
 import '../../features/settings/presentation/controllers/app_language_controller.dart';
 import '../../theme/alp_brand_colors.dart';
 import '../../theme/alp_typography.dart';
+import '../assets/alp_assets.dart';
+import '../utils/pwa_install_helper.dart';
 
 class AlpWebSidebar extends ConsumerWidget {
   const AlpWebSidebar({super.key});
@@ -34,19 +37,40 @@ class AlpWebSidebar extends ConsumerWidget {
         children: [
           // Branding
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Row(
               children: [
-                Icon(Icons.auto_awesome, color: AlpBrandColors.primary, size: 28),
+                const AlpLogoImage(
+                  width: 36,
+                  height: 36,
+                  fit: BoxFit.contain,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    'ALP Astrology',
-                    style: AlpTypography.english().copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AlpBrandColors.textPrimary,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'ALP Astrology',
+                        style: AlpTypography.english().copyWith(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          color: AlpBrandColors.textPrimary,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                      Text(
+                        'Akshaya Lagna Paddhati',
+                        style: AlpTypography.english().copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w500,
+                          color: AlpBrandColors.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -95,6 +119,71 @@ class AlpWebSidebar extends ConsumerWidget {
             onTap: () => _onSelect(context, ref, 4),
             fontStyle: fontStyle,
           ),
+          const Spacer(),
+          if (kIsWeb && !isPwaInstalled())
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AlpBrandColors.primary.withValues(alpha: 0.08),
+                      AlpBrandColors.homeGold.withValues(alpha: 0.15),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AlpBrandColors.homeGoldBorder),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.download_for_offline_rounded, color: AlpBrandColors.homeGold, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isEnglish ? 'Install App' : 'சாப்ட்வேராக நிறுவுக',
+                            style: fontStyle.copyWith(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AlpBrandColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      isEnglish
+                          ? 'Run fullscreen as native desktop app'
+                          : 'பிரவுசர் இன்றி கணினியில் வேகமாக இயங்கும்',
+                      style: fontStyle.copyWith(
+                        fontSize: 11,
+                        color: AlpBrandColors.textSecondary,
+                        height: 1.2,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    ElevatedButton.icon(
+                      onPressed: triggerPwaInstall,
+                      icon: const Icon(Icons.install_desktop_rounded, size: 16),
+                      label: Text(isEnglish ? 'Install' : 'நிறுவுக'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AlpBrandColors.primary,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -23,7 +23,7 @@ void main() {
       );
 
       expect(model.alpRashiNavLabel, isNotEmpty);
-      expect(model.alpPulliNavLabel, contains(','));
+      expect(model.alpPulliNavLabel, contains('Shatabhisha'));
       expect(model.padaSectionTitle, contains('Pada'));
       expect(model.padaSectionTitle, isNot(contains('ALP Lagna')));
       expect(model.rashiSectionTitle, contains('Sign'));

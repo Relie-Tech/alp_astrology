@@ -139,9 +139,10 @@ class _ClientListPageState extends ConsumerState<ClientListPage> {
                                           if (widget.isSelectionMode) {
                                             Navigator.of(context).pop(client);
                                           } else {
-                                            _toggleExpanded(client);
+                                            _loadHoroscope(context, client);
                                           }
                                         },
+                                        onToggleExpand: () => _toggleExpanded(client),
                                         expansion: isExpanded
                                             ? ClientDetailExpansionCard(
                                                 client: client,
@@ -329,6 +330,7 @@ class _ClientListEntry extends StatelessWidget {
     required this.isEnglish,
     required this.isExpanded,
     required this.onHeaderTap,
+    this.onToggleExpand,
     required this.expansion,
   });
 
@@ -337,6 +339,7 @@ class _ClientListEntry extends StatelessWidget {
   final bool isEnglish;
   final bool isExpanded;
   final VoidCallback onHeaderTap;
+  final VoidCallback? onToggleExpand;
   final Widget? expansion;
 
   @override
@@ -378,29 +381,65 @@ class _ClientListEntry extends StatelessWidget {
                   bottom: Radius.circular(isExpanded ? 0 : 16),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: Text(
-                          '$listNumber. ${client.name}',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: titleFont.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: isExpanded
-                                ? AlpBrandColors.homeGold
-                                : AlpBrandColors.textPrimary,
-                          ),
+                      Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: BoxDecoration(
+                          color: AlpBrandColors.primary.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: AlpBrandColors.homeGold,
                         ),
                       ),
-                      Icon(
-                        isExpanded
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        color: AlpBrandColors.homeGold,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$listNumber. ${client.name}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: titleFont.copyWith(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: isExpanded
+                                    ? AlpBrandColors.homeGold
+                                    : AlpBrandColors.textPrimary,
+                              ),
+                            ),
+                            if (client.listSubtitle.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                client.listSubtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: titleFont.copyWith(
+                                  fontSize: 12.5,
+                                  color: AlpBrandColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                       ),
+                      if (onToggleExpand != null)
+                        IconButton(
+                          icon: Icon(
+                            isExpanded
+                                ? Icons.keyboard_arrow_up_rounded
+                                : Icons.more_vert_rounded,
+                            color: AlpBrandColors.homeGold,
+                          ),
+                          tooltip: isEnglish ? 'Details & Edit' : 'விவரங்கள் / திருத்து',
+                          onPressed: onToggleExpand,
+                        ),
                     ],
                   ),
                 ),
@@ -614,11 +653,27 @@ class _TableRow extends StatelessWidget {
       children: [
         Expanded(
           flex: 3,
-          child: Text(
-            client.name,
-            style: valStyle.copyWith(fontWeight: FontWeight.w600),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.auto_awesome,
+                size: 16,
+                color: AlpBrandColors.homeGold,
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  client.name,
+                  style: valStyle.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AlpBrandColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -669,7 +724,8 @@ class _TableRow extends StatelessWidget {
     );
 
     return InkWell(
-      onTap: isSelectionMode ? onSelect : null,
+      onTap: isSelectionMode ? onSelect : onLoadHoroscope,
+      hoverColor: AlpBrandColors.primary.withValues(alpha: 0.04),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         child: rowContent,

@@ -2,7 +2,7 @@ name: alp_mobile_app
 description: ALP Astrology mobile application
 publish_to: "none"
 
-version: 1.0.5+6
+version: 1.0.6+7
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -30,6 +30,7 @@ dependencies:
     path: ../../packages/alp_licensing
   alp_reports:
     path: ../../packages/alp_reports
+  sweph: ^3.2.1+2.10.3
   google_fonts: ^6.2.1
   google_sign_in: ^6.2.2
   googleapis: ^13.2.0
@@ -44,6 +45,8 @@ dependencies:
   firebase_core: ^4.15.0
   cloud_firestore: ^6.10.0
   firebase_auth: ^6.7.0
+  youtube_player_iframe: ^6.0.2
+  pointer_interceptor: ^0.10.1+3
 
 dev_dependencies:
   flutter_test:
@@ -72,3 +75,4 @@ flutter:
     - assets/data/calendar/holidays_india.json
     - assets/data/calendar/muhurtham_days.json
     - assets/data/arp/dasha_rasi_map.json
+    - assets/data/training_lessons.json

@@ -27,7 +27,15 @@ class VimshottariRules {
   ];
 
   static const double totalCycleYears = 120;
+
+  /// Default Julian year duration in days (legacy ephemeris baseline).
   static const double daysPerYear = 365.25;
+
+  /// Exact Solar Tropical year duration (365.24219 days/year) matching Ayya's golden baseline.
+  static const double solarTropicalYearDays = 365.24219;
+
+  /// Savana Vedic year duration (360 days/year).
+  static const double savanaYearDays = 360.0;
 
   /// Zero-based index for [lordName].
   static int indexOf(String lordName) {
@@ -67,8 +75,12 @@ class VimshottariRules {
     );
   }
 
-  /// Adds fractional [years] to [start] using sidereal year length.
-  static DateTime addYears(DateTime start, double years) {
+  /// Adds fractional [years] to [start] using [daysPerYear].
+  static DateTime addYears(
+    DateTime start,
+    double years, {
+    double daysPerYear = VimshottariRules.daysPerYear,
+  }) {
     if (years <= 0) {
       return start;
     }
@@ -77,3 +89,4 @@ class VimshottariRules {
     return start.add(Duration(microseconds: micros));
   }
 }
+

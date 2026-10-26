@@ -12,6 +12,7 @@ final panchaPakshiCalculatorProvider = Provider<PanchaPakshiCalculator>(
 final panchangamPanchaPakshiProvider =
     FutureProvider.family<PanchaPakshiResult, PanchangamTimingsKey>(
         (ref, key) async {
+  ref.keepAlive();
   final riseSet = await ref.watch(panchangamRiseSetProvider(key).future);
   final ephemeris = ref.read(swissEphemerisServiceProvider);
   final calculator = ref.read(panchaPakshiCalculatorProvider);
@@ -26,24 +27,25 @@ final panchangamPanchaPakshiProvider =
     Duration(minutes: (timezoneOffset * 60).round()),
   );
 
-  final positions = await ephemeris.calculatePlanetaryLongitudes(
-    EphemerisBirthInput(
-      dateOfBirth: day,
-      timeOfBirthHour: utc.hour,
-      timeOfBirthMinute: utc.minute,
-      timeOfBirthSecond: utc.second,
-      latitude: place.latitude,
-      longitude: place.longitude,
-      timezone: place.timezone,
-      timezoneOffsetHours: timezoneOffset,
-    ),
+  final input = EphemerisBirthInput(
+    dateOfBirth: day,
+    timeOfBirthHour: utc.hour,
+    timeOfBirthMinute: utc.minute,
+    timeOfBirthSecond: utc.second,
+    latitude: place.latitude,
+    longitude: place.longitude,
+    timezone: place.timezone,
+    timezoneOffsetHours: timezoneOffset,
   );
 
-  final sun = positions.firstWhere((entry) => entry.planetName == 'Sun');
-  final moon = positions.firstWhere((entry) => entry.planetName == 'Moon');
+  final sunMoon = await Future.wait([
+    ephemeris.calculatePlanetPosition(input, planetName: 'Sun'),
+    ephemeris.calculatePlanetPosition(input, planetName: 'Moon'),
+  ]);
+
   final isShukla = isShuklaPakshaFromLongitudes(
-    sunLongitude: sun.longitude,
-    moonLongitude: moon.longitude,
+    sunLongitude: sunMoon[0].longitude,
+    moonLongitude: sunMoon[1].longitude,
   );
 
   return calculator.calculate(

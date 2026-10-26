@@ -8,11 +8,11 @@ import 'panchangam_hora_provider.dart';
 final panchangamMonthProvider =
     FutureProvider.family<PanchangamMonthData, PanchangamMonthKey>(
   (ref, key) async {
+    ref.keepAlive();
     final lastDay = DateTime(key.year, key.month + 1, 0).day;
-    final cells = <PanchangamMonthDayCell>[];
 
-    for (var day = 1; day <= lastDay; day++) {
-      await Future.delayed(Duration.zero);
+    final dayFutures = List.generate(lastDay, (index) async {
+      final day = index + 1;
       final date = DateTime(key.year, key.month, day);
       final timingsKey = PanchangamTimingsKey(
         date: date,
@@ -21,8 +21,10 @@ final panchangamMonthProvider =
         place: key.place,
       );
       final result = await ref.read(panchangamDayProvider(timingsKey).future);
-      cells.add(PanchangamMonthDayCell(date: date, result: result));
-    }
+      return PanchangamMonthDayCell(date: date, result: result);
+    });
+
+    final cells = await Future.wait(dayFutures);
 
     return PanchangamMonthData(
       year: key.year,

@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../panchangam/presentation/models/panchangam_place.dart';
-import '../../../settings/presentation/controllers/app_calculation_preferences_controller.dart';
 import '../../domain/entities/birth_details.dart';
 
 /// Cache key for hora lord at a horoscope event instant.

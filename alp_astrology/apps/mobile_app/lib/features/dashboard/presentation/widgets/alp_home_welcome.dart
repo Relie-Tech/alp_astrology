@@ -14,31 +14,16 @@ class AlpHomeWelcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final taglineStyle = AlpTypography.english().copyWith(
-      fontSize: 13,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 1.4,
-      color: AlpBrandColors.homeGoldLight,
-    );
-
-    final titleStyle = AlpTypography.forLanguage(isEnglish: isEnglish).copyWith(
-      fontSize: isEnglish ? 21 : 20,
+    final titleStyle = AlpTypography.headlineTitle(isEnglish: isEnglish).copyWith(
+      fontSize: isEnglish ? 22 : 21,
       fontWeight: FontWeight.w700,
-      height: 1.15,
-      color: AlpBrandColors.homeGold,
+      color: AlpBrandColors.textPrimary,
     );
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          isEnglish ? 'Akshaya Lagna Paddhati' : 'அட்சய லக்ன பத்ததி',
-          textAlign: TextAlign.left,
-          style: titleStyle.copyWith(height: 1.05),
-        ),
-        const SizedBox(height: 2),
-      ],
+    return Text(
+      isEnglish ? 'Akshaya Lagna Paddhati' : 'அட்சய லக்ன பத்ததி',
+      textAlign: TextAlign.left,
+      style: titleStyle,
     );
   }
 }

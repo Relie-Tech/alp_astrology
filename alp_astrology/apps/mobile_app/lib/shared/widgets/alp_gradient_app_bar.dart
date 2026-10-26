@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../features/settings/presentation/controllers/app_language_controller.dart';
 import '../../theme/alp_typography.dart';
 import '../../theme/alp_brand_colors.dart';
-import '../../features/dashboard/presentation/pages/splash_page.dart';
 
 /// Reusable premium gradient app bar for inner pages.
 class AlpGradientAppBar extends StatelessWidget implements PreferredSizeWidget {

@@ -2,7 +2,6 @@ import 'package:alp_database/alp_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:alp_mobile_app/features/client_management/data/datasources/client_local_datasource.dart';
-import 'package:alp_mobile_app/features/client_management/data/mappers/client_mapper.dart';
 import 'package:alp_mobile_app/features/client_management/data/repositories/client_management_repository_local.dart';
 import 'package:alp_mobile_app/features/client_management/domain/entities/client.dart';
 

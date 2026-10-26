@@ -11,6 +11,7 @@ import '../../../../shared/widgets/alp_gradient_app_bar.dart';
 import '../../../../shared/widgets/alp_responsive_screen.dart';
 import '../../../../shared/widgets/alp_screen_watermark.dart';
 import '../../../../shared/widgets/alp_page_shell.dart';
+import '../../../../shared/widgets/alp_smooth_tab_switcher.dart';
 import '../../../../shared/widgets/app_language_builder.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../shared/widgets/paid_feature_gate_page.dart';
@@ -21,13 +22,9 @@ import '../providers/engine_provider.dart';
 import 'alp_dasha_page.dart';
 import '../screens/dasha_hierarchy_tab.dart';
 import '../screens/horoscope_result_screen.dart';
-import '../screens/horoscope_arp_tab.dart';
+import '../screens/horoscope_rule_charts_tab.dart';
 import '../screens/horoscope_ab_tab.dart';
-import '../screens/horoscope_rule1_tab.dart';
-import '../screens/horoscope_rule2_tab.dart';
-import '../screens/horoscope_rule3_tab.dart';
-import '../screens/horoscope_rule4_tab.dart';
-import '../screens/horoscope_rule5_tab.dart';
+import '../screens/horoscope_arp_tab.dart';
 import '../screens/horoscope_notes_tab.dart';
 import '../services/horoscope_share_service.dart';
 import '../services/horoscope_pdf_service.dart';
@@ -40,10 +37,12 @@ import '../../../panchangam/presentation/widgets/tabs/horoscope_panchangam_tab.d
 class HoroscopeResultPage extends ConsumerStatefulWidget {
   const HoroscopeResultPage({
     required this.birthDetails,
+    this.isDemoChart = false,
     super.key,
   });
 
   final BirthDetails birthDetails;
+  final bool isDemoChart;
 
   @override
   ConsumerState<HoroscopeResultPage> createState() =>
@@ -99,7 +98,8 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
         return ValueListenableBuilder<bool>(
           valueListenable: isPaidVersionNotifier,
           builder: (context, isPaid, _) {
-            final canShare = isPaid && resultAsync.hasValue;
+            final effectiveIsPaid = isPaid || widget.isDemoChart;
+            final canShare = effectiveIsPaid && resultAsync.hasValue;
 
             return AlpPageShell(
               child: Scaffold(
@@ -148,7 +148,7 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
                             padding: const EdgeInsets.all(24),
                             child: Text(
                               isEnglish
-                                  ? 'Unable to calculate horoscope: $error'
+                                    ? 'Unable to calculate horoscope: $error'
                                   : 'ஜாதகம் கணக்கிட முடியவில்லை: $error',
                               textAlign: TextAlign.center,
                               style: context.alpFont(TextStyle(
@@ -162,9 +162,10 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
                           result: result,
                           isEnglish: isEnglish,
                           birthDetails: _birthDetails,
-                          isPaid: isPaid,
+                          isPaid: effectiveIsPaid,
+                          isDemoChart: widget.isDemoChart,
                           onBirthTimeChanged: _applyBirthTimeCorrection,
-                          onBirthTimeCorrectionLocked: isPaid
+                          onBirthTimeCorrectionLocked: effectiveIsPaid
                               ? null
                               : () => _openBirthTimeUnlockGate(
                                     isEnglish: isEnglish,
@@ -189,6 +190,7 @@ class _HoroscopeResultBody extends ConsumerStatefulWidget {
     required this.isEnglish,
     required this.birthDetails,
     required this.isPaid,
+    this.isDemoChart = false,
     required this.onBirthTimeChanged,
     this.onBirthTimeCorrectionLocked,
     super.key,
@@ -198,6 +200,7 @@ class _HoroscopeResultBody extends ConsumerStatefulWidget {
   final bool isEnglish;
   final BirthDetails birthDetails;
   final bool isPaid;
+  final bool isDemoChart;
   final ValueChanged<DateTime> onBirthTimeChanged;
   final VoidCallback? onBirthTimeCorrectionLocked;
 
@@ -215,19 +218,22 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   Timer? _contentDebounce;
   HoroscopeResult? _cachedEventResult;
 
-  static const _freeTabCount = 3;
-  static const _premiumTabCount = 8;
-  static const _paidTabCount = _freeTabCount + _premiumTabCount;
+  static const _freeMobileTabCount = 3;
+  static const _paidMobileTabCount = 7;
+  static const _freeStudioTabCount = 2;
+  static const _paidStudioTabCount = 6;
   static const _contentDebounceDuration = Duration(milliseconds: 120);
 
   int get _tabCount {
-    final baseCount = widget.isPaid ? _paidTabCount : _freeTabCount;
-    if (!mounted) return baseCount;
+    if (!mounted) return widget.isPaid ? _paidMobileTabCount : _freeMobileTabCount;
     try {
       final isWideStudio = AlpResponsive.isWideStudio(context);
-      return isWideStudio ? baseCount - 1 : baseCount;
+      if (isWideStudio) {
+        return widget.isPaid ? _paidStudioTabCount : _freeStudioTabCount;
+      }
+      return widget.isPaid ? _paidMobileTabCount : _freeMobileTabCount;
     } catch (_) {
-      return baseCount;
+      return widget.isPaid ? _paidMobileTabCount : _freeMobileTabCount;
     }
   }
 
@@ -279,10 +285,10 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     _tabController = _createTabController(initialIndex: previousIndex);
   }
 
-  static const _dashaTabIndex = 2;
-
   void _openDashaTab() {
-    _tabController.animateTo(_dashaTabIndex);
+    final isWide = AlpResponsive.isWideStudio(context);
+    final target = isWide ? 0 : 1;
+    _tabController.animateTo(target);
   }
 
   void _openAlpDashaPage(HoroscopeResult result, DateTime eventMoment) {
@@ -350,14 +356,134 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
 
   Future<void> shareKundaliReport() async {
     final result = _cachedEventResult ?? widget.result;
-    await HoroscopeShareService.shareKundaliReport(
+    final isEn = widget.isEnglish;
+
+    await showModalBottomSheet<void>(
       context: context,
-      result: result,
-      birthDetails: widget.birthDetails,
-      eventMoment: _contentEventMoment.value,
-      isEnglish: widget.isEnglish,
-      showRasiPlanetDegrees: widget.isPaid,
-      showAlpDurationRanges: widget.isPaid,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        margin: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 20,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                margin: const EdgeInsets.only(top: 10, bottom: 6),
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(
+                  isEn ? 'Share Consultation Report' : 'ஜாதக அறிக்கையைப் பகிர்க',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AlpBrandColors.textPrimary,
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AlpBrandColors.homeGoldLight,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.picture_as_pdf,
+                    color: AlpBrandColors.homeGold,
+                    size: 22,
+                  ),
+                ),
+                title: Text(
+                  isEn
+                      ? 'High-Definition PDF Document (WhatsApp)'
+                      : 'உயர் தெளிவுத்திறன் PDF அறிக்கை (வாட்ஸ்அப்)',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
+                subtitle: Text(
+                  isEn
+                      ? 'Complete A4 Consultation Kundali Report (PDF)'
+                      : 'முழுமையான A4 ஜாதக அறிக்கை (PDF)',
+                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                ),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  await HoroscopePdfService.shareKundaliPdf(
+                    context: context,
+                    result: result,
+                    birthDetails: widget.birthDetails,
+                    eventMoment: _contentEventMoment.value,
+                    isEnglish: widget.isEnglish,
+                    showRasiPlanetDegrees: widget.isPaid,
+                    showAlpDurationRanges: widget.isPaid,
+                  );
+                },
+              ),
+              ListTile(
+                leading: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.purple.shade50,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.image_outlined,
+                    color: Colors.purple.shade700,
+                    size: 22,
+                  ),
+                ),
+                title: Text(
+                  isEn ? 'Kundali Chart Image (PNG)' : 'குண்டலி சக்கர படம் (PNG)',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.5,
+                  ),
+                ),
+                subtitle: Text(
+                  isEn
+                      ? 'Quick visual chart snapshot'
+                      : 'விரைவுப் பார்வைக்கான சக்கரப் படம்',
+                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                ),
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  await HoroscopeShareService.shareKundaliReport(
+                    context: context,
+                    result: result,
+                    birthDetails: widget.birthDetails,
+                    eventMoment: _contentEventMoment.value,
+                    isEnglish: widget.isEnglish,
+                    showRasiPlanetDegrees: widget.isPaid,
+                    showAlpDurationRanges: widget.isPaid,
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -374,13 +500,41 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     );
   }
 
-  Widget _tabAt({
+  Widget _mobileTabAt({
     required int index,
     required HoroscopeResult result,
     required DateTime eventMoment,
     required bool isEnglish,
     required bool isPaid,
   }) {
+    if (!isPaid) {
+      switch (index) {
+        case 0:
+          return _ChartsTab(
+            result: result,
+            birthDetails: widget.birthDetails,
+            eventMoment: eventMoment,
+            isEnglish: isEnglish,
+            showRasiPlanetDegrees: false,
+            showAlpDurationRanges: false,
+            useDesktopRasiChart: false,
+            scrollController: _chartsScrollController,
+            onDashaTap: _openDashaTab,
+            onAlpDashaTap: () => _openAlpDashaPage(result, eventMoment),
+          );
+        case 1:
+          return DashaHierarchyTab(result: result);
+        case 2:
+          return HoroscopePanchangamTab(
+            birthDetails: widget.birthDetails,
+            isEnglish: isEnglish,
+            referenceMoment: widget.birthDetails.dateTimeOfBirth,
+          );
+        default:
+          return const SizedBox.shrink();
+      }
+    }
+
     switch (index) {
       case 0:
         return _ChartsTab(
@@ -388,66 +542,42 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
           birthDetails: widget.birthDetails,
           eventMoment: eventMoment,
           isEnglish: isEnglish,
-          showRasiPlanetDegrees: isPaid,
-          showAlpDurationRanges: isPaid,
-          useDesktopRasiChart: true,
+          showRasiPlanetDegrees: true,
+          showAlpDurationRanges: true,
+          useDesktopRasiChart: false,
           scrollController: _chartsScrollController,
           onDashaTap: _openDashaTab,
           onAlpDashaTap: () => _openAlpDashaPage(result, eventMoment),
         );
       case 1:
+        return DashaHierarchyTab(result: result);
+      case 2:
         return HoroscopePanchangamTab(
           birthDetails: widget.birthDetails,
           isEnglish: isEnglish,
           referenceMoment: widget.birthDetails.dateTimeOfBirth,
         );
-      case 2:
-        return DashaHierarchyTab(result: result);
       case 3:
-        return HoroscopeRule1Tab(
-          result: result,
-          birthDetails: widget.birthDetails,
-          eventMoment: eventMoment,
-        );
-      case 4:
-        return HoroscopeRule2Tab(
-          result: result,
-          birthDetails: widget.birthDetails,
-          eventMoment: eventMoment,
-        );
-      case 5:
-        return HoroscopeRule3Tab(
-          result: result,
-          birthDetails: widget.birthDetails,
-          eventMoment: eventMoment,
-        );
-      case 6:
-        return HoroscopeRule4Tab(
-          result: result,
-          birthDetails: widget.birthDetails,
-          eventMoment: eventMoment,
-        );
-      case 7:
-        return HoroscopeRule5Tab(
-          result: result,
-          birthDetails: widget.birthDetails,
-          eventMoment: eventMoment,
-        );
-      case 8:
         return HoroscopeAbTab(
           result: result,
           birthDetails: widget.birthDetails,
           eventMoment: eventMoment,
           showPlanetDegrees: true,
         );
-      case 9:
+      case 4:
         return HoroscopeArpTab(
           result: result,
           birthDetails: widget.birthDetails,
           eventMoment: eventMoment,
           showPlanetDegrees: true,
         );
-      case 10:
+      case 5:
+        return HoroscopeRuleChartsTab(
+          result: result,
+          birthDetails: widget.birthDetails,
+          eventMoment: eventMoment,
+        );
+      case 6:
         return HoroscopeNotesTab(
           birthDetails: widget.birthDetails,
           isEnglish: isEnglish,
@@ -456,6 +586,68 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
         return const SizedBox.shrink();
     }
   }
+
+  Widget _studioTabAt({
+    required int index,
+    required HoroscopeResult result,
+    required DateTime eventMoment,
+    required bool isEnglish,
+    required bool isPaid,
+  }) {
+    if (!isPaid) {
+      switch (index) {
+        case 0:
+          return DashaHierarchyTab(result: result);
+        case 1:
+          return HoroscopePanchangamTab(
+            birthDetails: widget.birthDetails,
+            isEnglish: isEnglish,
+            referenceMoment: widget.birthDetails.dateTimeOfBirth,
+          );
+        default:
+          return const SizedBox.shrink();
+      }
+    }
+
+    switch (index) {
+      case 0:
+        return DashaHierarchyTab(result: result);
+      case 1:
+        return HoroscopePanchangamTab(
+          birthDetails: widget.birthDetails,
+          isEnglish: isEnglish,
+          referenceMoment: widget.birthDetails.dateTimeOfBirth,
+        );
+      case 2:
+        return HoroscopeAbTab(
+          result: result,
+          birthDetails: widget.birthDetails,
+          eventMoment: eventMoment,
+          showPlanetDegrees: true,
+        );
+      case 3:
+        return HoroscopeArpTab(
+          result: result,
+          birthDetails: widget.birthDetails,
+          eventMoment: eventMoment,
+          showPlanetDegrees: true,
+        );
+      case 4:
+        return HoroscopeRuleChartsTab(
+          result: result,
+          birthDetails: widget.birthDetails,
+          eventMoment: eventMoment,
+        );
+      case 5:
+        return HoroscopeNotesTab(
+          birthDetails: widget.birthDetails,
+          isEnglish: isEnglish,
+        );
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -480,22 +672,28 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
       error: (_, __) => _cachedEventResult ?? widget.result,
     );
 
-    var tabs = <Tab>[
-      Tab(text: isEnglish ? 'Kundali' : 'குண்டலி'),
-      Tab(text: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
-      Tab(text: isEnglish ? 'Dasha' : 'தசா'),
-      if (isPaid) ...[
-        for (var i = 1; i <= 5; i++) Tab(text: 'Rule$i'),
-        const Tab(text: 'AB'),
-        const Tab(text: 'ARP'),
-        Tab(text: isEnglish ? 'Notes' : 'குறிப்பு'),
-      ],
-    ];
-
     final isWideStudio = AlpResponsive.isWideStudio(context);
 
+    final List<Tab> tabs;
     if (isWideStudio) {
-      tabs = tabs.sublist(1);
+      tabs = <Tab>[
+        Tab(text: isEnglish ? 'Dasha' : 'தசா'),
+        Tab(text: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
+        if (isPaid) const Tab(text: 'AB'),
+        if (isPaid) const Tab(text: 'ARP'),
+        if (isPaid) Tab(text: isEnglish ? 'Rules' : 'விதிகள்'),
+        if (isPaid) Tab(text: isEnglish ? 'Notes' : 'குறிப்பு'),
+      ];
+    } else {
+      tabs = <Tab>[
+        Tab(text: isEnglish ? 'Kundali' : 'குண்டலி'),
+        Tab(text: isEnglish ? 'Dasha' : 'தசா'),
+        Tab(text: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
+        if (isPaid) const Tab(text: 'AB'),
+        if (isPaid) const Tab(text: 'ARP'),
+        if (isPaid) Tab(text: isEnglish ? 'Rules' : 'விதிகள்'),
+        if (isPaid) Tab(text: isEnglish ? 'Notes' : 'குறிப்பு'),
+      ];
     }
 
     final index = _tabController.index.clamp(0, _tabCount - 1);
@@ -506,6 +704,49 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.isDemoChart)
+              Container(
+                margin: EdgeInsets.fromLTRB(
+                  AlpResponsive.pageHorizontalPadding(context),
+                  6,
+                  AlpResponsive.pageHorizontalPadding(context),
+                  4,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF2E1065)],
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFD97706), width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFD97706).withValues(alpha: 0.25),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.stars_rounded, color: Color(0xFFFBBF24), size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        isEnglish
+                            ? '🌟 Demo Chart Active: All ALP Rules (1–5) unlocked for full evaluation!'
+                            : '🌟 மாதிரி ஜாதகம்: ALP விதிகள் (1–5) முழு ஆய்வுக்காக திறக்கப்பட்டுள்ளது!',
+                        style: const TextStyle(
+                          color: Color(0xFFFEF3C7),
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             Padding(
               padding: EdgeInsets.fromLTRB(
                 AlpResponsive.pageHorizontalPadding(context),
@@ -579,8 +820,6 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     if (isWideStudio) {
       // In Wide Studio mode, left pane displays the South Indian chart permanently.
       // Right pane displays the selected analytical tab.
-      final rightIndex = index + 1;
-
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -620,12 +859,10 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                         tabBarContainer,
                         const SizedBox(height: 8),
                         Expanded(
-                          child: KeyedSubtree(
-                            key: ValueKey<String>(
-                              '$rightIndex-${contentMoment.millisecondsSinceEpoch}',
-                            ),
-                            child: _tabAt(
-                              index: rightIndex,
+                          child: AlpSmoothTabSwitcher(
+                            currentIndex: index,
+                            child: _studioTabAt(
+                              index: index,
                               result: result,
                               eventMoment: contentMoment,
                               isEnglish: isEnglish,
@@ -651,11 +888,9 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
         toolbarAndNav,
         tabBarContainer,
         Expanded(
-          child: KeyedSubtree(
-            key: ValueKey<String>(
-              '$index-${contentMoment.millisecondsSinceEpoch}',
-            ),
-            child: _tabAt(
+          child: AlpSmoothTabSwitcher(
+            currentIndex: index,
+            child: _mobileTabAt(
               index: index,
               result: result,
               eventMoment: contentMoment,
@@ -712,7 +947,8 @@ class _ChartsTab extends StatelessWidget {
           eventMoment: eventMoment,
           isEnglish: isEnglish,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
+
         Container(
           decoration: BoxDecoration(
             color: Colors.white,

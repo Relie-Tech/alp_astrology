@@ -12,13 +12,16 @@ class LocationRepositoryLocal implements LocationRepository {
   LocationRepositoryLocal({
     required LocationLocalDataSource dataSource,
     required LocationIndexCache indexCache,
+    LocationSeeder? seeder,
+    this.autoSeed = true,
   })  : _dataSource = dataSource,
         _indexCache = indexCache,
-        _seeder = LocationSeeder(dataSource, indexCache);
+        _seeder = seeder ?? LocationSeeder(dataSource, indexCache);
 
   final LocationLocalDataSource _dataSource;
   final LocationIndexCache _indexCache;
   final LocationSeeder _seeder;
+  final bool autoSeed;
   Future<void>? _indexReady;
   Future<void>? _seedReady;
 
@@ -29,6 +32,9 @@ class LocationRepositoryLocal implements LocationRepository {
 
   @override
   Future<void> ensureSeeded() {
+    if (!autoSeed) {
+      return Future.value();
+    }
     return _seedReady ??= _seeder.seedIfNeeded();
   }
 

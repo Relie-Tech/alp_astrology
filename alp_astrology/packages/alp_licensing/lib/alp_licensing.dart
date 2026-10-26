@@ -1,5 +1,5 @@
 /// Public exports for ALP offline licensing architecture.
-library alp_licensing;
+library;
 
 export 'src/contracts/contracts.dart';
 export 'src/crypto/signed_unlock_codec.dart';

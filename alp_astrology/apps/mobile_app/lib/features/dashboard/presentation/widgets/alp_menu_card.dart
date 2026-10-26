@@ -14,6 +14,7 @@ class AlpMenuCard extends StatefulWidget {
     required this.metrics,
     this.isSelected = false,
     this.isEnglish = false,
+    this.accentColor = const Color(0xFFD97706),
     super.key,
   });
 
@@ -23,6 +24,7 @@ class AlpMenuCard extends StatefulWidget {
   final Future<void> Function() onTap;
   final bool isSelected;
   final bool isEnglish;
+  final Color accentColor;
 
   @override
   State<AlpMenuCard> createState() => _AlpMenuCardState();
@@ -44,13 +46,14 @@ class _AlpMenuCardState extends State<AlpMenuCard> {
   Widget build(BuildContext context) {
     final metrics = widget.metrics;
     final isSelected = widget.isSelected;
+    final accent = widget.accentColor;
     final cardScale = _pressed ? 0.97 : (_isHovered ? 1.02 : 1.0);
 
     final titleStyle = AlpTypography.forLanguage(isEnglish: widget.isEnglish).copyWith(
       fontSize: metrics.menuFontSize,
       fontWeight: FontWeight.w600,
       height: 1.2,
-      color: isSelected ? AlpBrandColors.primary : AlpBrandColors.homeGold,
+      color: isSelected ? accent : const Color(0xFF1E293B),
     );
 
     return AnimatedScale(
@@ -67,7 +70,7 @@ class _AlpMenuCardState extends State<AlpMenuCard> {
             onTapDown: (_) => setState(() => _pressed = true),
             onTapCancel: () => setState(() => _pressed = false),
             borderRadius: BorderRadius.circular(metrics.cardRadius),
-            splashColor: AlpBrandColors.homeGold.withValues(alpha: 0.08),
+            splashColor: accent.withValues(alpha: 0.12),
             highlightColor: Colors.transparent,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
@@ -77,46 +80,62 @@ class _AlpMenuCardState extends State<AlpMenuCard> {
                 borderRadius: BorderRadius.circular(metrics.cardRadius),
                 border: Border.all(
                   color: isSelected
-                      ? AlpBrandColors.primary.withValues(alpha: 0.55)
-                      : AlpBrandColors.homeGoldBorder.withValues(alpha: _isHovered ? 1.0 : 0.85),
-                  width: isSelected ? 1.5 : (_isHovered ? 1.2 : 1),
+                      ? accent
+                      : (_isHovered
+                          ? accent.withValues(alpha: 0.65)
+                          : accent.withValues(alpha: 0.22)),
+                  width: isSelected ? 1.5 : (_isHovered ? 1.2 : 0.9),
                 ),
                 boxShadow: isSelected
-                    ? AlpBrandColors.selectedCardShadow
+                    ? [
+                        BoxShadow(
+                          color: accent.withValues(alpha: 0.25),
+                          blurRadius: 14,
+                          offset: const Offset(0, 4),
+                          spreadRadius: 1,
+                        ),
+                      ]
                     : (_isHovered 
-                        ? [BoxShadow(color: AlpBrandColors.homeGold.withValues(alpha: 0.2), blurRadius: 16, offset: const Offset(0, 8))]
+                        ? [
+                            BoxShadow(
+                              color: accent.withValues(alpha: 0.20),
+                              blurRadius: 18,
+                              offset: const Offset(0, 8),
+                            ),
+                          ]
                         : AlpBrandColors.homeCardShadow),
               ),
               padding: EdgeInsets.symmetric(
-              horizontal: metrics.cardPaddingH,
-              vertical: metrics.cardPaddingV,
-            ),
-            child: Column(
-              children: [
-                Expanded(
-                  flex: 11,
-                  child: Center(
-                    child: SizedBox(
-                      width: metrics.iconBoxSize,
-                      height: metrics.iconBoxSize,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AlpBrandColors.homeCream,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: AlpBrandColors.homeGoldBorder,
-                            width: 1.2,
+                horizontal: metrics.cardPaddingH,
+                vertical: metrics.cardPaddingV,
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    flex: 11,
+                    child: Center(
+                      child: SizedBox(
+                        width: metrics.iconBoxSize,
+                        height: metrics.iconBoxSize,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: accent.withValues(alpha: 0.28),
+                              width: 1.1,
+                            ),
                           ),
-                        ),
-                        child: Icon(
-                          widget.icon,
-                          color: AlpBrandColors.homeGold,
-                          size: metrics.iconSize,
+                          child: Icon(
+                            widget.icon,
+                            color: accent,
+                            size: metrics.iconSize,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+
                 Expanded(
                   flex: 9,
                   child: Padding(

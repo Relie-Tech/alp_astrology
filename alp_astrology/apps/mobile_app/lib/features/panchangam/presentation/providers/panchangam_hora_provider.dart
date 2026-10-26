@@ -70,6 +70,7 @@ final horaCalculatorProvider = Provider<HoraCalculator>(
 final panchangamHoraProvider =
     FutureProvider.family<HoraCalculationResult, PanchangamTimingsKey>(
         (ref, key) async {
+  ref.keepAlive();
   final day = DateTime(key.date.year, key.date.month, key.date.day);
   final sunriseService = ref.read(sunriseServiceProvider);
   final horaCalculator = ref.read(horaCalculatorProvider);
@@ -96,6 +97,7 @@ final panchangamHoraProvider =
 /// Sunrise and sunset only (for Panchangam grid).
 final panchangamRiseSetProvider =
     FutureProvider.family<RiseSetTimes, PanchangamTimingsKey>((ref, key) async {
+  ref.keepAlive();
   final result = await ref.watch(panchangamHoraProvider(key).future);
   return result.riseSet;
 });

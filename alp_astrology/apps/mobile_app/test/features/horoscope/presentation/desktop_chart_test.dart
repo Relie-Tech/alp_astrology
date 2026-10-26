@@ -1,4 +1,3 @@
-import 'package:alp_engine/alp_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:alp_mobile_app/features/horoscope/engine/models/lagnam_calculation_result.dart';

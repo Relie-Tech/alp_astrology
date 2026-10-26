@@ -8,7 +8,6 @@ import '../../features/client_management/data/datasources/client_local_datasourc
 import '../../features/client_management/data/datasources/client_local_datasource_impl.dart';
 import '../../core/database/hive_web/client_hive_datasource.dart';
 import '../../core/database/hive_web/location_hive_datasource.dart';
-import '../../core/database/hive_web/horoscope_notes_hive_datasource.dart';
 import '../../features/client_management/data/repositories/client_management_repository_local.dart';
 import '../../features/location/data/datasources/location_local_datasource.dart';
 import '../../features/location/data/datasources/location_local_datasource_impl.dart';

@@ -1,4 +1,4 @@
 /// Public exports for ALP report generation architecture.
-library alp_reports;
+library;
 
 export 'src/contracts/reports_repository.dart';

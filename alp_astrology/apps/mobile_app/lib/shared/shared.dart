@@ -1,5 +1,5 @@
 /// Shared module exports.
-library shared;
+library;
 
 export 'layout/alp_breakpoints.dart';
 export 'layout/alp_responsive.dart';

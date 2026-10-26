@@ -37,7 +37,7 @@ abstract final class ChartMetaFooterMapper {
     BirthDetails? birthDetails,
     DateTime? eventMoment,
   }) {
-    final horaLabel = horaLord == null ? '—' : horaLord;
+    final horaLabel = horaLord ?? '—';
     final dashaValues = vimshottariDashaPathValue(
       result: result,
       isEnglish: isEnglish,

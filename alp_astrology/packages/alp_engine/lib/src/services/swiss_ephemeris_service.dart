@@ -3,7 +3,6 @@ import 'package:sweph/sweph.dart';
 import 'dart:io';
 
 import '../mappers/planet_position_mapper.dart';
-import '../models/alp_boundary_constants.dart';
 import '../models/ephemeris_birth_input.dart';
 import '../models/ephemeris_planet_position.dart';
 import 'sweph_native_library_locator.dart';

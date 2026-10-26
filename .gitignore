@@ -48,6 +48,18 @@ build/
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies
-.packages
 pubspec.lock
 .firebase/
+
+# Keystores & sensitive credentials
+*.jks
+*.keystore
+key.properties
+
+# Build binaries
+*.aab
+*.apk
+*.dll
+
+# Dependencies
+node_modules/

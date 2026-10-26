@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:alp_mobile_app/theme/alp_typography.dart';
 
 import '../../../about/presentation/pages/inventor_concept_page.dart';
+import '../../../client_management/presentation/pages/client_list_page.dart';
 import '../../../licensing/presentation/controllers/app_license_controller.dart';
 import '../../../purchase/presentation/pages/purchase_page.dart';
 import '../../../horoscope/presentation/pages/horoscope_birth_form_page.dart';
@@ -11,6 +12,7 @@ import '../../../settings/presentation/controllers/app_language_controller.dart'
 import '../../../settings/presentation/pages/preferences_page.dart';
 import '../../../settings/presentation/pages/privacy_policy_page.dart';
 import '../../../transit/presentation/pages/transit_data_page.dart';
+import '../../../training_videos/presentation/pages/training_videos_page.dart';
 import '../../../../shared/assets/alp_assets.dart';
 import '../../../../shared/layout/alp_breakpoints.dart';
 import '../../../../shared/layout/alp_responsive.dart';
@@ -49,15 +51,14 @@ class _HomePageState extends State<HomePage> {
     final isEnglish = appLanguageNotifier.value == 'en';
     final isPaid = isPaidVersionNotifier.value;
 
-    if (item.id == 'alp_marriage' && !isPaid) {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PaidFeatureGatePage(
-            titleEnglish: item.titleEnglish,
-            titleTamil: item.titleTamil,
-          ),
-        ),
-      );
+    if (item.routeId == 'clients') {
+      if (widget.onNavigateToTab != null) {
+        widget.onNavigateToTab!(1);
+      } else {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const ClientListPage()),
+        );
+      }
       if (mounted) {
         setState(() => _selectedMenuId = null);
       }
@@ -166,6 +167,16 @@ class _HomePageState extends State<HomePage> {
       return;
     }
 
+    if (item.routeId == 'training_videos') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const TrainingVideosPage()),
+      );
+      if (mounted) {
+        setState(() => _selectedMenuId = null);
+      }
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -204,7 +215,12 @@ class _HomePageState extends State<HomePage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              const AlpLogoImage(width: 64, height: 64, errorIconSize: 32),
+              const AlpLogoImage(
+                width: 64,
+                height: 64,
+                fit: BoxFit.contain,
+                errorIconSize: 32,
+              ),
               const SizedBox(width: 24),
               Expanded(
                 child: Column(
@@ -327,6 +343,7 @@ class _HomePageState extends State<HomePage> {
                                       ],
                                     ),
                                   ),
+                                  const SizedBox(height: 6),
                                   AlpHomeMenuGrid(
                                     items: kAlpHomeMenuItems,
                                     selectedId: _selectedMenuId,
@@ -438,8 +455,11 @@ class _QuickActionButtonState extends State<_QuickActionButton> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            transform: Matrix4.identity()..scale(_isHovered ? 1.02 : 1.0),
+            transform: Matrix4.diagonal3Values(
+              _isHovered ? 1.02 : 1.0,
+              _isHovered ? 1.02 : 1.0,
+              1.0,
+            ),
             transformAlignment: Alignment.center,
             decoration: BoxDecoration(
               color: Colors.white,

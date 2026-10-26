@@ -591,15 +591,13 @@ class _DayCell extends StatelessWidget {
 }
 
 class _MuhurthaMarker extends StatelessWidget {
-  const _MuhurthaMarker({this.size = 9});
-
-  final double size;
+  const _MuhurthaMarker();
 
   @override
   Widget build(BuildContext context) {
-    return Icon(
+    return const Icon(
       Icons.diamond_rounded,
-      size: size,
+      size: 9,
       color: CalendarEventColors.muhurtham,
     );
   }
@@ -755,7 +753,6 @@ class _ListRow extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.iconColor,
-    this.leading,
   });
 
   final IconData icon;
@@ -763,7 +760,6 @@ class _ListRow extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   final Color? iconColor;
-  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -783,12 +779,11 @@ class _ListRow extends StatelessWidget {
                   color: AlpBrandColors.homeGoldLight.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: leading ??
-                    Icon(
-                      icon,
-                      size: 18,
-                      color: iconColor ?? AlpBrandColors.homeGold,
-                    ),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: iconColor ?? AlpBrandColors.homeGold,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(

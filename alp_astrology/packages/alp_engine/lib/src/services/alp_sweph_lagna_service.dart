@@ -1,6 +1,5 @@
 import 'package:sweph/sweph.dart';
 
-import '../models/ephemeris_birth_input.dart';
 import 'swiss_ephemeris_service.dart';
 
 /// Swiss-Ephemeris-backed ALP lagna evaluation and directed ascendant lookup.

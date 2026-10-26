@@ -1,5 +1,5 @@
 import 'dart:convert';
-
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AdminLicenseHistoryEntry {
@@ -50,20 +50,40 @@ class AdminLicenseHistoryStore {
 
   static const _storageKey = 'admin_license_history';
 
-  final SharedPreferences _prefs;
+  final SharedPreferences? _prefs;
+  final List<AdminLicenseHistoryEntry> _inMemoryFallback = [];
 
   static Future<AdminLicenseHistoryStore> open() async {
-    final prefs = await SharedPreferences.getInstance();
-    return AdminLicenseHistoryStore(prefs);
+    try {
+      final prefs = await SharedPreferences.getInstance().timeout(
+        const Duration(seconds: 1),
+      );
+      return AdminLicenseHistoryStore(prefs);
+    } catch (e) {
+      debugPrint('AdminLicenseHistoryStore SharedPreferences fallback: $e');
+      return AdminLicenseHistoryStore(null);
+    }
   }
 
   Future<void> save(AdminLicenseHistoryEntry entry) async {
-    final records = _readAll();
-    records.removeWhere((item) => item.lookupKey == entry.lookupKey);
-    records.insert(0, entry);
+    try {
+      final records = _readAll();
+      records.removeWhere((item) => item.lookupKey == entry.lookupKey);
+      records.insert(0, entry);
 
-    final trimmed = records.take(200).map((item) => item.toJson()).toList();
-    await _prefs.setString(_storageKey, jsonEncode(trimmed));
+      final trimmed = records.take(200).map((item) => item.toJson()).toList();
+      _inMemoryFallback.clear();
+      _inMemoryFallback.addAll(records.take(200));
+
+      final prefs = _prefs;
+      if (prefs != null) {
+        await prefs.setString(_storageKey, jsonEncode(trimmed)).timeout(
+          const Duration(seconds: 1),
+        );
+      }
+    } catch (e) {
+      debugPrint('AdminLicenseHistoryStore.save fallback: $e');
+    }
   }
 
   AdminLicenseHistoryEntry? findByRequestKey(String requestKey) {
@@ -89,20 +109,30 @@ class AdminLicenseHistoryStore {
     return null;
   }
 
+  List<AdminLicenseHistoryEntry> get allEntries => _readAll();
+
   List<AdminLicenseHistoryEntry> _readAll() {
-    final raw = _prefs.getString(_storageKey);
-    if (raw == null || raw.isEmpty) {
-      return <AdminLicenseHistoryEntry>[];
-    }
+    try {
+      final prefs = _prefs;
+      if (prefs == null) {
+        return List<AdminLicenseHistoryEntry>.from(_inMemoryFallback);
+      }
+      final raw = prefs.getString(_storageKey);
+      if (raw == null || raw.isEmpty) {
+        return List<AdminLicenseHistoryEntry>.from(_inMemoryFallback);
+      }
 
-    final decoded = jsonDecode(raw);
-    if (decoded is! List<dynamic>) {
-      return <AdminLicenseHistoryEntry>[];
-    }
+      final decoded = jsonDecode(raw);
+      if (decoded is! List<dynamic>) {
+        return List<AdminLicenseHistoryEntry>.from(_inMemoryFallback);
+      }
 
-    return decoded
-        .whereType<Map<String, dynamic>>()
-        .map(AdminLicenseHistoryEntry.fromJson)
-        .toList();
+      return decoded
+          .whereType<Map<String, dynamic>>()
+          .map(AdminLicenseHistoryEntry.fromJson)
+          .toList();
+    } catch (e) {
+      return List<AdminLicenseHistoryEntry>.from(_inMemoryFallback);
+    }
   }
 }

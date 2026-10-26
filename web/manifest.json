@@ -1,0 +1,61 @@
+{
+    "name": "ALP Astrology - Akshaya Lagna Paddhati",
+    "short_name": "ALP Astro",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+    "background_color": "#120224",
+    "theme_color": "#4A148C",
+    "description": "Akshaya Lagna Paddhati (ALP) Scientific Precision Astrology Software by Dr. S. Pothuvudaimoorthy",
+    "orientation": "any",
+    "categories": ["lifestyle", "utilities", "productivity"],
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "புதிய ஜாதகம் (Horoscope)",
+            "short_name": "ஜாதகம்",
+            "description": "Calculate new ALP Horoscope",
+            "url": "./#/horoscope",
+            "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "தினசரி பஞ்சாங்கம் (Panchangam)",
+            "short_name": "பஞ்சாங்கம்",
+            "description": "Daily Panchangam & Hora",
+            "url": "./#/panchangam",
+            "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192" }]
+        },
+        {
+            "name": "ALP பிரசன்னம் (Prasannam)",
+            "short_name": "பிரசன்னம்",
+            "description": "Instant ALP Prasannam",
+            "url": "./#/prasannam",
+            "icons": [{ "src": "icons/Icon-192.png", "sizes": "192x192" }]
+        }
+    ]
+}

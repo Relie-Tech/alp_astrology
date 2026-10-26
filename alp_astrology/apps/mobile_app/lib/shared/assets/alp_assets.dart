@@ -30,12 +30,12 @@ abstract final class AlpAssets {
     }
   }
 
-  /// Loads a text asset from package or app root (same rules as [resolveAsset]).
+  /// Loads a text asset from app root or package (same rules as [resolveAsset]).
   static Future<String> loadString(String asset) async {
     try {
-      return await rootBundle.loadString('packages/$packageName/$asset');
+      return await rootBundle.loadString(asset);
     } catch (_) {
-      return rootBundle.loadString(asset);
+      return rootBundle.loadString('packages/$packageName/$asset');
     }
   }
 }
@@ -86,6 +86,7 @@ class _AlpLogoImageState extends State<AlpLogoImage> {
           width: widget.width,
           height: widget.height,
           fit: widget.fit,
+          filterQuality: FilterQuality.high,
           errorBuilder: (context, error, stackTrace) => _logoIconFallback(),
         );
       },

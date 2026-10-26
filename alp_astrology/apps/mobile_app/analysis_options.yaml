@@ -19,6 +19,7 @@ analyzer:
     - windows/**
     - macos/**
     - web/**
+    - node_modules/**
 
 linter:
   # The lint rules applied to this project can be customized in the

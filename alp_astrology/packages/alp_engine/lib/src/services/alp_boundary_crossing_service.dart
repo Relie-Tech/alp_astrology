@@ -14,12 +14,9 @@ class AlpBoundaryCrossingService {
   /// Creates [AlpBoundaryCrossingService].
   const AlpBoundaryCrossingService({
     AlpLagnaService lagnaService = const AlpLagnaService(),
-    AgeCalculationService ageService = const AgeCalculationService(),
-  })  : _lagnaService = lagnaService,
-        _ageService = ageService;
+  }) : _lagnaService = lagnaService;
 
   final AlpLagnaService _lagnaService;
-  final AgeCalculationService _ageService;
 
   /// Nominal pada span used only to bracket search windows (~405 days).
   static const int _nominalPadaSeconds = 405 * 86400;

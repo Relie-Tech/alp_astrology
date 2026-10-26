@@ -45,12 +45,14 @@ class AlpHomeMenuGrid extends StatelessWidget {
             return AlpMenuCard(
               title: item.gridTitleFor(languageCode),
               icon: item.icon,
+              accentColor: item.accentColor,
               metrics: metrics,
               isSelected: item.id == selectedId,
               isEnglish: isEnglish,
               onTap: () => onItemTap(item),
             );
           },
+
         );
       },
     );

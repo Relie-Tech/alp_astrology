@@ -10,6 +10,7 @@ class HomeMenuItem {
     this.gridTitleTamil,
     this.gridTitleEnglish,
     this.routeId,
+    this.accentColor = const Color(0xFFD97706),
   });
 
   final String id;
@@ -19,6 +20,7 @@ class HomeMenuItem {
   final String? gridTitleEnglish;
   final IconData icon;
   final String? routeId;
+  final Color accentColor;
 
   String titleFor(String languageCode) {
     return languageCode == 'en' ? titleEnglish : titleTamil;
@@ -32,33 +34,17 @@ class HomeMenuItem {
   }
 }
 
-/// Canonical ALP home menu — order must not change.
+/// Canonical ALP home menu — premier working modules with precision jewel accents.
 const List<HomeMenuItem> kAlpHomeMenuItems = <HomeMenuItem>[
   HomeMenuItem(
     id: 'horoscope',
-    titleTamil: 'ஜாதகம்',
+    titleTamil: 'ஜாதகம் (ALP கணிதம்)',
     titleEnglish: 'ALP Calculation',
     gridTitleTamil: 'ஜாதகம்',
     gridTitleEnglish: 'ALP Calc',
     icon: Icons.auto_awesome,
     routeId: 'horoscope',
-  ),
-  HomeMenuItem(
-    id: 'alp_marriage',
-    titleTamil: 'ALP திருமண பொருத்தம்',
-    titleEnglish: 'ALP Match Matrix',
-    gridTitleTamil: 'ALP திருமண பொருத்தம்',
-    gridTitleEnglish: 'ALP Match',
-    icon: Icons.favorite,
-  ),
-  HomeMenuItem(
-    id: 'panchangam',
-    titleTamil: 'பஞ்சாங்கம்',
-    titleEnglish: 'Vedic Ephemeris',
-    gridTitleTamil: 'பஞ்சாங்கம்',
-    gridTitleEnglish: 'Panchangam',
-    icon: Icons.calendar_month,
-    routeId: 'panchangam',
+    accentColor: Color(0xFFD97706), // Surya Amber Gold
   ),
   HomeMenuItem(
     id: 'prasannam',
@@ -68,30 +54,37 @@ const List<HomeMenuItem> kAlpHomeMenuItems = <HomeMenuItem>[
     gridTitleEnglish: 'Prasannam',
     icon: Icons.psychology,
     routeId: 'prasannam',
+    accentColor: Color(0xFF059669), // Brihaspati Emerald Jade
   ),
   HomeMenuItem(
-    id: 'marriage_match',
-    titleTamil: 'திருமண பொருத்தம்',
-    titleEnglish: 'Synastry Analysis',
-    gridTitleTamil: 'திருமண பொருத்தம்',
-    gridTitleEnglish: 'Synastry Match',
-    icon: Icons.people,
+    id: 'panchangam',
+    titleTamil: 'பஞ்சாங்கம்',
+    titleEnglish: 'Vedic Ephemeris',
+    gridTitleTamil: 'பஞ்சாங்கம்',
+    gridTitleEnglish: 'Panchangam',
+    icon: Icons.calendar_month,
+    routeId: 'panchangam',
+    accentColor: Color(0xFF0284C7), // Chandra Azure Blue
   ),
   HomeMenuItem(
-    id: 'purchase',
-    titleTamil: 'கொள்முதல்',
-    titleEnglish: 'Purchase',
-    icon: Icons.shopping_bag,
-    routeId: 'purchase',
+    id: 'transit',
+    titleTamil: 'கோச்சாரம்',
+    titleEnglish: 'Transit Data',
+    gridTitleTamil: 'கோச்சாரம்',
+    gridTitleEnglish: 'Transit Data',
+    icon: Icons.public,
+    routeId: 'transit',
+    accentColor: Color(0xFFE11D48), // Mangal Crimson Rose
   ),
   HomeMenuItem(
-    id: 'preferences',
-    titleTamil: 'விருப்பத் தேர்வுகள்',
-    titleEnglish: 'Preferences',
-    gridTitleTamil: 'விருப்பத் தேர்வுகள்',
-    gridTitleEnglish: 'Preferences',
-    icon: Icons.tune,
-    routeId: 'preferences',
+    id: 'clients',
+    titleTamil: 'வாடிக்கையாளர்கள்',
+    titleEnglish: 'Client Management',
+    gridTitleTamil: 'வாடிக்கையாளர்',
+    gridTitleEnglish: 'Clients',
+    icon: Icons.people_outline,
+    routeId: 'clients',
+    accentColor: Color(0xFF6366F1), // Royal Indigo
   ),
   HomeMenuItem(
     id: 'about_method',
@@ -99,54 +92,40 @@ const List<HomeMenuItem> kAlpHomeMenuItems = <HomeMenuItem>[
     titleEnglish: 'About Founder & Method',
     gridTitleTamil: 'முறை பற்றி',
     gridTitleEnglish: 'About Method',
-    icon: Icons.info,
+    icon: Icons.info_outline,
     routeId: 'about_method',
+    accentColor: Color(0xFFB45309), // Ancient Vedic Bronze
   ),
   HomeMenuItem(
-    id: 'youtube',
-    titleTamil: 'யூடியூப் வீடியோ',
-    titleEnglish: 'YouTube Videos',
-    gridTitleTamil: 'யூடியூப் வீடியோ',
-    gridTitleEnglish: 'YouTube Videos',
-    icon: Icons.play_circle,
-  ),
-  HomeMenuItem(
-    id: 'stock_market',
-    titleTamil: 'பங்கு சந்தை',
-    titleEnglish: 'Stock Market',
-    icon: Icons.trending_up,
-  ),
-  HomeMenuItem(
-    id: 'training',
+    id: 'training_videos',
     titleTamil: 'பயிற்சி பாடங்கள்',
-    titleEnglish: 'Training Courses',
+    titleEnglish: 'Training Lessons',
     gridTitleTamil: 'பயிற்சி',
     gridTitleEnglish: 'Training',
-    icon: Icons.school,
+    icon: Icons.play_lesson_rounded,
+    routeId: 'training_videos',
+    accentColor: Color(0xFF7C3AED), // Royal Vedic Amethyst
   ),
   HomeMenuItem(
-    id: 'transit',
-    titleTamil: 'Transit Data',
-    titleEnglish: 'Transit Data',
-    gridTitleTamil: 'Transit Data',
-    gridTitleEnglish: 'Transit Data',
-    icon: Icons.public,
-    routeId: 'transit',
+    id: 'preferences',
+    titleTamil: 'விருப்பத் தேர்வுகள்',
+    titleEnglish: 'Preferences & Settings',
+    gridTitleTamil: 'விருப்பங்கள்',
+    gridTitleEnglish: 'Preferences',
+    icon: Icons.tune,
+    routeId: 'preferences',
+    accentColor: Color(0xFF475569), // Executive Platinum Slate
   ),
   HomeMenuItem(
-    id: 'numerology',
-    titleTamil: 'எண் கணிதம்',
-    titleEnglish: 'Numerology',
-    gridTitleTamil: 'எண் கணிதம்',
-    gridTitleEnglish: 'Numerology',
-    icon: Icons.pin,
-  ),
-  HomeMenuItem(
-    id: 'articles',
-    titleTamil: 'ALP ARTICLES BY MASTER',
-    titleEnglish: 'ALP Articles by Master',
-    gridTitleTamil: 'ALP கட்டுரைகள்',
-    gridTitleEnglish: 'ALP Articles',
-    icon: Icons.article,
+    id: 'purchase',
+    titleTamil: 'பிரீமியம் சந்தா',
+    titleEnglish: 'Pro Membership',
+    gridTitleTamil: 'பிரீமியம்',
+    gridTitleEnglish: 'Pro License',
+    icon: Icons.verified,
+    routeId: 'purchase',
+    accentColor: Color(0xFFD4AF37), // Imperial Gold Crown
   ),
 ];
+
+

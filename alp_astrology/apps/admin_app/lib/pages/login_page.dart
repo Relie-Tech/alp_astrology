@@ -14,304 +14,369 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMixin {
   final _pinController = TextEditingController();
+  final _focusNode = FocusNode();
   bool _isLoading = false;
   String? _error;
+  late AnimationController _animController;
+  late Animation<double> _pulseAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+    _pulseAnimation = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
+    );
+
+    // Auto-focus after build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
+  }
 
   @override
   void dispose() {
+    _animController.dispose();
     _pinController.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
+  void _onKeypadTap(String value) {
+    if (_isLoading) return;
+    HapticFeedback.lightImpact();
+    setState(() => _error = null);
+
+    if (value == 'clear') {
+      if (_pinController.text.isNotEmpty) {
+        _pinController.text = _pinController.text.substring(0, _pinController.text.length - 1);
+        setState(() {});
+      }
+      return;
+    }
+
+    if (_pinController.text.length < 6) {
+      _pinController.text += value;
+      setState(() {});
+      if (_pinController.text.length == 6) {
+        _submit();
+      }
+    }
+  }
+
   Future<void> _submit() async {
+    final pin = _pinController.text.trim();
+    if (pin.isEmpty) {
+      setState(() => _error = 'PIN உள்ளிடவும் (Enter PIN)');
+      return;
+    }
+
     setState(() {
       _isLoading = true;
       _error = null;
     });
 
-    final success = await AdminAuthService.login(_pinController.text);
-    if (!mounted) {
-      return;
-    }
+    try {
+      final success = await AdminAuthService.login(pin);
+      if (!mounted) return;
 
-    setState(() => _isLoading = false);
-    if (success) {
-      widget.onLoginSuccess();
-      return;
-    }
+      setState(() => _isLoading = false);
+      if (success) {
+        HapticFeedback.heavyImpact();
+        widget.onLoginSuccess();
+        return;
+      }
 
-    setState(() => _error = 'Incorrect PIN');
+      HapticFeedback.vibrate();
+      setState(() {
+        _error = 'தவறான PIN எண்! (Incorrect PIN)';
+        _pinController.clear();
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _error = 'Login error: $e';
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
+    final pinLength = _pinController.text.length;
 
     return Scaffold(
       backgroundColor: AdminTheme.background,
-      body: Column(
+      body: Stack(
         children: [
-          _LoginHeader(topInset: topInset),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: Column(
-                children: [
-                  Transform.translate(
-                    offset: const Offset(0, -44),
-                    child: _LoginCard(
-                      pinController: _pinController,
-                      isLoading: _isLoading,
-                      error: _error,
-                      onSubmit: _submit,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Admin phones only • Do not share this app',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AdminTheme.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoginHeader extends StatelessWidget {
-  const _LoginHeader({required this.topInset});
-
-  final double topInset;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(24, topInset + 28, 24, 72),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AdminTheme.primaryLight, AdminTheme.primary],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 112,
-            height: 112,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  offset: const Offset(4, 5),
-                  blurRadius: 10,
-                ),
-                BoxShadow(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  offset: const Offset(-3, -3),
-                  blurRadius: 8,
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.all(14),
-            child: ClipOval(
-              child: Image.asset(
-                AdminAssets.logo,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                errorBuilder: (_, __, ___) => const Icon(
-                  Icons.auto_awesome_rounded,
-                  size: 48,
-                  color: AdminTheme.primary,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          const Text(
-            'ALP Admin',
-            style: TextStyle(
-              fontSize: 30,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-              letterSpacing: 0.2,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Unlock code generator',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.white.withValues(alpha: 0.92),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoginCard extends StatelessWidget {
-  const _LoginCard({
-    required this.pinController,
-    required this.isLoading,
-    required this.error,
-    required this.onSubmit,
-  });
-
-  final TextEditingController pinController;
-  final bool isLoading;
-  final String? error;
-  final Future<void> Function() onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(maxWidth: 420),
-      padding: const EdgeInsets.fromLTRB(22, 26, 22, 22),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
-        boxShadow: [
-          BoxShadow(
-            color: AdminTheme.primary.withValues(alpha: 0.08),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AdminTheme.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.lock_outline_rounded,
-                  color: AdminTheme.primary,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Secure Login',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AdminTheme.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Enter admin PIN to continue',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AdminTheme.textSecondary,
-                      ),
-                    ),
+          // 1. Celestial Deep Ambient Glow
+          Positioned(
+            top: -100,
+            left: -50,
+            child: Container(
+              width: 320,
+              height: 320,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AdminTheme.gold.withValues(alpha: 0.15),
+                    Colors.transparent,
                   ],
                 ),
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 22),
-          TextField(
-            controller: pinController,
-            keyboardType: TextInputType.number,
-            obscureText: true,
-            maxLength: 12,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(
-              labelText: 'Admin PIN',
-              counterText: '',
-              prefixIcon: Icon(Icons.pin_rounded),
-            ),
-            onSubmitted: (_) => isLoading ? null : onSubmit(),
-          ),
-          if (error != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              error!,
-              style: const TextStyle(
-                color: Colors.red,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-          const SizedBox(height: 20),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [AdminTheme.primaryLight, AdminTheme.primary],
-              ),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: AdminTheme.primary.withValues(alpha: 0.28),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: isLoading ? null : onSubmit,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          Positioned(
+            bottom: -50,
+            right: -50,
+            child: Container(
+              width: 340,
+              height: 340,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AdminTheme.purple.withValues(alpha: 0.12),
+                    Colors.transparent,
+                  ],
                 ),
               ),
-              child: isLoading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: Colors.white,
+            ),
+          ),
+
+          // Hidden real TextField for physical/soft keyboards
+          Opacity(
+            opacity: 0,
+            child: SizedBox(
+              width: 1,
+              height: 1,
+              child: TextField(
+                controller: _pinController,
+                focusNode: _focusNode,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (val) {
+                  setState(() {});
+                  if (val.length == 6) _submit();
+                },
+              ),
+            ),
+          ),
+
+          // Main Interactive Layout
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // 2. Glowing Founder Medallion
+                      ScaleTransition(
+                        scale: _pulseAnimation,
+                        child: Container(
+                          width: 110,
+                          height: 110,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              colors: [AdminTheme.goldLight, AdminTheme.goldDark],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AdminTheme.gold.withValues(alpha: 0.35),
+                                blurRadius: 28,
+                                spreadRadius: 4,
+                              ),
+                            ],
+                          ),
+                          padding: const EdgeInsets.all(4),
+                          child: Container(
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: AdminTheme.surface,
+                            ),
+                            padding: const EdgeInsets.all(4),
+                            child: ClipOval(
+                              child: Image.asset(
+                                AdminAssets.logo,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.auto_awesome,
+                                  color: AdminTheme.gold,
+                                  size: 40,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    )
-                  : const Text('Login'),
+                      const SizedBox(height: 20),
+
+                      // 3. Super Admin Badge & Titles
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AdminTheme.gold.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: AdminTheme.gold.withValues(alpha: 0.35),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.verified_user_rounded, color: AdminTheme.gold, size: 14),
+                            SizedBox(width: 6),
+                            Text(
+                              'SUPER ADMIN VAULT',
+                              style: TextStyle(
+                                color: AdminTheme.goldLight,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'ALP ADMIN SUITE',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.5,
+                          color: AdminTheme.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'அட்சய லக்ன பத்ததி நிர்வாக மையம்',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AdminTheme.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+
+                      // 4. PIN Indicator Dots
+                      GestureDetector(
+                        onTap: () => _focusNode.requestFocus(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: AdminTheme.surfaceElevated,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: _error != null
+                                  ? AdminTheme.error
+                                  : (pinLength > 0
+                                      ? AdminTheme.gold.withValues(alpha: 0.6)
+                                      : AdminTheme.surfaceCardBorder),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: pinLength > 0
+                                    ? AdminTheme.gold.withValues(alpha: 0.1)
+                                    : Colors.black26,
+                                blurRadius: 14,
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: List.generate(6, (index) {
+                              final filled = index < pinLength;
+                              return AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: filled ? 18 : 14,
+                                height: filled ? 18 : 14,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: filled ? AdminTheme.gold : const Color(0xFF22314E),
+                                  boxShadow: filled
+                                      ? [
+                                          BoxShadow(
+                                            color: AdminTheme.gold.withValues(alpha: 0.6),
+                                            blurRadius: 8,
+                                            spreadRadius: 2,
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                              );
+                            }),
+                          ),
+                        ),
+                      ),
+
+                      if (_error != null) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: AdminTheme.errorBg,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AdminTheme.errorBorder),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.error_outline_rounded,
+                                  color: AdminTheme.error, size: 16),
+                              const SizedBox(width: 8),
+                              Text(
+                                _error!,
+                                style: const TextStyle(
+                                  color: AdminTheme.error,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      const SizedBox(height: 28),
+
+                      // 5. Tactile Glass Numeric Keypad (Instant Tap Login)
+                      _GlassNumpad(
+                        onTap: _onKeypadTap,
+                        isLoading: _isLoading,
+                      ),
+
+                      const SizedBox(height: 24),
+                      const Text(
+                        'அங்கீகரிக்கப்பட்ட நிர்வாகிகளுக்கு மட்டுமே • Admin Phones Only',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: AdminTheme.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -319,3 +384,122 @@ class _LoginCard extends StatelessWidget {
     );
   }
 }
+
+class _GlassNumpad extends StatelessWidget {
+  const _GlassNumpad({required this.onTap, required this.isLoading});
+
+  final ValueChanged<String> onTap;
+  final bool isLoading;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = [
+      ['1', '2', '3'],
+      ['4', '5', '6'],
+      ['7', '8', '9'],
+      ['clear', '0', 'enter'],
+    ];
+
+    return Column(
+      children: rows.map((row) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: row.map((key) {
+              if (key == 'enter') {
+                return _KeypadButton(
+                  isSpecial: true,
+                  backgroundColor: AdminTheme.gold,
+                  child: isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: Color(0xFF0F172A),
+                          ),
+                        )
+                      : const Icon(Icons.arrow_forward_rounded,
+                          color: Color(0xFF0F172A), size: 24),
+                  onTap: () => onTap('submit'),
+                );
+              }
+              if (key == 'clear') {
+                return _KeypadButton(
+                  isSpecial: true,
+                  child: const Icon(Icons.backspace_outlined,
+                      color: AdminTheme.textSecondary, size: 20),
+                  onTap: () => onTap('clear'),
+                );
+              }
+              return _KeypadButton(
+                child: Text(
+                  key,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AdminTheme.textPrimary,
+                  ),
+                ),
+                onTap: () => onTap(key),
+              );
+            }).toList(),
+          ),
+        );
+      }).toList(),
+    );
+  }
+}
+
+class _KeypadButton extends StatelessWidget {
+  const _KeypadButton({
+    required this.child,
+    required this.onTap,
+    this.isSpecial = false,
+    this.backgroundColor,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final bool isSpecial;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        splashColor: AdminTheme.gold.withValues(alpha: 0.2),
+        child: Container(
+          width: 72,
+          height: 64,
+          decoration: BoxDecoration(
+            color: backgroundColor ??
+                (isSpecial
+                    ? AdminTheme.surfaceElevated.withValues(alpha: 0.6)
+                    : AdminTheme.surfaceElevated),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: backgroundColor != null
+                  ? Colors.transparent
+                  : AdminTheme.surfaceCardBorder.withValues(alpha: 0.8),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 6,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+

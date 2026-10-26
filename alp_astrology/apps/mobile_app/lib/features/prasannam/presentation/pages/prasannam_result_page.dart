@@ -7,6 +7,7 @@ import '../../../../shared/widgets/alp_form_widgets.dart';
 import '../../../../shared/widgets/alp_gradient_app_bar.dart';
 import '../../../../shared/widgets/alp_responsive_screen.dart';
 import '../../../../shared/widgets/alp_screen_watermark.dart';
+import '../../../../shared/widgets/alp_smooth_tab_switcher.dart';
 import '../../../../shared/widgets/app_language_builder.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
@@ -118,8 +119,8 @@ class _PrasannamResultBody extends StatefulWidget {
 }
 
 class _PrasannamResultBodyState extends State<_PrasannamResultBody>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
+    with TickerProviderStateMixin {
+  late TabController _tabController;
   final _chartsScrollController = ScrollController();
   late DateTime _eventMoment;
 
@@ -321,7 +322,10 @@ class _PrasannamResultBodyState extends State<_PrasannamResultBody>
                         ),
                         const SizedBox(height: 8),
                         Expanded(
-                          child: _tabAt(rightIndex),
+                          child: AlpSmoothTabSwitcher(
+                            currentIndex: rightIndex,
+                            child: _tabAt(rightIndex),
+                          ),
                         ),
                       ],
                     ),

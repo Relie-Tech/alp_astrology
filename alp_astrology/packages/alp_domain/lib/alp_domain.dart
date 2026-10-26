@@ -1,5 +1,5 @@
 /// Public exports for ALP domain models.
-library alp_domain;
+library;
 
 export 'src/models/models.dart';
 

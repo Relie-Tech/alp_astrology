@@ -3,6 +3,8 @@ class DashaDuration {
   const DashaDuration._();
 
   static const double daysPerYear = 365.25;
+  static const double solarYearDays = 365.24219;
+  static const double savanaYearDays = 360.0;
 
   /// Splits [totalDays] into years, months, and days components.
   static ({int years, int months, int days}) decomposeDays(int totalDays) {
@@ -17,8 +19,12 @@ class DashaDuration {
     return (years: yearsPart, months: monthsPart, days: daysPart);
   }
 
-  /// Splits fractional [years] into years, months, and days components.
-  static ({int years, int months, int days}) decomposeYears(double years) {
+  /// Splits fractional [years] into years, months, and days components using [daysPerYear].
+  static ({int years, int months, int days}) decomposeYears(
+    double years, {
+    double daysPerYear = daysPerYear,
+  }) {
     return decomposeDays((years * daysPerYear).round());
   }
 }
+

@@ -206,7 +206,6 @@ class _MetaSection extends StatelessWidget {
     required this.tint,
     required this.accent,
     this.compact = false,
-    this.isLast = false,
   });
 
   final String label;
@@ -215,7 +214,6 @@ class _MetaSection extends StatelessWidget {
   final Color tint;
   final Color accent;
   final bool compact;
-  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
@@ -223,11 +221,9 @@ class _MetaSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: tint,
         border: Border(
-          bottom: isLast
-              ? BorderSide.none
-              : BorderSide(
-                  color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.9),
-                ),
+          bottom: BorderSide(
+            color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.9),
+          ),
         ),
       ),
       child: IntrinsicHeight(
@@ -244,7 +240,7 @@ class _MetaSection extends StatelessWidget {
                   12,
                   compact ? 10 : 12,
                   14,
-                  isLast ? 12 : 10,
+                  10,
                 ),
                 child: Column(
                   children: [

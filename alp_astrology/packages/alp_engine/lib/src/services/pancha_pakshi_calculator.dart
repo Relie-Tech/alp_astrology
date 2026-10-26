@@ -1,4 +1,3 @@
-import '../models/pancha_pakshi_activity.dart';
 import '../models/pancha_pakshi_result.dart';
 import '../models/pancha_pakshi_yama_row.dart';
 import '../models/rise_set_times.dart';

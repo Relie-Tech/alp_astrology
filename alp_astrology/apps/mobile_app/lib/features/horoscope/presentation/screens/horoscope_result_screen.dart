@@ -24,6 +24,7 @@ class HoroscopeChartSection extends StatelessWidget {
     this.showRasiPlanetDegrees = true,
     this.useDesktopRasiChart = false,
     this.showAlpDurationRanges = true,
+    this.showAlpBoundarySection = false,
     this.onDashaTap,
     this.onAlpDashaTap,
     super.key,
@@ -46,6 +47,9 @@ class HoroscopeChartSection extends StatelessWidget {
 
   /// When false (free tier), ALP panel shows nakshatra only — no period dates.
   final bool showAlpDurationRanges;
+
+  /// When false, omits the duplicate boxy ALP period section above the chart.
+  final bool showAlpBoundarySection;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +86,7 @@ class HoroscopeChartSection extends StatelessWidget {
           children: [
             if (hasRasi) ...[
               if (useDesktopRasiChart) ...[
-                if (showAlpProgressUi)
+                if (showAlpProgressUi && showAlpBoundarySection)
                   HoroscopeAlpBoundarySection(
                     result: result,
                     birthDetails: birthDetails!,
@@ -115,7 +119,7 @@ class HoroscopeChartSection extends StatelessWidget {
                   ),
                 ],
               ] else ...[
-                if (showAlpProgressUi)
+                if (showAlpProgressUi && showAlpBoundarySection) ...[
                   HoroscopeAlpBoundarySection(
                     result: result,
                     birthDetails: birthDetails!,
@@ -123,7 +127,8 @@ class HoroscopeChartSection extends StatelessWidget {
                     isEnglish: isEnglish,
                     showDurationRanges: showAlpDurationRanges,
                   ),
-                if (showAlpProgressUi) const SizedBox(height: 8),
+                  const SizedBox(height: 8),
+                ],
                 _SouthIndianChartCard(
                   title: isEnglish ? 'Rasi Chart' : 'ராசி சக்கரம்',
                   chartData: ChartDataMapper.fromHoroscopeResult(

@@ -147,4 +147,21 @@ class BirthDetails {
       dashaReferenceDate: dashaReferenceDate,
     );
   }
+
+  /// Canonical demo chart (Thiruvarur reference chart) for free trial exploration.
+  static BirthDetails demoThiruvarur() {
+    return BirthDetails(
+      clientId: 'alp_demo_thiruvarur',
+      name: 'மாதிரி ஜாதகம் (Demo Chart)',
+      gender: ClientGender.male,
+      dateOfBirth: DateTime(1985, 5, 15),
+      timeOfBirth: DateTime(1985, 5, 15, 5, 45, 0),
+      country: 'India',
+      state: 'Tamil Nadu',
+      city: 'Thiruvarur',
+      latitude: 10.77,
+      longitude: 79.63,
+      timezone: 'Asia/Kolkata',
+    );
+  }
 }
