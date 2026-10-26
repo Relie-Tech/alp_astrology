@@ -8,12 +8,15 @@ final ValueNotifier<bool> keepScreenOnNotifier = ValueNotifier<bool>(false);
 
 const _languageKey = 'app_language_code';
 const _keepScreenOnKey = 'keep_screen_on';
-
 Future<void> loadAppPreferences() async {
   final prefs = await SharedPreferences.getInstance();
   appLanguageNotifier.value = prefs.getString(_languageKey) ?? 'ta';
   keepScreenOnNotifier.value = prefs.getBool(_keepScreenOnKey) ?? false;
-  await WakelockPlus.toggle(enable: keepScreenOnNotifier.value);
+  try {
+    await WakelockPlus.toggle(enable: keepScreenOnNotifier.value);
+  } catch (e) {
+    debugPrint('[Wakelock] toggle skipped during early init: $e');
+  }
 }
 
 Future<void> setAppLanguage(String languageCode) async {

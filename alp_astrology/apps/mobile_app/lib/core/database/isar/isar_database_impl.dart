@@ -19,6 +19,11 @@ class IsarDatabaseImpl implements IsarDatabase {
 
   @override
   Future<Isar> open() async {
+    final existing = Isar.getInstance('alp_astrology');
+    if (existing != null && existing.isOpen) {
+      _instance = existing;
+      return _instance!;
+    }
     if (_instance != null && _instance!.isOpen) {
       return _instance!;
     }

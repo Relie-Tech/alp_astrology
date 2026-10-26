@@ -104,7 +104,11 @@ Future<List<Override>> createIsarProviderOverrides() async {
   
   final database = IsarDatabaseImpl();
   if (!kIsWeb) {
-    await database.open();
+    try {
+      await database.open();
+    } catch (e, stack) {
+      debugPrint('[IsarInit] Warning opening DB: $e\n$stack');
+    }
   }
   return <Override>[
     isarDatabaseProvider.overrideWithValue(database),

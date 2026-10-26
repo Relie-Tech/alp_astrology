@@ -15,18 +15,55 @@ import 'features/settings/presentation/controllers/app_language_controller.dart'
 Future<void> runAlpMobileApp() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('[FlutterError] ${details.exception}');
+  };
 
-  AppBootstrap.configureDependencies();
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('[FirebaseInit] Handled initialization: $e');
+  }
 
-  await initializeDateFormatting('ta');
+  try {
+    AppBootstrap.configureDependencies();
+  } catch (e) {
+    debugPrint('[Bootstrap] configureDependencies warning: $e');
+  }
 
-  final overrides = await createIsarProviderOverrides();
-  await loadAppPreferences();
-  await loadAppLicense();
-  await loadCalculationPreferences();
+  try {
+    await initializeDateFormatting('ta');
+  } catch (e) {
+    debugPrint('[DateFormatting] Warning: $e');
+  }
+
+  List<Override> overrides = const <Override>[];
+  try {
+    overrides = await createIsarProviderOverrides();
+  } catch (e, stack) {
+    debugPrint('[IsarInit] Critical DB error: $e\n$stack');
+  }
+
+  try {
+    await loadAppPreferences();
+  } catch (e) {
+    debugPrint('[AppPreferences] Warning: $e');
+  }
+
+  try {
+    await loadAppLicense();
+  } catch (e) {
+    debugPrint('[AppLicense] Warning: $e');
+  }
+
+  try {
+    await loadCalculationPreferences();
+  } catch (e) {
+    debugPrint('[CalculationPreferences] Warning: $e');
+  }
 
   runApp(
     ProviderScope(

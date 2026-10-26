@@ -1507,16 +1507,19 @@ class _InstantCheckoutCard extends StatelessWidget {
             children: [
               const Icon(Icons.lock_rounded, size: 12, color: Color(0xFF64748B)),
               const SizedBox(width: 4),
-              Text(
-                isEnglish
-                    ? '100% Secure • Supports GPay, PhonePe, Paytm, BHIM & Cards'
-                    : '100% பாதுகாப்பானது • GPay, PhonePe, Paytm, BHIM & Cards',
-                style: AlpTypography.forLanguage(
-                  isEnglish: isEnglish,
-                  textStyle: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF64748B),
-                    fontWeight: FontWeight.w500,
+              Flexible(
+                child: Text(
+                  isEnglish
+                      ? '100% Secure • Supports GPay, PhonePe, Paytm, BHIM & Cards'
+                      : '100% பாதுகாப்பானது • GPay, PhonePe, Paytm, BHIM & Cards',
+                  textAlign: TextAlign.center,
+                  style: AlpTypography.forLanguage(
+                    isEnglish: isEnglish,
+                    textStyle: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF64748B),
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),

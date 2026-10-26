@@ -15,7 +15,7 @@ extension GetClientCollectionCollection on Isar {
 
 const ClientCollectionSchema = CollectionSchema(
   name: r'ClientCollection',
-  id: -1,
+  id: 3,
   properties: {
     r'birthPlace': PropertySchema(
       id: 0,

@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/providers/isar_providers.dart';
+import '../../../../core/sync/cloud_sync_service.dart';
 import '../../../../shared/assets/alp_assets.dart';
 import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../shared/utils/pwa_install_helper.dart';
+import 'alp_cloud_account_dialog.dart';
 import 'alp_home_layout.dart';
 
 
@@ -183,7 +187,73 @@ class AlpHomeHeader extends StatelessWidget {
                       ),
                     ),
                   ),
+                )
+              else if (!kIsWeb)
+                const Positioned(
+                  top: 8,
+                  right: 14,
+                  child: AlpCloudSyncHeaderAction(),
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact header button for cloud backup & account dialog on mobile devices.
+class AlpCloudSyncHeaderAction extends ConsumerWidget {
+  const AlpCloudSyncHeaderAction({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final clientDataSource = ref.watch(clientLocalDataSourceProvider);
+    final isarDb = kIsWeb ? null : ref.watch(isarDatabaseProvider);
+    final syncService = CloudSyncService(isarDb, clientDataSource: clientDataSource);
+    final isAuth = syncService.isAuthenticated;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          AlpCloudAccountDialog.show(
+            context: context,
+            syncService: syncService,
+            onSyncRequested: () async {
+              await syncService.syncBidirectional();
+            },
+            onStateChanged: () {},
+          );
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isAuth ? const Color(0xFF86EFAC) : Colors.white.withValues(alpha: 0.7),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                isAuth ? Icons.account_circle : Icons.cloud_outlined,
+                color: isAuth ? const Color(0xFF86EFAC) : Colors.white,
+                size: 16,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                isAuth ? 'Cloud' : 'Backup',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                ),
+              ),
             ],
           ),
         ),

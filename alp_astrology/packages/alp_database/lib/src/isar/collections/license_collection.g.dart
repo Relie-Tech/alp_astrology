@@ -15,7 +15,7 @@ extension GetLicenseCollectionCollection on Isar {
 
 const LicenseCollectionSchema = CollectionSchema(
   name: r'LicenseCollection',
-  id: -2,
+  id: 4,
   properties: {
     r'deviceFingerprint': PropertySchema(
       id: 0,

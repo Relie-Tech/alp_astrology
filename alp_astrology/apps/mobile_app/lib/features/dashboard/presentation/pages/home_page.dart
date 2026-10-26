@@ -82,6 +82,20 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (item.routeId == 'prasannam') {
+      if (!isPaid) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PaidFeatureGatePage(
+              titleEnglish: item.titleEnglish,
+              titleTamil: item.titleTamil,
+            ),
+          ),
+        );
+        if (mounted) {
+          setState(() => _selectedMenuId = null);
+        }
+        return;
+      }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => const PrasannamFormPage(),
@@ -110,20 +124,6 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (item.routeId == 'panchangam') {
-      if (!isPaid) {
-        await Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => PaidFeatureGatePage(
-              titleEnglish: item.titleEnglish,
-              titleTamil: item.titleTamil,
-            ),
-          ),
-        );
-        if (mounted) {
-          setState(() => _selectedMenuId = null);
-        }
-        return;
-      }
       if (widget.onNavigateToTab != null) {
         widget.onNavigateToTab!(3);
       } else {
@@ -331,19 +331,13 @@ class _HomePageState extends State<HomePage> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                                    child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        Expanded(
-                                          child: AlpHomeWelcome(isEnglish: isEnglish),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        const AlpCloudSyncCard(compact: true),
-                                      ],
+                                    padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 4.0, bottom: 2.0),
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      child: AlpHomeWelcome(isEnglish: isEnglish),
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 2),
                                   AlpHomeMenuGrid(
                                     items: kAlpHomeMenuItems,
                                     selectedId: _selectedMenuId,

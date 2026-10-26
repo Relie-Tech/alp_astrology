@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/services/app_update_service.dart';
 import '../../../../shared/layout/alp_breakpoints.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../settings/presentation/controllers/app_language_controller.dart';
@@ -22,6 +23,16 @@ class MainDashboardPage extends ConsumerStatefulWidget {
 }
 
 class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
+  DateTime? _lastBackPressed;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppUpdateService.checkForUpdate();
+    });
+  }
+
   void _onNavigate(int index) {
     ref.read(dashboardTabProvider.notifier).state = index;
   }
@@ -68,13 +79,52 @@ class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
       );
     }
 
-    // Mobile/Tablet View (Floating Center-Action Bottom Navigation)
-    return Scaffold(
-      body: bodyContent,
-      bottomNavigationBar: _AlpCenterActionBottomBar(
-        selectedIndex: selectedIndex,
-        onTap: _onNavigate,
-        isEnglish: isEnglish,
+    // Mobile/Tablet View (Floating Center-Action Bottom Navigation with PopScope)
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+
+        // If user is on an inner tab, navigate back to Home tab first
+        if (selectedIndex != 0) {
+          _onNavigate(0);
+          return;
+        }
+
+        // If already on Home tab, require a second back press within 2 seconds to exit
+        final now = DateTime.now();
+        if (_lastBackPressed == null ||
+            now.difference(_lastBackPressed!) > const Duration(seconds: 2)) {
+          _lastBackPressed = now;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                isEnglish
+                    ? 'Press back again to exit'
+                    : 'வெளியேற மீண்டும் அழுத்தவும்',
+                textAlign: TextAlign.center,
+              ),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              margin: const EdgeInsets.only(bottom: 80, left: 40, right: 40),
+            ),
+          );
+          return;
+        }
+
+        // Second press -> cleanly exit app
+        SystemNavigator.pop();
+      },
+      child: Scaffold(
+        body: bodyContent,
+        bottomNavigationBar: _AlpCenterActionBottomBar(
+          selectedIndex: selectedIndex,
+          onTap: _onNavigate,
+          isEnglish: isEnglish,
+        ),
       ),
     );
   }

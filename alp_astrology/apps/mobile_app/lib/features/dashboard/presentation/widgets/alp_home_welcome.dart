@@ -23,6 +23,8 @@ class AlpHomeWelcome extends StatelessWidget {
     return Text(
       isEnglish ? 'Akshaya Lagna Paddhati' : 'அட்சய லக்ன பத்ததி',
       textAlign: TextAlign.left,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: titleStyle,
     );
   }
