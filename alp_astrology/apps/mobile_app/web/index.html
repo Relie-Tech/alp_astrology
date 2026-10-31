@@ -10,11 +10,13 @@
 
   <!-- Mobile & PWA viewport with iPhone notch/safe-area support -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF9F6">
+  <meta name="color-scheme" content="light">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ALP Astrology">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
@@ -33,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- World-Class Luxury Splash & Loading Styles -->
+  <!-- World-Class Mobile-Identical Cream & Gold Splash Styles -->
   <style>
     * {
       box-sizing: border-box;
@@ -41,202 +43,137 @@
       padding: 0;
     }
 
-    body {
-      background-color: #FAF8F5;
+    html, body {
+      background-color: #FAF9F6 !important;
+      color: #1E2129;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
       overflow: hidden;
-      font-family: 'Mukta Malar', 'Noto Sans Tamil', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Mukta Malar', 'Noto Sans Tamil', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
-    #alp-luxury-loader {
+    /* Prevent ANY black flicker or unpainted canvas background during Flutter startup */
+    flutter-view, flt-glass-pane, flt-scene-host, canvas {
+      background-color: #FAF9F6 !important;
+    }
+
+    #alp-splash-loader {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 99999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 38%, #260c3b 0%, #120224 60%, #07000e 100%);
-      color: #ffffff;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      background-color: #FAF9F6;
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
       user-select: none;
       -webkit-user-select: none;
+      pointer-events: auto;
     }
 
-    #alp-luxury-loader.fade-out {
+    #alp-splash-loader.fade-out {
       opacity: 0;
-      transform: scale(1.03);
+      transform: scale(1.02);
       pointer-events: none;
     }
 
-    .alp-emblem-wrap {
-      position: relative;
-      width: 140px;
-      height: 140px;
+    /* Exact replica of Flutter SplashPage circular container */
+    .alp-splash-card {
+      width: clamp(140px, 44vw, 175px);
+      height: clamp(140px, 44vw, 175px);
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      border: 2.5px solid #E2B057;
+      box-shadow: 0 6px 28px rgba(180, 83, 9, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 24px;
+      padding: 7%;
+      margin-bottom: 28px;
+      animation: alpSubtlePulse 3s ease-in-out infinite;
     }
 
-    /* Outer rotating golden astrology ring with 12 rasi notches */
-    .alp-chakra-ring {
-      position: absolute;
-      inset: 0;
-      border: 2px dashed rgba(255, 215, 0, 0.45);
-      border-radius: 50%;
-      animation: alpSpin 18s linear infinite;
-      box-shadow: 0 0 25px rgba(255, 179, 0, 0.2), inset 0 0 25px rgba(255, 179, 0, 0.1);
-    }
-
-    /* Inner counter-rotating subtle glow ring */
-    .alp-inner-ring {
-      position: absolute;
-      inset: 14px;
-      border: 1.5px solid rgba(255, 223, 128, 0.25);
-      border-top-color: #ffd700;
-      border-bottom-color: #ff9100;
-      border-radius: 50%;
-      animation: alpReverseSpin 8s ease-in-out infinite;
-    }
-
-    /* Central Golden Sun & Ascendant Emblem with official ALP logo */
-    .alp-core-orb {
-      width: 90px;
-      height: 90px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 2.5px solid #ffd700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 30px rgba(255, 215, 0, 0.45), 0 4px 15px rgba(0, 0, 0, 0.2);
-      animation: alpPulse 2.8s ease-in-out infinite;
-      overflow: hidden;
-      padding: 6px;
-    }
-
-    .alp-logo-preloader-img {
+    .alp-splash-logo {
       width: 100%;
       height: 100%;
       object-fit: contain;
       border-radius: 50%;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+      display: block;
     }
 
-    /* Brand Typography */
-    .alp-title {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      background: linear-gradient(135deg, #ffffff 30%, #ffecb3 70%, #ffd54f 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
-      text-align: center;
-      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
-    }
-
-    .alp-subtitle {
-      font-size: 13px;
+    /* Exact replica of Flutter SplashPage title */
+    .alp-splash-title {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-size: 20px;
       font-weight: 700;
-      letter-spacing: 2.5px;
-      color: #ffd54f;
-      text-transform: uppercase;
-      margin-bottom: 8px;
+      letter-spacing: 0.6px;
+      color: #A67512;
       text-align: center;
-      opacity: 0.9;
+      margin-bottom: 16px;
+      padding: 0 16px;
+      line-height: 1.3;
     }
 
-    .alp-tagline {
-      font-size: 11.5px;
-      font-weight: 500;
-      letter-spacing: 0.8px;
-      color: rgba(255, 255, 255, 0.6);
-      margin-bottom: 32px;
-      text-align: center;
-    }
-
-    /* Sleek Gold Gradient Progress Bar */
-    .alp-progress-container {
-      width: 220px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.08);
+    /* Minimal refined gold loading indicator */
+    .alp-splash-progress {
+      width: 150px;
+      height: 3px;
+      background: rgba(166, 117, 18, 0.12);
       border-radius: 999px;
       overflow: hidden;
       position: relative;
-      margin-bottom: 14px;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
     }
 
-    .alp-progress-bar {
+    .alp-splash-progress-bar {
       position: absolute;
       top: 0;
-      left: 0;
       bottom: 0;
-      width: 50%;
-      background: linear-gradient(90deg, #ff9100, #ffd700, #ffecb3);
+      width: 45%;
+      background: linear-gradient(90deg, #FDB937, #E05615);
       border-radius: 999px;
-      animation: alpProgress 1.8s ease-in-out infinite;
-      box-shadow: 0 0 12px #ffd700;
+      animation: alpProgressSlide 1.6s ease-in-out infinite;
     }
 
-    .alp-status-text {
-      font-size: 12px;
-      font-weight: 600;
-      color: rgba(255, 235, 179, 0.85);
-      letter-spacing: 0.4px;
-      text-align: center;
-      min-height: 18px;
-      animation: alpBlink 2.2s ease-in-out infinite;
+    @keyframes alpSubtlePulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 6px 28px rgba(180, 83, 9, 0.22);
+      }
+      50% {
+        transform: scale(1.025);
+        box-shadow: 0 8px 32px rgba(180, 83, 9, 0.28);
+      }
     }
 
-    /* Keyframe Animations */
-    @keyframes alpSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    @keyframes alpReverseSpin {
-      0% { transform: rotate(0deg) scale(0.96); }
-      50% { transform: rotate(-180deg) scale(1.04); }
-      100% { transform: rotate(-360deg) scale(0.96); }
-    }
-
-    @keyframes alpPulse {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 35px rgba(255, 160, 0, 0.55); }
-      50% { transform: scale(1.06); box-shadow: 0 0 50px rgba(255, 215, 0, 0.75); }
-    }
-
-    @keyframes alpProgress {
-      0% { left: -50%; width: 40%; }
-      50% { left: 25%; width: 60%; }
-      100% { left: 100%; width: 40%; }
-    }
-
-    @keyframes alpBlink {
-      0%, 100% { opacity: 0.7; }
-      50% { opacity: 1; }
+    @keyframes alpProgressSlide {
+      0% { left: -45%; width: 35%; }
+      50% { left: 30%; width: 50%; }
+      100% { left: 100%; width: 35%; }
     }
   </style>
 </head>
 <body>
-  <!-- 🌟 World-Class Zero-Delay Luxury Preloader -->
-  <div id="alp-luxury-loader">
-    <div class="alp-emblem-wrap">
-      <div class="alp-chakra-ring"></div>
-      <div class="alp-inner-ring"></div>
-      <div class="alp-core-orb">
-        <!-- Official ALP Celestial Logo Emblem -->
-        <img src="icons/Icon-192.png" alt="ALP Astrology Logo" class="alp-logo-preloader-img" onerror="this.onerror=null;this.src='favicon.png';" />
-      </div>
+  <!-- 🌟 World-Class Zero-Delay Splash matching Mobile App (Ivory & Gold) -->
+  <div id="alp-splash-loader">
+    <div class="alp-splash-card">
+      <img
+        src="alp_logo.png"
+        alt="ALP Astrology Logo"
+        class="alp-splash-logo"
+        onerror="this.onerror=null;this.src='icons/Icon-192.png';"
+      />
     </div>
-
-    <h1 class="alp-title">அட்சய லக்ன பத்ததி</h1>
-    <div class="alp-subtitle">AKSHAYA LAGNA PADDHATI</div>
-    <div class="alp-progress-container">
-      <div class="alp-progress-bar"></div>
+    <div class="alp-splash-title">Akshaya Lagna Paddhati</div>
+    <div class="alp-splash-progress">
+      <div class="alp-splash-progress-bar"></div>
     </div>
-    <div class="alp-status-text" id="alp-status-text">செயலி தயாராகிறது...</div>
   </div>
 
   <!-- PWA Install Prompt Listener & Bootstrap Scripts -->
@@ -281,16 +218,16 @@
       }
     };
 
-    // 3. Smoothly dismiss luxury preloader once Flutter renders its first frame or after fallback timeout
+    // 3. Smoothly dismiss splash preloader once Flutter renders its first frame
     function dismissAlpLoader() {
-      var loader = document.getElementById('alp-luxury-loader');
+      var loader = document.getElementById('alp-splash-loader') || document.getElementById('alp-luxury-loader');
       if (loader && !loader.classList.contains('fade-out')) {
         loader.classList.add('fade-out');
         setTimeout(function() {
           if (loader && loader.parentNode) {
             loader.parentNode.removeChild(loader);
           }
-        }, 500);
+        }, 480);
       }
     }
 
@@ -298,12 +235,26 @@
     window.addEventListener('flutter_initialized', dismissAlpLoader);
     window.dismissAlpLoader = dismissAlpLoader;
 
-    // Hard fallback safety timeout: ALWAYS dismiss the loader after 1.8 seconds max so it never hangs
-    setTimeout(dismissAlpLoader, 1800);
+    // MutationObserver: As soon as Flutter engine attaches the view, dismiss smoothly after first frame
+    try {
+      var flutterViewObserver = new MutationObserver(function() {
+        var fv = document.querySelector('flutter-view, flt-glass-pane');
+        if (fv) {
+          requestAnimationFrame(function() {
+            setTimeout(dismissAlpLoader, 120);
+          });
+          flutterViewObserver.disconnect();
+        }
+      });
+      flutterViewObserver.observe(document.documentElement, { childList: true, subtree: true });
+    } catch (_) {}
+
+    // Hard fallback safety timeout: Dismiss only after 15 seconds if engine fails to fire events
+    setTimeout(dismissAlpLoader, 15000);
 
     // Also allow user to click/tap anywhere to dismiss immediately
     window.addEventListener('DOMContentLoaded', function() {
-      var loader = document.getElementById('alp-luxury-loader');
+      var loader = document.getElementById('alp-splash-loader') || document.getElementById('alp-luxury-loader');
       if (loader) {
         loader.addEventListener('click', dismissAlpLoader);
       }

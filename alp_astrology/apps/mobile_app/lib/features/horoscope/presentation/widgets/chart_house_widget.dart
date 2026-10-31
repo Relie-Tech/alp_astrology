@@ -39,7 +39,7 @@ class ChartHouseWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDesktop = displayStyle == ChartDisplayStyle.desktopCompact;
-    final borderWidth = isDesktop ? 1.6 : 1.3;
+    final borderWidth = isDesktop ? 2.0 : 1.6;
     final Color cellBorderColor;
     final Color cellFill;
     if (house.highlightRed) {
@@ -53,7 +53,7 @@ class ChartHouseWidget extends StatelessWidget {
       cellBorderColor = AlpBrandColors.soonyaRasiBorder;
       cellFill = AlpBrandColors.soonyaRasiFill;
     } else {
-      cellBorderColor = AlpBrandColors.homeGold.withValues(alpha: 0.45);
+      cellBorderColor = const Color(0xFF6B4226);
       cellFill = isDesktop
           ? Colors.white
           : const Color(0xFFFDFBF7);
@@ -82,28 +82,10 @@ class ChartHouseWidget extends StatelessWidget {
             border: Border.all(color: cellBorderColor, width: borderWidth),
           ),
           child: Padding(
-            padding: EdgeInsets.fromLTRB(4, isDesktop ? 8 : 6, 4, 4),
+            padding: EdgeInsets.all(isDesktop ? 6 : 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!isDesktop) ...[
-                  Text(
-                    AstrologyDisplayMapper.sign(
-                      house.signName,
-                      isEnglish: !useTamil,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AlpBrandColors.homeGold.withValues(alpha: 0.9),
-                      fontSize: 10.5,
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                ],
                 Expanded(
                   child: !hasPlanets
                       ? const SizedBox.shrink()

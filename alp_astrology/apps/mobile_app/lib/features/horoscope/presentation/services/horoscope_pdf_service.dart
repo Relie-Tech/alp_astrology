@@ -2,19 +2,23 @@ import 'dart:typed_data';
 
 import '../../engine/models/planet_position_calculation_result.dart' show PlanetPosition;
 import 'package:alp_engine/alp_engine.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/material.dart' show BuildContext;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
+import '../../../client_management/domain/entities/client.dart';
 import '../../domain/entities/birth_details.dart';
 import '../../domain/entities/horoscope_result.dart';
 import '../../engine/utils/nakshatra_lord.dart';
 import '../../engine/utils/zodiac_sign.dart';
+import '../mappers/astrology_display_mapper.dart';
 import '../mappers/chart_data_mapper.dart';
 import '../models/chart_data.dart';
 import '../models/chart_house.dart';
+import '../widgets/alp_consultation_sheet.dart';
 
 /// High-Definition A4 PDF Generation and Printing Service for ALP Astrology.
 ///
@@ -43,9 +47,60 @@ abstract final class HoroscopePdfService {
     required bool isEnglish,
     required bool showRasiPlanetDegrees,
     required bool showAlpDurationRanges,
+    BuildContext? context,
   }) async {
+    // 1. First attempt: High-definition off-screen widget rasterization.
+    // Uses Flutter's native Skia/Impeller HarfBuzz text shaping engine, ensuring
+    // 100% correct glyph shaping for Tamil vowels, pulli marks, and ligatures
+    // without any broken characters ("udayidhu").
+    if (context != null && context.mounted) {
+      try {
+        final capturedBytes = await AlpConsultationSheet.captureSheetImage(
+          context: context,
+          result: result,
+          birthDetails: birthDetails,
+          eventMoment: eventMoment,
+          isEnglish: isEnglish,
+          showRasiPlanetDegrees: showRasiPlanetDegrees,
+          showAlpDurationRanges: showAlpDurationRanges,
+        );
+
+        if (capturedBytes != null && capturedBytes.isNotEmpty) {
+          final pdf = pw.Document(
+            title: isEnglish
+                ? 'ALP Astrology Report - ${birthDetails.name}'
+                : 'ALP ஜாதக அறிக்கை - ${birthDetails.name}',
+            author: 'Dr. S. Pothuvudaimoorthy (ALP Astrology)',
+            creator: 'ALP Astrology Studio',
+            subject: 'Akshaya Lagna Paddathi Astrological Consultation Chart',
+          );
+
+          final img = pw.MemoryImage(capturedBytes);
+          pdf.addPage(
+            pw.Page(
+              pageFormat: PdfPageFormat.a4,
+              margin: pw.EdgeInsets.zero,
+              build: (pw.Context ctx) {
+                return pw.FullPage(
+                  ignoreMargins: true,
+                  child: pw.Image(img, fit: pw.BoxFit.contain),
+                );
+              },
+            ),
+          );
+
+          return await pdf.save();
+        }
+      } catch (e) {
+        debugPrint('Fallback to vector PDF generation: $e');
+      }
+    }
+
+    // 2. Fallback: Vector PDF generation
     final pdf = pw.Document(
-      title: 'ALP Astrology Report - ${birthDetails.name}',
+      title: isEnglish
+          ? 'ALP Astrology Report - ${birthDetails.name}'
+          : 'ALP ஜாதக அறிக்கை - ${birthDetails.name}',
       author: 'Dr. S. Pothuvudaimoorthy (ALP Astrology)',
       creator: 'ALP Astrology Studio',
       subject: 'Akshaya Lagna Paddathi Astrological Consultation Chart',
@@ -134,7 +189,7 @@ abstract final class HoroscopePdfService {
                 crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                 children: [
                   // HEADER BANNER
-                  _buildHeaderBanner(logoImage, font, fontBold, eventMoment),
+                  _buildHeaderBanner(logoImage, font, fontBold, eventMoment, isEnglish),
                   pw.SizedBox(height: 8),
 
                   // CLIENT & METADATA BAR
@@ -147,6 +202,7 @@ abstract final class HoroscopePdfService {
                     alpNakPada: alpNak.pada,
                     font: font,
                     fontBold: fontBold,
+                    isEnglish: isEnglish,
                   ),
                   pw.SizedBox(height: 10),
 
@@ -164,6 +220,7 @@ abstract final class HoroscopePdfService {
                     ageDays: ageDays,
                     font: font,
                     fontBold: fontBold,
+                    isEnglish: isEnglish,
                   ),
                   pw.SizedBox(height: 10),
 
@@ -220,6 +277,7 @@ abstract final class HoroscopePdfService {
       isEnglish: isEnglish,
       showRasiPlanetDegrees: showRasiPlanetDegrees,
       showAlpDurationRanges: showAlpDurationRanges,
+      context: context,
     );
 
     final safeName = birthDetails.name
@@ -250,6 +308,7 @@ abstract final class HoroscopePdfService {
       isEnglish: isEnglish,
       showRasiPlanetDegrees: showRasiPlanetDegrees,
       showAlpDurationRanges: showAlpDurationRanges,
+      context: context,
     );
 
     final safeName = birthDetails.name
@@ -272,6 +331,7 @@ abstract final class HoroscopePdfService {
     pw.Font font,
     pw.Font fontBold,
     DateTime eventMoment,
+    bool isEnglish,
   ) {
     return pw.Container(
       padding: const pw.EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -296,7 +356,7 @@ abstract final class HoroscopePdfService {
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.Text(
-                    'ALP ASTROLOGY',
+                    isEnglish ? 'ALP ASTROLOGY' : 'அட்சய லக்ன பத்ததி (ALP)',
                     style: pw.TextStyle(
                       font: fontBold,
                       fontSize: 14,
@@ -306,7 +366,9 @@ abstract final class HoroscopePdfService {
                   ),
                   pw.SizedBox(height: 1),
                   pw.Text(
-                    'Akshaya Lagna Paddhati • Scientific Precision Astrological System',
+                    isEnglish
+                        ? 'Akshaya Lagna Paddhati • Scientific Precision Astrological System'
+                        : 'அட்சய லக்ன பத்ததி • அதிநவீன அறிவியல் ஜோதிட முறை',
                     style: pw.TextStyle(
                       font: font,
                       fontSize: 7.5,
@@ -314,7 +376,9 @@ abstract final class HoroscopePdfService {
                     ),
                   ),
                   pw.Text(
-                    'Founder: Dr. S. Pothuvudaimoorthy • Certified Consultation Horoscope',
+                    isEnglish
+                        ? 'Founder: Dr. S. Pothuvudaimoorthy • Certified Consultation Horoscope'
+                        : 'நிறுவனர்: முனைவர் S. பொதுவுடைமூர்த்தி • அங்கீகரிக்கப்பட்ட ஜாதக அறிக்கை',
                     style: pw.TextStyle(
                       font: font,
                       fontSize: 6.5,
@@ -335,7 +399,7 @@ abstract final class HoroscopePdfService {
                   borderRadius: pw.BorderRadius.all(pw.Radius.circular(3)),
                 ),
                 child: pw.Text(
-                  'OFFICIAL CHART',
+                  isEnglish ? 'OFFICIAL CHART' : 'அங்கீகரிக்கப்பட்ட ஜாதகம்',
                   style: pw.TextStyle(
                     font: fontBold,
                     fontSize: 7,
@@ -345,7 +409,7 @@ abstract final class HoroscopePdfService {
               ),
               pw.SizedBox(height: 3),
               pw.Text(
-                'Date: ${_formatDate(eventMoment)}',
+                '${isEnglish ? "Date" : "நாள்"}: ${_formatDate(eventMoment)}',
                 style: pw.TextStyle(
                   font: font,
                   fontSize: 7,
@@ -368,7 +432,31 @@ abstract final class HoroscopePdfService {
     required int alpNakPada,
     required pw.Font font,
     required pw.Font fontBold,
+    required bool isEnglish,
   }) {
+    final genderText = isEnglish
+        ? '(${birthDetails.gender.name.toUpperCase()})'
+        : (birthDetails.gender == ClientGender.female ? '(பெண்)' : '(ஆண்)');
+
+    final janmaLagnaText = isEnglish
+        ? '${result.lagnam} (${result.ascendantDegree?.toStringAsFixed(1) ?? '—'}°)'
+        : '${AstrologyDisplayMapper.sign(result.lagnam, isEnglish: false)} (${result.ascendantDegree?.toStringAsFixed(1) ?? '—'}°)';
+
+    final janmaStarText = isEnglish
+        ? result.nakshatraLabel
+        : AstrologyDisplayMapper.nakshatraWithPada(
+            englishName: result.nakshatraResult.name,
+            pada: result.nakshatraResult.pada,
+            isEnglish: false,
+          );
+
+    final currentAlpSign = isEnglish
+        ? alpSignName
+        : AstrologyDisplayMapper.sign(alpSignName, isEnglish: false);
+    final currentAlpStar = isEnglish
+        ? alpNakName
+        : AstrologyDisplayMapper.nakshatra(alpNakName, isEnglish: false);
+
     return pw.Container(
       padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: pw.BoxDecoration(
@@ -385,7 +473,7 @@ abstract final class HoroscopePdfService {
               pw.Row(
                 children: [
                   pw.Text(
-                    'Name: ',
+                    isEnglish ? 'Name: ' : 'பெயர்: ',
                     style: pw.TextStyle(font: font, fontSize: 8, color: _cMutedText),
                   ),
                   pw.Text(
@@ -394,7 +482,7 @@ abstract final class HoroscopePdfService {
                   ),
                   pw.SizedBox(width: 8),
                   pw.Text(
-                    '(${birthDetails.gender.name.toUpperCase()})',
+                    genderText,
                     style: pw.TextStyle(font: font, fontSize: 7.5, color: _cMutedText),
                   ),
                 ],
@@ -403,7 +491,7 @@ abstract final class HoroscopePdfService {
               pw.Row(
                 children: [
                   pw.Text(
-                    'Birth: ',
+                    isEnglish ? 'Birth: ' : 'பிறப்பு: ',
                     style: pw.TextStyle(font: font, fontSize: 7.5, color: _cMutedText),
                   ),
                   pw.Text(
@@ -412,7 +500,7 @@ abstract final class HoroscopePdfService {
                   ),
                   pw.SizedBox(width: 6),
                   pw.Text(
-                    '• Place: ${birthDetails.city}, ${birthDetails.state}',
+                    '• ${isEnglish ? "Place" : "பிறந்த ஊர்"}: ${birthDetails.city}, ${birthDetails.state}',
                     style: pw.TextStyle(font: font, fontSize: 7.5, color: _cDarkText),
                   ),
                 ],
@@ -425,20 +513,20 @@ abstract final class HoroscopePdfService {
               pw.Row(
                 children: [
                   pw.Text(
-                    'Janma Lagna: ',
+                    isEnglish ? 'Janma Lagna: ' : 'ஜென்ம லக்னம்: ',
                     style: pw.TextStyle(font: font, fontSize: 7.5, color: _cMutedText),
                   ),
                   pw.Text(
-                    '${result.lagnam} (${result.ascendantDegree?.toStringAsFixed(1) ?? '—'}°)',
+                    janmaLagnaText,
                     style: pw.TextStyle(font: fontBold, fontSize: 8, color: _cGoldText),
                   ),
                   pw.SizedBox(width: 8),
                   pw.Text(
-                    'Janma Star: ',
+                    isEnglish ? 'Janma Star: ' : 'ஜென்ம நட்சத்திரம்: ',
                     style: pw.TextStyle(font: font, fontSize: 7.5, color: _cMutedText),
                   ),
                   pw.Text(
-                    result.nakshatraLabel,
+                    janmaStarText,
                     style: pw.TextStyle(font: fontBold, fontSize: 8, color: _cDarkText),
                   ),
                 ],
@@ -447,11 +535,11 @@ abstract final class HoroscopePdfService {
               pw.Row(
                 children: [
                   pw.Text(
-                    'Current ALP Lagna: ',
+                    isEnglish ? 'Current ALP Lagna: ' : 'நடப்பு ALP லக்னம்: ',
                     style: pw.TextStyle(font: font, fontSize: 7.5, color: _cMutedText),
                   ),
                   pw.Text(
-                    '$alpSignName (${alpDeg.toStringAsFixed(1)}°) • $alpNakName Pada $alpNakPada',
+                    '$currentAlpSign (${alpDeg.toStringAsFixed(1)}°) • $currentAlpStar ${isEnglish ? "Pada" : "பாதம்"} $alpNakPada',
                     style: pw.TextStyle(font: fontBold, fontSize: 8, color: _cViolet),
                   ),
                 ],
@@ -476,6 +564,7 @@ abstract final class HoroscopePdfService {
     required int ageDays,
     required pw.Font font,
     required pw.Font fontBold,
+    required bool isEnglish,
   }) {
     const double houseHeight = 62;
 
@@ -488,10 +577,10 @@ abstract final class HoroscopePdfService {
           // Row 0: Meena, Mesha, Vrishabha, Mithuna
           pw.Row(
             children: [
-              _buildHouseCell(chartData.houseAt(0, 0), houseHeight, font, fontBold),
-              _buildHouseCell(chartData.houseAt(0, 1), houseHeight, font, fontBold),
-              _buildHouseCell(chartData.houseAt(0, 2), houseHeight, font, fontBold),
-              _buildHouseCell(chartData.houseAt(0, 3), houseHeight, font, fontBold),
+              _buildHouseCell(chartData.houseAt(0, 0), houseHeight, font, fontBold, isEnglish: isEnglish),
+              _buildHouseCell(chartData.houseAt(0, 1), houseHeight, font, fontBold, isEnglish: isEnglish),
+              _buildHouseCell(chartData.houseAt(0, 2), houseHeight, font, fontBold, isEnglish: isEnglish),
+              _buildHouseCell(chartData.houseAt(0, 3), houseHeight, font, fontBold, isEnglish: isEnglish),
             ],
           ),
 
@@ -503,8 +592,8 @@ abstract final class HoroscopePdfService {
                 flex: 1,
                 child: pw.Column(
                   children: [
-                    _buildHouseCell(chartData.houseAt(1, 0), houseHeight, font, fontBold, expanded: false),
-                    _buildHouseCell(chartData.houseAt(2, 0), houseHeight, font, fontBold, expanded: false),
+                    _buildHouseCell(chartData.houseAt(1, 0), houseHeight, font, fontBold, isEnglish: isEnglish, expanded: false),
+                    _buildHouseCell(chartData.houseAt(2, 0), houseHeight, font, fontBold, isEnglish: isEnglish, expanded: false),
                   ],
                 ),
               ),
@@ -524,6 +613,7 @@ abstract final class HoroscopePdfService {
                   height: houseHeight * 2,
                   font: font,
                   fontBold: fontBold,
+                  isEnglish: isEnglish,
                 ),
               ),
               // Right Column (flex 1)
@@ -531,8 +621,8 @@ abstract final class HoroscopePdfService {
                 flex: 1,
                 child: pw.Column(
                   children: [
-                    _buildHouseCell(chartData.houseAt(1, 3), houseHeight, font, fontBold, expanded: false),
-                    _buildHouseCell(chartData.houseAt(2, 3), houseHeight, font, fontBold, expanded: false),
+                    _buildHouseCell(chartData.houseAt(1, 3), houseHeight, font, fontBold, isEnglish: isEnglish, expanded: false),
+                    _buildHouseCell(chartData.houseAt(2, 3), houseHeight, font, fontBold, isEnglish: isEnglish, expanded: false),
                   ],
                 ),
               ),
@@ -542,10 +632,10 @@ abstract final class HoroscopePdfService {
           // Row 3: Dhanu, Vrischika, Tula, Kanya
           pw.Row(
             children: [
-              _buildHouseCell(chartData.houseAt(3, 0), houseHeight, font, fontBold),
-              _buildHouseCell(chartData.houseAt(3, 1), houseHeight, font, fontBold),
-              _buildHouseCell(chartData.houseAt(3, 2), houseHeight, font, fontBold),
-              _buildHouseCell(chartData.houseAt(3, 3), houseHeight, font, fontBold),
+              _buildHouseCell(chartData.houseAt(3, 0), houseHeight, font, fontBold, isEnglish: isEnglish),
+              _buildHouseCell(chartData.houseAt(3, 1), houseHeight, font, fontBold, isEnglish: isEnglish),
+              _buildHouseCell(chartData.houseAt(3, 2), houseHeight, font, fontBold, isEnglish: isEnglish),
+              _buildHouseCell(chartData.houseAt(3, 3), houseHeight, font, fontBold, isEnglish: isEnglish),
             ],
           ),
         ],
@@ -558,6 +648,7 @@ abstract final class HoroscopePdfService {
     double height,
     pw.Font font,
     pw.Font fontBold, {
+    required bool isEnglish,
     bool expanded = true,
   }) {
     if (house == null) {
@@ -575,6 +666,10 @@ abstract final class HoroscopePdfService {
       bgColor = _cSoonya;
     }
 
+    final signLabel = isEnglish
+        ? house.signName.toUpperCase()
+        : AstrologyDisplayMapper.sign(house.signName, isEnglish: false);
+
     final cellWidget = pw.Container(
       height: height,
       padding: const pw.EdgeInsets.all(3),
@@ -590,7 +685,7 @@ abstract final class HoroscopePdfService {
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
               pw.Text(
-                house.signName.toUpperCase(),
+                signLabel,
                 style: pw.TextStyle(
                   font: fontBold,
                   fontSize: 6.5,
@@ -605,13 +700,13 @@ abstract final class HoroscopePdfService {
                     borderRadius: pw.BorderRadius.all(pw.Radius.circular(2)),
                   ),
                   child: pw.Text(
-                    'LAGNA',
+                    isEnglish ? 'LAGNA' : 'லக்னம்',
                     style: pw.TextStyle(font: fontBold, fontSize: 5, color: PdfColors.white),
                   ),
                 ),
               if (isSoonya && !isLagna)
                 pw.Text(
-                  'Soonya',
+                  isEnglish ? 'Soonya' : 'சூன்யம்',
                   style: pw.TextStyle(font: font, fontSize: 5.5, color: _cMutedText),
                 ),
             ],
@@ -647,8 +742,12 @@ abstract final class HoroscopePdfService {
                   );
                 }
 
+                final pLabel = isEnglish
+                    ? planet.englishAbbreviation
+                    : _tamilCompactPlanet(planet.name);
+
                 return pw.Text(
-                  '${planet.englishAbbreviation} $degStr$retroStr',
+                  '$pLabel $degStr$retroStr',
                   style: pw.TextStyle(
                     font: fontBold,
                     fontSize: 7,
@@ -678,7 +777,18 @@ abstract final class HoroscopePdfService {
     required double height,
     required pw.Font font,
     required pw.Font fontBold,
+    required bool isEnglish,
   }) {
+    final curAlpSign = isEnglish
+        ? alpSignName
+        : AstrologyDisplayMapper.sign(alpSignName, isEnglish: false);
+    final curAlpStar = isEnglish
+        ? alpNakName
+        : AstrologyDisplayMapper.nakshatra(alpNakName, isEnglish: false);
+    final curDasha = isEnglish
+        ? '${result.currentMahadashaLord} MD / ${result.currentAntardashaLabel}'
+        : '${AstrologyDisplayMapper.planet(result.currentMahadashaLord, isEnglish: false)} தசா / ${_tamilDashaLabel(result.currentAntardashaLabel)}';
+
     return pw.Container(
       height: height,
       padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -691,7 +801,7 @@ abstract final class HoroscopePdfService {
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
           pw.Text(
-            'AKSHAYA LAGNA PADDATHI',
+            isEnglish ? 'AKSHAYA LAGNA PADDATHI' : 'அட்சய லக்ன பத்ததி',
             style: pw.TextStyle(
               font: fontBold,
               fontSize: 10,
@@ -700,7 +810,9 @@ abstract final class HoroscopePdfService {
             ),
           ),
           pw.Text(
-            'SOUTH INDIAN RASI CHART (D1)',
+            isEnglish
+                ? 'SOUTH INDIAN RASI CHART (D1)'
+                : 'தென்னிந்திய ராசிச் சக்கரம் (D1)',
             style: pw.TextStyle(
               font: fontBold,
               fontSize: 7.5,
@@ -712,22 +824,24 @@ abstract final class HoroscopePdfService {
           pw.SizedBox(height: 5),
 
           pw.Text(
-            'Age at Consultation: $ageYears Yrs, $ageMonths Mos, $ageDays Days',
+            isEnglish
+                ? 'Age at Consultation: $ageYears Yrs, $ageMonths Mos, $ageDays Days'
+                : 'ஆலோசனை வயது: $ageYears வருடம், $ageMonths மாதம், $ageDays நாள்',
             style: pw.TextStyle(font: fontBold, fontSize: 7.5, color: _cDarkText),
           ),
           pw.SizedBox(height: 2),
           pw.Text(
-            'Active ALP Lagna: $alpSignName (${alpDeg.toStringAsFixed(2)}°)',
+            '${isEnglish ? "Active ALP Lagna: " : "நடப்பு ALP லக்னம்: "}$curAlpSign (${alpDeg.toStringAsFixed(2)}°)',
             style: pw.TextStyle(font: fontBold, fontSize: 8, color: _cViolet),
           ),
           pw.SizedBox(height: 2),
           pw.Text(
-            'ALP Star: $alpNakName (Pada $alpNakPada) • True Node Lahiri',
+            '${isEnglish ? "ALP Star: " : "ALP நட்சத்திரம்: "}$curAlpStar (${isEnglish ? "Pada" : "பாதம்"} $alpNakPada) • True Node ${isEnglish ? "Lahiri" : "லஹிரி"}',
             style: pw.TextStyle(font: font, fontSize: 7, color: _cMutedText),
           ),
           pw.SizedBox(height: 3),
           pw.Text(
-            'Running Dasha: ${result.currentMahadashaLord} MD / ${result.currentAntardashaLabel}',
+            '${isEnglish ? "Running Dasha: " : "நடப்பு தசா: "}$curDasha',
             style: pw.TextStyle(font: font, fontSize: 7, color: _cDarkText),
           ),
         ],
@@ -762,10 +876,14 @@ abstract final class HoroscopePdfService {
     final entries = <_GrahaCoordEntry>[
       _GrahaCoordEntry(
         name: isEnglish ? 'Lagna' : 'லக்னம்',
-        sign: lagnaSign,
+        sign: isEnglish ? lagnaSign : AstrologyDisplayMapper.sign(lagnaSign, isEnglish: false),
         dms: _formatDms(lagnaDegInSign),
-        nakshatra: '${lagnaNak.name}-${lagnaNak.pada}',
-        starLord: lagnaStarLord,
+        nakshatra: isEnglish
+            ? '${lagnaNak.name}-${lagnaNak.pada}'
+            : '${AstrologyDisplayMapper.nakshatra(lagnaNak.name, isEnglish: false)}-${lagnaNak.pada}',
+        starLord: isEnglish
+            ? lagnaStarLord
+            : AstrologyDisplayMapper.planet(lagnaStarLord, isEnglish: false),
         isRetrograde: false,
         isLagna: true,
       ),
@@ -803,10 +921,16 @@ abstract final class HoroscopePdfService {
       entries.add(
         _GrahaCoordEntry(
           name: isEnglish ? match.planetName : _tamilPlanetName(match.planetName),
-          sign: match.signName,
+          sign: isEnglish
+              ? match.signName
+              : AstrologyDisplayMapper.sign(match.signName, isEnglish: false),
           dms: _formatDms(pDegInSign),
-          nakshatra: '${pNak.name}-${pNak.pada}',
-          starLord: pStarLord,
+          nakshatra: isEnglish
+              ? '${pNak.name}-${pNak.pada}'
+              : '${AstrologyDisplayMapper.nakshatra(pNak.name, isEnglish: false)}-${pNak.pada}',
+          starLord: isEnglish
+              ? pStarLord
+              : AstrologyDisplayMapper.planet(pStarLord, isEnglish: false),
           isRetrograde: match.isRetrograde,
           isLagna: false,
         ),
@@ -836,7 +960,9 @@ abstract final class HoroscopePdfService {
                 style: pw.TextStyle(font: fontBold, fontSize: 8.5, color: _cPurple),
               ),
               pw.Text(
-                'Ayanamsa: Lahiri (Chitra Paksha)',
+                isEnglish
+                    ? 'Ayanamsa: Lahiri (Chitra Paksha)'
+                    : 'அயனாம்சம்: லஹிரி (சித்ர பக்ஷம்)',
                 style: pw.TextStyle(font: font, fontSize: 7, color: _cMutedText),
               ),
             ],
@@ -975,6 +1101,49 @@ abstract final class HoroscopePdfService {
     }
   }
 
+  static String _tamilCompactPlanet(String english) {
+    switch (english.toLowerCase()) {
+      case 'sun':
+        return 'சூ';
+      case 'moon':
+        return 'சந்';
+      case 'mars':
+        return 'செவ்';
+      case 'mercury':
+        return 'புத';
+      case 'jupiter':
+        return 'குரு';
+      case 'venus':
+        return 'சுக்';
+      case 'saturn':
+        return 'சனி';
+      case 'rahu':
+        return 'ரா';
+      case 'ketu':
+        return 'கே';
+      case 'lagna':
+        return 'லக்';
+      case 'alp':
+        return 'ALP';
+      default:
+        return english;
+    }
+  }
+
+  static String _tamilDashaLabel(String english) {
+    final parts = english.split('/');
+    final mapped = parts.map((p) => _tamilPlanetName(p.trim())).toList();
+    return mapped.join('/');
+  }
+
+  static String _tamilDashaBalance(String english) {
+    var str = english;
+    str = str.replaceAll('years', 'வருடங்கள்').replaceAll('year', 'வருடம்');
+    str = str.replaceAll('months', 'மாதங்கள்').replaceAll('month', 'மாதம்');
+    str = str.replaceAll('days', 'நாட்கள்').replaceAll('day', 'நாள்');
+    return str;
+  }
+
   // =========================================================================
   // CONSULTATION & RUNNING DASHA SUMMARY BLOCK
   // =========================================================================
@@ -989,6 +1158,19 @@ abstract final class HoroscopePdfService {
     required pw.Font fontBold,
     required bool isEnglish,
   }) {
+    final curAlpSign = isEnglish
+        ? alpSignName
+        : AstrologyDisplayMapper.sign(alpSignName, isEnglish: false);
+    final curAlpStar = isEnglish
+        ? alpNakName
+        : AstrologyDisplayMapper.nakshatra(alpNakName, isEnglish: false);
+    final curDasha = isEnglish
+        ? '${result.currentMahadashaLord} Mahadasha • ${result.currentAntardashaLabel}'
+        : '${AstrologyDisplayMapper.planet(result.currentMahadashaLord, isEnglish: false)} மகா தசா • ${_tamilDashaLabel(result.currentAntardashaLabel)}';
+    final balRem = isEnglish
+        ? result.dashaBalanceRemainingLabel
+        : _tamilDashaBalance(result.dashaBalanceRemainingLabel);
+
     return pw.Container(
       padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: pw.BoxDecoration(
@@ -1011,17 +1193,17 @@ abstract final class HoroscopePdfService {
                 ),
                 pw.SizedBox(height: 3),
                 pw.Text(
-                  'Active ALP Lagna: $alpSignName (${alpDeg.toStringAsFixed(2)}°) • $alpNakName (Pada $alpNakPada)',
+                  '${isEnglish ? "Active ALP Lagna: " : "நடப்பு ALP லக்னம்: "}$curAlpSign (${alpDeg.toStringAsFixed(2)}°) • $curAlpStar (${isEnglish ? "Pada" : "பாதம்"} $alpNakPada)',
                   style: pw.TextStyle(font: fontBold, fontSize: 7, color: _cViolet),
                 ),
                 pw.SizedBox(height: 2),
                 pw.Text(
-                  'Running Dasha: ${result.currentMahadashaLord} Mahadasha • ${result.currentAntardashaLabel}',
+                  '${isEnglish ? "Running Dasha: " : "நடப்பு தசா: "}$curDasha',
                   style: pw.TextStyle(font: font, fontSize: 7, color: _cDarkText),
                 ),
                 pw.SizedBox(height: 2),
                 pw.Text(
-                  'Balance Remaining: ${result.dashaBalanceRemainingLabel}',
+                  '${isEnglish ? "Balance Remaining: " : "மீதமுள்ள காலம்: "}$balRem',
                   style: pw.TextStyle(font: font, fontSize: 7, color: _cMutedText),
                 ),
               ],

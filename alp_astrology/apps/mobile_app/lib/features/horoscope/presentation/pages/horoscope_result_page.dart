@@ -26,8 +26,10 @@ import '../screens/horoscope_rule_charts_tab.dart';
 import '../screens/horoscope_ab_tab.dart';
 import '../screens/horoscope_arp_tab.dart';
 import '../screens/horoscope_notes_tab.dart';
+import '../screens/horoscope_gochara_tab.dart';
 import '../services/horoscope_share_service.dart';
 import '../services/horoscope_pdf_service.dart';
+import '../../../settings/presentation/controllers/app_language_controller.dart';
 import '../widgets/horoscope_charts_summary_strip.dart';
 import '../widgets/horoscope_alp_navigation_strip.dart';
 import '../widgets/horoscope_result_toolbar.dart';
@@ -219,9 +221,9 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   HoroscopeResult? _cachedEventResult;
 
   static const _freeMobileTabCount = 3;
-  static const _paidMobileTabCount = 7;
+  static const _paidMobileTabCount = 8;
   static const _freeStudioTabCount = 2;
-  static const _paidStudioTabCount = 6;
+  static const _paidStudioTabCount = 7;
   static const _contentDebounceDuration = Duration(milliseconds: 120);
 
   int get _tabCount {
@@ -356,7 +358,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
 
   Future<void> shareKundaliReport() async {
     final result = _cachedEventResult ?? widget.result;
-    final isEn = widget.isEnglish;
+    final isEn = appLanguageNotifier.value == 'en';
 
     await showModalBottomSheet<void>(
       context: context,
@@ -434,7 +436,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                     result: result,
                     birthDetails: widget.birthDetails,
                     eventMoment: _contentEventMoment.value,
-                    isEnglish: widget.isEnglish,
+                    isEnglish: isEn,
                     showRasiPlanetDegrees: widget.isPaid,
                     showAlpDurationRanges: widget.isPaid,
                   );
@@ -473,7 +475,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                     result: result,
                     birthDetails: widget.birthDetails,
                     eventMoment: _contentEventMoment.value,
-                    isEnglish: widget.isEnglish,
+                    isEnglish: isEn,
                     showRasiPlanetDegrees: widget.isPaid,
                     showAlpDurationRanges: widget.isPaid,
                   );
@@ -489,12 +491,13 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
 
   Future<void> printKundaliReport() async {
     final result = _cachedEventResult ?? widget.result;
+    final isEn = appLanguageNotifier.value == 'en';
     await HoroscopePdfService.printKundaliReport(
       context: context,
       result: result,
       birthDetails: widget.birthDetails,
       eventMoment: _contentEventMoment.value,
-      isEnglish: widget.isEnglish,
+      isEnglish: isEn,
       showRasiPlanetDegrees: widget.isPaid,
       showAlpDurationRanges: widget.isPaid,
     );
@@ -572,12 +575,18 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
           showPlanetDegrees: true,
         );
       case 5:
-        return HoroscopeRuleChartsTab(
+        return HoroscopeGocharaTab(
           result: result,
           birthDetails: widget.birthDetails,
           eventMoment: eventMoment,
         );
       case 6:
+        return HoroscopeRuleChartsTab(
+          result: result,
+          birthDetails: widget.birthDetails,
+          eventMoment: eventMoment,
+        );
+      case 7:
         return HoroscopeNotesTab(
           birthDetails: widget.birthDetails,
           isEnglish: isEnglish,
@@ -633,12 +642,18 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
           showPlanetDegrees: true,
         );
       case 4:
-        return HoroscopeRuleChartsTab(
+        return HoroscopeGocharaTab(
           result: result,
           birthDetails: widget.birthDetails,
           eventMoment: eventMoment,
         );
       case 5:
+        return HoroscopeRuleChartsTab(
+          result: result,
+          birthDetails: widget.birthDetails,
+          eventMoment: eventMoment,
+        );
+      case 6:
         return HoroscopeNotesTab(
           birthDetails: widget.birthDetails,
           isEnglish: isEnglish,
@@ -681,6 +696,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
         Tab(text: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
         if (isPaid) const Tab(text: 'AB'),
         if (isPaid) const Tab(text: 'ARP'),
+        if (isPaid) Tab(text: isEnglish ? 'Transit' : 'கோட்சாரம்'),
         if (isPaid) Tab(text: isEnglish ? 'Rules' : 'விதிகள்'),
         if (isPaid) Tab(text: isEnglish ? 'Notes' : 'குறிப்பு'),
       ];
@@ -691,6 +707,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
         Tab(text: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
         if (isPaid) const Tab(text: 'AB'),
         if (isPaid) const Tab(text: 'ARP'),
+        if (isPaid) Tab(text: isEnglish ? 'Transit' : 'கோட்சாரம்'),
         if (isPaid) Tab(text: isEnglish ? 'Rules' : 'விதிகள்'),
         if (isPaid) Tab(text: isEnglish ? 'Notes' : 'குறிப்பு'),
       ];

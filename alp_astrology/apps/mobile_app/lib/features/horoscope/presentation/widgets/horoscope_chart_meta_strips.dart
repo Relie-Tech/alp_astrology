@@ -147,7 +147,7 @@ class _TappableMetaSection extends StatelessWidget {
                       label,
                       textAlign: TextAlign.center,
                       style: bodyFont.copyWith(
-                        fontSize: 11.5,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.45,
                         color: Colors.white,
@@ -165,7 +165,7 @@ class _TappableMetaSection extends StatelessWidget {
                       const SizedBox(width: 6),
                       Icon(
                         Icons.touch_app_outlined,
-                        size: 13,
+                        size: 15,
                         color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ],
@@ -176,8 +176,8 @@ class _TappableMetaSection extends StatelessWidget {
                   value,
                   textAlign: TextAlign.center,
                   style: bodyFont.copyWith(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 15.0,
+                    fontWeight: FontWeight.w800,
                     color: Colors.white,
                     height: 1.35,
                     shadows: const [
@@ -248,7 +248,7 @@ class _MetaSection extends StatelessWidget {
                       label,
                       textAlign: TextAlign.center,
                       style: bodyFont.copyWith(
-                        fontSize: 11,
+                        fontSize: 13.0,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.35,
                         color: accent,
@@ -260,8 +260,8 @@ class _MetaSection extends StatelessWidget {
                       value,
                       textAlign: TextAlign.center,
                       style: bodyFont.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
                         color: AlpBrandColors.textPrimary,
                         height: 1.35,
                       ),

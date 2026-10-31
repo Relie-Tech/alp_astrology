@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:alp_licensing/alp_licensing.dart';
 
 import '../../data/local_license_store.dart';
-
 import '../../domain/license_unlock_service.dart';
 
 /// Whether the app is running in paid (unlocked) mode.
@@ -38,23 +37,26 @@ Future<void> loadAppLicense() async {
   final record = await service.loadActiveRecord();
 
   activeLicenseNotifier.value = record;
-
   isPaidVersionNotifier.value = record != null;
   appLicenseTierNotifier.value = _tierFromRecord(record);
+
+  // Background check: verifies this device is still the actively registered device
+  if (record != null) {
+    service.verifyDeviceBindingInBackground(record).then((isValid) {
+      if (!isValid) {
+        activeLicenseNotifier.value = null;
+        isPaidVersionNotifier.value = false;
+        appLicenseTierNotifier.value = AppLicenseTier.free;
+      }
+    }).catchError((_) {});
+  }
 }
 
-
-
 /// Verifies and persists a pasted unlock code.
-///
-/// Reuses the cached [LicenseUnlockService] from [loadAppLicense] (or opens
-/// a fresh one if this is the first call) so that [SharedPreferences.getInstance]
-/// is not called concurrently, which can cause an indefinite hang on web.
 Future<LicenseUnlockResult> activateUnlockCode({
   required String unlockCode,
   String? expectedEmail,
 }) async {
-  // Reuse cached service; open lazily if not yet initialised.
   final service = _cachedService ??= await LicenseUnlockService.open();
 
   final result = await service.activateUnlockCode(
@@ -71,10 +73,17 @@ Future<LicenseUnlockResult> activateUnlockCode({
   return result;
 }
 
-
+/// Deactivates this device so user can transfer their license to another phone.
+Future<bool> deactivateCurrentDeviceLicense() async {
+  final service = _cachedService ??= await LicenseUnlockService.open();
+  final success = await service.deactivateCurrentDevice();
+  activeLicenseNotifier.value = null;
+  isPaidVersionNotifier.value = false;
+  appLicenseTierNotifier.value = AppLicenseTier.free;
+  return success;
+}
 
 /// Persists paid unlock state after successful license verification.
-
 @Deprecated('Use activateUnlockCode instead')
 Future<void> setPaidVersionUnlocked(bool unlocked) async {
   if (unlocked) {
@@ -115,4 +124,3 @@ AppLicenseTier _tierFromRecord(LicenseRecord? record) {
   }
   return record == null ? AppLicenseTier.free : AppLicenseTier.advanced;
 }
-

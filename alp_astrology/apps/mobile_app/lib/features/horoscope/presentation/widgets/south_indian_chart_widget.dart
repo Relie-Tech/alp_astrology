@@ -53,11 +53,12 @@ class SouthIndianChartWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDesktop = displayStyle == ChartDisplayStyle.desktopCompact;
-    final outerBorderWidth = isDesktop ? 2.0 : 1.6;
-    final innerBorderWidth = isDesktop ? 2.0 : 1.6;
-    final frameRadius = isDesktop ? 10.0 : 8.0;
-    final frameBorderColor = AlpBrandColors.homeGoldBorder.withValues(alpha: 0.95);
-    final gridBorderColor = AlpBrandColors.homeGold.withValues(alpha: 0.55);
+    final outerBorderWidth = isDesktop ? 2.2 : 2.0;
+    final innerBorderWidth = isDesktop ? 2.0 : 1.8;
+    final frameRadius = isDesktop ? 8.0 : 6.0;
+    // Crisp, darker prominent border for sharp visibility during screen sharing & video
+    const frameBorderColor = Color(0xFF5C3818);
+    const gridBorderColor = Color(0xFF6B4226);
 
     return LayoutBuilder(
       builder: (context, constraints) {

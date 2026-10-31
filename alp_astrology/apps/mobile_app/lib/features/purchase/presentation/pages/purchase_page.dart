@@ -109,23 +109,37 @@ class _PurchasePageState extends State<PurchasePage> {
       } else if (result is LicenseUnlockFailure) {
         debugPrint('[PurchasePage] Unlock FAILURE message: ${result.message}');
         final String tamilError;
+        final String englishError;
         final msg = result.message.toLowerCase();
-        if (msg.contains('format')) {
+        if (msg.contains('சாதன') || msg.contains('device')) {
+          tamilError = 'இந்த கணக்கு ஏற்கெனவே மற்றொரு சாதனத்தில் பயன்பாட்டில் உள்ளது. சாதனத்தை மாற்ற Admin-ஐத் தொடர்பு கொள்ளவும்.';
+          englishError = 'This license is already active on another device. Please contact Admin to switch devices.';
+        } else if (msg.contains('இணைய') || msg.contains('internet')) {
+          tamilError = 'சாதனத்தை பதிவு செய்ய ஒருமுறை இணைய இணைப்பு (Internet) தேவை. இணைப்பைச் சரிபார்க்கவும்.';
+          englishError = 'Internet connection is required once to verify and register your device.';
+        } else if (msg.contains('format')) {
           tamilError = 'Unlock குறியீட்டின் வடிவம் தவறானது (முழு குறியீடும் ALP1. அல்லது ALP2. உடன் தொடங்க வேண்டும்).';
+          englishError = result.message;
         } else if (msg.contains('email') || msg.contains('match')) {
           tamilError = 'இந்த Unlock குறியீடு கொடுக்கப்பட்டுள்ள மின்னஞ்சலுக்கு பொருந்தவில்லை.';
+          englishError = result.message;
         } else if (msg.contains('expired')) {
           tamilError = 'Unlock குறியீடு காலாவதியானது.';
+          englishError = result.message;
         } else if (msg.contains('signature')) {
           tamilError = 'Unlock குறியீட்டின் கையொப்பம் தவறானது அல்லது எழுத்துப் பிழை உள்ளது.';
+          englishError = result.message;
         } else {
-          tamilError = 'Unlock தோல்வி: ${result.message}';
+          tamilError = result.message.contains(RegExp(r'[\u0B80-\u0BFF]'))
+              ? result.message
+              : 'Unlock தோல்வி: ${result.message}';
+          englishError = result.message;
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              isEnglish ? result.message : tamilError,
+              isEnglish ? englishError : tamilError,
               style: AlpTypography.forLanguage(isEnglish: isEnglish),
             ),
             backgroundColor: Colors.red.shade700,
@@ -277,6 +291,13 @@ class _PurchasePageState extends State<PurchasePage> {
             child: ListView(
               padding: AlpResponsive.pagePadding(context).copyWith(top: 12),
               children: [
+              ValueListenableBuilder<bool>(
+                valueListenable: isPaidVersionNotifier,
+                builder: (context, isPaid, _) {
+                  if (!isPaid) return const SizedBox.shrink();
+                  return _ActiveLicenseCard(isEnglish: isEnglish);
+                },
+              ),
               _PlanSelector(
                 isEnglish: isEnglish,
                 selectedPlan: _selectedPlan,
@@ -1715,4 +1736,160 @@ class _InstantPaymentSheet extends StatelessWidget {
     );
   }
 }
+
+class _ActiveLicenseCard extends StatelessWidget {
+  const _ActiveLicenseCard({required this.isEnglish});
+  final bool isEnglish;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<LicenseRecord?>(
+      valueListenable: activeLicenseNotifier,
+      builder: (context, record, _) {
+        if (record == null) return const SizedBox.shrink();
+
+        return Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: const Color(0xFF16A34A).withValues(alpha: 0.4),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.verified_rounded,
+                    color: Color(0xFF16A34A),
+                    size: 22,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      isEnglish
+                          ? 'Active Premium License'
+                          : 'இயக்கத்தில் உள்ள பிரீமியம் உரிமம்',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDCFCE7),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      isEnglish ? '1 Device Active' : '1 சாதனம் மட்டும்',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF15803D),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                '${isEnglish ? "Plan" : "திட்டம்"}: ${record.planName} • ${isEnglish ? "Expiry" : "காலாவதி"}: ${record.expiresAt.day}-${record.expiresAt.month}-${record.expiresAt.year}',
+                style: const TextStyle(fontSize: 13, color: Color(0xFF475569)),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.shield_outlined,
+                      size: 18,
+                      color: Color(0xFFD97706),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        isEnglish
+                            ? 'To transfer license to a new phone, contact Admin.'
+                            : 'புதிய போனுக்கு மாற்ற Admin-ஐத் தொடர்பு கொள்ளவும்.',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    InkWell(
+                      onTap: () async {
+                        final phone = PurchasePaymentDetails.phoneSecondary;
+                        final uri = Uri.parse(
+                          'https://wa.me/$phone?text=Hello Admin, I want to transfer my ALP Astrology license (${record.planName}) to a new phone.',
+                        );
+                        if (await canLaunchUrl(uri)) {
+                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF25D366),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.chat_bubble_outline_rounded,
+                              size: 13,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              isEnglish ? 'Admin' : 'வாட்ஸ்அப்',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 

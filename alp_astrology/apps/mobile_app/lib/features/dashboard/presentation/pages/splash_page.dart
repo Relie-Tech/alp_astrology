@@ -27,7 +27,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
       ref.read(locationStartupProvider);
     });
     final delay = kIsWeb
-        ? const Duration(milliseconds: 300)
+        ? const Duration(milliseconds: 1600)
         : const Duration(milliseconds: 2200);
     Future<void>.delayed(delay, _goHome);
   }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:alp_licensing/alp_licensing.dart';
 
 import '../data/local_license_store.dart';
+import 'license_device_binding_service.dart';
 
 /// Result of attempting to activate a pasted unlock code.
 sealed class LicenseUnlockResult {}
@@ -18,20 +19,32 @@ class LicenseUnlockFailure extends LicenseUnlockResult {
   final String message;
 }
 
-/// Verifies unlock codes and persists active licenses locally.
+/// Verifies unlock codes and persists active licenses locally,
+/// enforcing the 1-device policy via [LicenseDeviceBindingService].
 class LicenseUnlockService {
-  LicenseUnlockService(this._store);
+  LicenseUnlockService(
+    this._store, {
+    LicenseDeviceBindingService? deviceBindingService,
+  }) : _deviceBindingService =
+            deviceBindingService ?? LicenseDeviceBindingService();
 
   final LocalLicenseStore _store;
+  final LicenseDeviceBindingService _deviceBindingService;
 
-  static Future<LicenseUnlockService> open() async {
+  static Future<LicenseUnlockService> open({
+    LicenseDeviceBindingService? deviceBindingService,
+  }) async {
     final store = await LocalLicenseStore.open();
-    return LicenseUnlockService(store);
+    return LicenseUnlockService(
+      store,
+      deviceBindingService: deviceBindingService,
+    );
   }
 
   Future<LicenseUnlockResult> activateUnlockCode({
     required String unlockCode,
     String? expectedEmail,
+    bool skipDeviceBinding = false,
   }) async {
     try {
       debugPrint('[LicenseUnlockService] Starting unlock code activation...');
@@ -52,6 +65,37 @@ class LicenseUnlockService {
       debugPrint('[LicenseUnlockService] Retrieving device fingerprint...');
       final fingerprint = await _store.deviceFingerprint();
       debugPrint('[LicenseUnlockService] Device fingerprint: $fingerprint');
+
+      // 1-Device Cloud Binding Check
+      if (!skipDeviceBinding) {
+        final bindResult = await _deviceBindingService.registerOrVerifyDevice(
+          email: token.email,
+          deviceId: fingerprint,
+          planName: token.productCode,
+          expiresAt: token.expiresAt,
+        );
+
+        if (bindResult is DeviceBindingConflict) {
+          debugPrint('[LicenseUnlockService] Device binding conflict! Registered to another device.');
+          return LicenseUnlockFailure(
+            'இந்த கணக்கு ஏற்கெனவே மற்றொரு சாதனத்தில் பயன்பாட்டில் உள்ளது. சாதனத்தை மாற்ற Admin-ஐத் தொடர்பு கொள்ளவும்.',
+          );
+        }
+
+        if (bindResult is DeviceBindingNetworkRequired) {
+          debugPrint('[LicenseUnlockService] Device binding network required.');
+          return LicenseUnlockFailure(
+            'சாதனத்தை பதிவு செய்ய ஒருமுறை இணைய இணைப்பு (Internet) தேவை. இணைப்பைச் சரிபார்க்கவும்.',
+          );
+        }
+
+        if (bindResult is DeviceBindingFailure) {
+          debugPrint('[LicenseUnlockService] Device binding failure: ${bindResult.message}');
+          return LicenseUnlockFailure(
+            'சாதன சரிபார்ப்பு தோல்வி: ${bindResult.message}',
+          );
+        }
+      }
 
       final activatedAt = DateTime.now().toUtc();
       final record = LicenseRecord(
@@ -109,6 +153,42 @@ class LicenseUnlockService {
       await _store.clear();
       return null;
     }
+  }
+
+  /// Background verification: returns `false` if this device was unlinked or transferred to another device.
+  Future<bool> verifyDeviceBindingInBackground(LicenseRecord record) async {
+    try {
+      final email = record.licenseId.split(':').last;
+      final fingerprint = await _store.deviceFingerprint();
+      final isValid = await _deviceBindingService.isDeviceActive(
+        email: email,
+        deviceId: fingerprint,
+      );
+      if (!isValid) {
+        debugPrint(
+          '[LicenseUnlockService] License transferred to another device. Revoking local activation.',
+        );
+        await _store.clear();
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  /// Deactivates this device so the user can transfer their license to another phone.
+  Future<bool> deactivateCurrentDevice() async {
+    final record = _store.readStoredRecord();
+    if (record == null) return true;
+    final email = record.licenseId.split(':').last;
+    final fingerprint = await _store.deviceFingerprint();
+    final success = await _deviceBindingService.deactivateDevice(
+      email: email,
+      deviceId: fingerprint,
+    );
+    await _store.clear();
+    return success;
   }
 
   Future<void> clearLicense() => _store.clear();

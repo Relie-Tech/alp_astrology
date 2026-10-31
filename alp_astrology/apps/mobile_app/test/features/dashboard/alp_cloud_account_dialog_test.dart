@@ -45,8 +45,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify elements
-    expect(find.text('கிளவுட் கணக்கில் இணையுங்கள்'), findsOneWidget);
-    expect(find.text('Google மூலம் உள்நுழைக'), findsOneWidget);
+    expect(find.text('Google கணக்கு & பேக்கப்'), findsOneWidget);
+    expect(find.text('Gmail / Google மூலம் உள்நுழைக'), findsOneWidget);
     expect(find.text('அல்லது மின்னஞ்சல் மூலம்'), findsOneWidget);
     expect(find.text('உள்நுழைக'), findsWidgets);
     expect(find.text('புதிய கணக்கு'), findsOneWidget);

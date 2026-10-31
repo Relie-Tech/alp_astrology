@@ -45,7 +45,7 @@ class ChartPlanetWidget extends StatelessWidget {
     }
 
     final baseFontSize =
-        useTamil ? (isDesktop ? 13.0 : 12.0) : (isDesktop ? 13.5 : 13.0);
+        useTamil ? (isDesktop ? 15.5 : 14.0) : (isDesktop ? 16.0 : 14.5);
 
     final Color textColor;
     if (lightText) {
@@ -58,7 +58,7 @@ class ChartPlanetWidget extends StatelessWidget {
 
     final mainStyle = TextStyle(
       fontSize: baseFontSize,
-      fontWeight: FontWeight.w600,
+      fontWeight: FontWeight.w700,
       color: textColor,
       height: 1.15,
     );
@@ -70,38 +70,48 @@ class ChartPlanetWidget extends StatelessWidget {
         planet.name == 'ARP' ||
         planet.name == 'AB' ||
         planet.name == gradientPlanetName) {
+      final isAlp = planet.name == 'ALP';
       return Container(
-        margin: const EdgeInsets.symmetric(vertical: 1),
-        padding: const EdgeInsets.symmetric(horizontal: 4.5, vertical: 1),
+        margin: const EdgeInsets.symmetric(vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: AlpBrandColors.homeGold.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
-            width: 0.9,
-          ),
+          gradient: isAlp
+              ? const LinearGradient(
+                  colors: [Color(0xFF6B21A8), Color(0xFF9333EA)],
+                )
+              : const LinearGradient(
+                  colors: [Color(0xFFD97706), Color(0xFFB45309)],
+                ),
+          borderRadius: BorderRadius.circular(5),
+          boxShadow: [
+            BoxShadow(
+              color: (isAlp ? const Color(0xFF7C3AED) : const Color(0xFFD97706))
+                  .withValues(alpha: 0.35),
+              blurRadius: 4,
+              offset: const Offset(0, 1.5),
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AlpGradientText(
-              text: planet.name == 'ALP' || planet.name == 'ARP' || planet.name == 'AB'
-                  ? label
-                  : label,
-              style: mainStyle.copyWith(
-                fontWeight: FontWeight.w800,
-                color: AlpBrandColors.primary,
-                letterSpacing: 0.2,
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: baseFontSize + 2,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+                letterSpacing: 0.5,
               ),
             ),
             if (degreeText != null)
               Text(
                 ' $degreeText',
-                style: mainStyle.copyWith(
-                  fontSize: baseFontSize - 1.5,
-                  fontWeight: FontWeight.w600,
-                  color: AlpBrandColors.textPrimary,
+                style: TextStyle(
+                  fontSize: baseFontSize - 0.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white.withValues(alpha: 0.95),
                 ),
               ),
           ],

@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:alp_mobile_app/theme/alp_typography.dart';
 import '../../../../core/sync/cloud_sync_service.dart';
@@ -187,9 +188,11 @@ class _AlpCloudAccountDialogState extends State<AlpCloudAccountDialog> {
           : 'Firebase Console-ல் Google Sign-In இன்னும் இயக்கப்படவில்லை (Authentication > Sign-in method > Google Enable செய்யவும்). அல்லது கீழே உள்ள மின்னஞ்சல் மூலம் உள்நுழையவும்.';
     }
     if (str.contains('unauthorized-domain')) {
+      final host = kIsWeb ? Uri.base.host : '';
+      final hostStr = host.isNotEmpty ? ' ($host)' : '';
       return appLanguageNotifier.value == 'en'
-          ? 'Current domain is not authorized in Firebase Authentication Console.'
-          : 'இந்த டொமைன் Firebase Console-ல் அனுமதிக்கப்படவில்லை (Authorized domains-ல் சேர்க்கவும்).';
+          ? 'Current domain$hostStr is not authorized in Firebase Authentication Console.'
+          : 'இந்த டொமைன்$hostStr Firebase Console-ல் அனுமதிக்கப்படவில்லை (Authorized domains-ல் சேர்க்கவும்).';
     }
     if (str.contains('user-not-found')) {
       return appLanguageNotifier.value == 'en'
@@ -488,7 +491,7 @@ class _AlpCloudAccountDialogState extends State<AlpCloudAccountDialog> {
 
         // Title & Description
         Text(
-          isEn ? 'Sign In to Cloud Sync' : 'கிளவுட் கணக்கில் இணையுங்கள்',
+          isEn ? 'Sign In with Google / Email' : 'Google கணக்கு & பேக்கப்',
           style: context.alpFont(const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
@@ -499,8 +502,8 @@ class _AlpCloudAccountDialogState extends State<AlpCloudAccountDialog> {
         const SizedBox(height: 5),
         Text(
           isEn
-              ? 'Access and automatically backup your client horoscopes across your phone, tablet, and laptop.'
-              : 'உங்கள் வாடிக்கையாளர் ஜாதகங்களை அனைத்து சாதனங்களிலும் (மொபைல், டேப்லெட், லேப்டாப்) உடனடியாகப் பெற்றுக்கொள்ளுங்கள்.',
+              ? 'Access and automatically backup your client horoscopes across phone, tablet, and laptop using your Google account.'
+              : 'உங்கள் வழக்கமான Gmail கணக்கு மூலம் மொபைல், டேப்லெட், லேப்டாப்பில் ஜாதகங்களைப் பாதுகாப்பாக சேமித்து ஒத்திசைத்துக் கொள்ளுங்கள்.',
           style: context.alpFont(const TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w500,
@@ -576,24 +579,30 @@ class _AlpCloudAccountDialogState extends State<AlpCloudAccountDialog> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Text(
-                      isEn ? 'Waiting for Google...' : 'Google ஒப்புதலுக்குக் காத்திருக்கிறது...',
-                      style: context.alpFont(const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: AlpBrandColors.primary,
-                      )),
+                    Flexible(
+                      child: Text(
+                        isEn ? 'Waiting for Google...' : 'Google ஒப்புதலுக்குக் காத்திருக்கிறது...',
+                        overflow: TextOverflow.ellipsis,
+                        style: context.alpFont(const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AlpBrandColors.primary,
+                        )),
+                      ),
                     ),
                   ] else ...[
                     const _GoogleLogo(size: 20),
                     const SizedBox(width: 10),
-                    Text(
-                      isEn ? 'Continue with Google' : 'Google மூலம் உள்நுழைக',
-                      style: context.alpFont(const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E293B),
-                      )),
+                    Flexible(
+                      child: Text(
+                        isEn ? 'Continue with Google' : 'Gmail / Google மூலம் உள்நுழைக',
+                        overflow: TextOverflow.ellipsis,
+                        style: context.alpFont(const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1E293B),
+                        )),
+                      ),
                     ),
                   ],
                 ],
@@ -759,8 +768,8 @@ class _AlpCloudAccountDialogState extends State<AlpCloudAccountDialog> {
             Flexible(
               child: Text(
                 isEn
-                    ? '256-bit SSL Encrypted • Firebase Cloud'
-                    : '256-பிட் SSL பாதுகாப்பு • Firebase Cloud',
+                    ? '256-bit SSL Encrypted • Google Cloud'
+                    : '256-பிட் SSL பாதுகாப்பு • Google Cloud',
                 style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,

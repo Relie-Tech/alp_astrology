@@ -1,0 +1,15 @@
+<en-US>
+What's New in Version 1.0.8:
+- Enhanced Gochara (Transit) Module: Real-time transit planetary positions, custom date/time selection, Tara Bala, Murthi Nirnaya, Vedha, Vipareeta Vedha, and Latta calculations.
+- Perfected Tamil PDF Reports: Native font shaping ensures flawless Tamil typography in full A4 consultation sheets.
+- Bilingual Consultation Export: Horoscope reports seamlessly adapt to Tamil or English based on user preference.
+- Cloud Sync & Performance: Enhanced cloud backup stability and smoother navigation.
+</en-US>
+<ta-IN>
+பதிப்பு 1.0.8-ல் புதியவை:
+- விரிவான கோட்சார கணிப்புகள்: நிகழ்நேர கோட்சார கிரக நிலைகள், தேதி/நேரத் தேர்வு, தாரா பலன், மூர்த்தி நிர்ணயம், வேதை & விபரீத வேதை, மற்றும் லட்டா கணிப்புகள்.
+- தெளிவான தமிழ் PDF பகிர்வு: PDF அறிக்கையில் தமிழ் எழுத்துக்கள் பிழையின்றி, முழுமையான A4 ஆலோசனைக் குறிப்பாக பகிரும் மற்றும் அச்சிடும் வசதி.
+- இருமொழி அறிக்கை: ஆப்-ன் மொழித் தேர்வுக்கு ஏற்ப (தமிழ் / ஆங்கிலம்) PDF அறிக்கை தானாக மாறுதல்.
+- கிளவுட் ஒத்திசைவு மற்றும் செயல்திறன் மேம்பாடுகள்.
+</ta-IN>
+

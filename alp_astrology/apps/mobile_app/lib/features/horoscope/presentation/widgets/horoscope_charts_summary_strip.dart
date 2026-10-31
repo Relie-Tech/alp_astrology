@@ -29,8 +29,8 @@ class HoroscopeChartsSummaryStrip extends StatelessWidget {
     );
 
     const bodyStyle = TextStyle(
-      fontSize: 13.5,
-      fontWeight: FontWeight.w500,
+      fontSize: 14.5,
+      fontWeight: FontWeight.w600,
       color: Colors.black87,
       height: 1.42,
       letterSpacing: 0.1,
@@ -49,8 +49,8 @@ class HoroscopeChartsSummaryStrip extends StatelessWidget {
                 TextSpan(
                   text: data.namePrefix,
                   style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                     color: Colors.black,
                     letterSpacing: 0.2,
                   ),
@@ -58,7 +58,7 @@ class HoroscopeChartsSummaryStrip extends StatelessWidget {
                 TextSpan(
                   text: data.clientDetails,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: Color(0xFF0033CC), // Vibrant blue matching Image 3
                     letterSpacing: 0.2,

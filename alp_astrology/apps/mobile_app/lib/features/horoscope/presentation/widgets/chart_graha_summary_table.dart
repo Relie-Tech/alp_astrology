@@ -39,20 +39,21 @@ class ChartGrahaSummaryTable extends StatelessWidget {
             ? AlpTypography.forLanguage(isEnglish: isEnglish)
             : GoogleFonts.inter())
         .copyWith(
-      fontSize: 12,
-      fontWeight: FontWeight.w500,
+      fontSize: 13.5,
+      fontWeight: FontWeight.w600,
       color: AlpBrandColors.textPrimary,
       height: 1.25,
     );
 
     final longitudeStyle = cellStyle.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
-      fontSize: 11,
+      fontSize: 13.0,
+      fontWeight: FontWeight.w600,
     );
 
     final headerStyle = cellStyle.copyWith(
       fontWeight: FontWeight.w800,
-      fontSize: 11,
+      fontSize: 13.0,
       color: AlpBrandColors.homeGold,
       letterSpacing: 0.2,
     );
