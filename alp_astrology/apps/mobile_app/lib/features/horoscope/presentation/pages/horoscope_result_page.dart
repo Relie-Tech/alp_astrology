@@ -122,7 +122,7 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
           valueListenable: isPaidVersionNotifier,
           builder: (context, isPaid, _) {
             final effectiveIsPaid = isPaid || widget.isDemoChart;
-            final canShare = effectiveIsPaid && (_lastResult != null || resultAsync.hasValue);
+            final canShare = _lastResult != null || resultAsync.hasValue;
 
             return AlpPageShell(
               child: Scaffold(
@@ -476,15 +476,42 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                 ),
                 onTap: () async {
                   Navigator.of(ctx).pop();
-                  await HoroscopePdfService.shareKundaliPdf(
-                    context: context,
-                    result: result,
-                    birthDetails: widget.birthDetails,
-                    eventMoment: _contentEventMoment.value,
-                    isEnglish: isEn,
-                    showRasiPlanetDegrees: widget.isPaid,
-                    showAlpDurationRanges: widget.isPaid,
+                  final messenger = ScaffoldMessenger.of(context);
+                  messenger.hideCurrentSnackBar();
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        isEn
+                            ? 'Preparing High-Definition PDF…'
+                            : 'உயர் தெளிவுத்திறன் PDF அறிக்கை தயாராகிறது…',
+                      ),
+                      duration: const Duration(seconds: 4),
+                    ),
                   );
+                  try {
+                    await HoroscopePdfService.shareKundaliPdf(
+                      context: context,
+                      result: result,
+                      birthDetails: widget.birthDetails,
+                      eventMoment: _contentEventMoment.value,
+                      isEnglish: isEn,
+                      showRasiPlanetDegrees: widget.isPaid,
+                      showAlpDurationRanges: widget.isPaid,
+                    );
+                  } catch (e) {
+                    if (mounted) {
+                      messenger.hideCurrentSnackBar();
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isEn
+                                ? 'Unable to generate PDF report: $e'
+                                : 'PDF அறிக்கை உருவாக்க முடியவில்லை: $e',
+                          ),
+                        ),
+                      );
+                    }
+                  }
                 },
               ),
               ListTile(
@@ -515,15 +542,29 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                 ),
                 onTap: () async {
                   Navigator.of(ctx).pop();
-                  await HoroscopeShareService.shareKundaliReport(
-                    context: context,
-                    result: result,
-                    birthDetails: widget.birthDetails,
-                    eventMoment: _contentEventMoment.value,
-                    isEnglish: isEn,
-                    showRasiPlanetDegrees: widget.isPaid,
-                    showAlpDurationRanges: widget.isPaid,
-                  );
+                  try {
+                    await HoroscopeShareService.shareKundaliReport(
+                      context: context,
+                      result: result,
+                      birthDetails: widget.birthDetails,
+                      eventMoment: _contentEventMoment.value,
+                      isEnglish: isEn,
+                      showRasiPlanetDegrees: widget.isPaid,
+                      showAlpDurationRanges: widget.isPaid,
+                    );
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isEn
+                                ? 'Unable to share chart image: $e'
+                                : 'சக்கரப் படத்தை பகிர முடியவில்லை: $e',
+                          ),
+                        ),
+                      );
+                    }
+                  }
                 },
               ),
               const SizedBox(height: 8),
@@ -537,15 +578,37 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   Future<void> printKundaliReport() async {
     final result = _cachedEventResult ?? widget.result;
     final isEn = appLanguageNotifier.value == 'en';
-    await HoroscopePdfService.printKundaliReport(
-      context: context,
-      result: result,
-      birthDetails: widget.birthDetails,
-      eventMoment: _contentEventMoment.value,
-      isEnglish: isEn,
-      showRasiPlanetDegrees: widget.isPaid,
-      showAlpDurationRanges: widget.isPaid,
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          isEn ? 'Preparing print report…' : 'அச்சு அறிக்கை தயாராகிறது…',
+        ),
+        duration: const Duration(seconds: 4),
+      ),
     );
+    try {
+      await HoroscopePdfService.printKundaliReport(
+        context: context,
+        result: result,
+        birthDetails: widget.birthDetails,
+        eventMoment: _contentEventMoment.value,
+        isEnglish: isEn,
+        showRasiPlanetDegrees: widget.isPaid,
+        showAlpDurationRanges: widget.isPaid,
+      );
+    } catch (e) {
+      if (mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              isEn ? 'Unable to print report: $e' : 'அறிக்கையை அச்சிட முடியவில்லை: $e',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Widget _mobileTabAt({
@@ -825,6 +888,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                 onBirthDateChanged: widget.onBirthDateChanged,
                 onBirthTimeCorrectionLocked: widget.onBirthTimeCorrectionLocked,
                 onEventChanged: _onEventMomentChanged,
+                onShare: shareKundaliReport,
               ),
             ),
             HoroscopeAlpNavigationStrip(

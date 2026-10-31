@@ -2,8 +2,8 @@ import 'dart:typed_data';
 
 import '../../engine/models/planet_position_calculation_result.dart' show PlanetPosition;
 import 'package:alp_engine/alp_engine.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:flutter/material.dart' show BuildContext;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/material.dart' show BuildContext, RenderBox, Offset, Rect, MediaQuery;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -316,10 +316,28 @@ abstract final class HoroscopePdfService {
         .replaceAll(RegExp(r'[^\w\-]+'), '_')
         .toLowerCase();
 
-    await Printing.sharePdf(
+    Rect? bounds;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box != null && box.hasSize && box.size.longestSide > 0) {
+      bounds = box.localToGlobal(Offset.zero) & box.size;
+    } else {
+      final size = MediaQuery.sizeOf(context);
+      bounds = Rect.fromLTWH(size.width / 2 - 1, size.height / 2 - 1, 2, 2);
+    }
+
+    final filename = 'ALP_Horoscope_${safeName.isEmpty ? "report" : safeName}.pdf';
+    final shared = await Printing.sharePdf(
       bytes: bytes,
-      filename: 'ALP_Horoscope_${safeName.isEmpty ? "report" : safeName}.pdf',
+      filename: filename,
+      bounds: bounds,
     );
+
+    if (kIsWeb && !shared) {
+      await Printing.layoutPdf(
+        onLayout: (format) async => bytes,
+        name: filename,
+      );
+    }
   }
 
   // =========================================================================

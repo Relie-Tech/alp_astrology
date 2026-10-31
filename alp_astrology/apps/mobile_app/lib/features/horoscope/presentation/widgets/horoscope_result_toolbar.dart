@@ -18,6 +18,7 @@ class HoroscopeResultToolbar extends StatefulWidget {
     this.onBirthDateChanged,
     this.onBirthTimeCorrectionLocked,
     this.initiallyExpanded = true,
+    this.onShare,
     super.key,
   });
 
@@ -32,6 +33,7 @@ class HoroscopeResultToolbar extends StatefulWidget {
   final ValueChanged<DateTime>? onBirthDateChanged;
   final VoidCallback? onBirthTimeCorrectionLocked;
   final bool initiallyExpanded;
+  final VoidCallback? onShare;
 
   @override
   State<HoroscopeResultToolbar> createState() => _HoroscopeResultToolbarState();
@@ -239,6 +241,14 @@ class _HoroscopeResultToolbarState extends State<HoroscopeResultToolbar> {
               label: isEnglish ? 'Now' : 'இப்போது',
               onTap: () => widget.onEventChanged(DateTime.now()),
             ),
+            if (widget.onShare != null) ...[
+              const SizedBox(width: 4),
+              _ActionButton(
+                label: isEnglish ? 'Share' : 'பகிர்',
+                icon: Icons.share_rounded,
+                onTap: widget.onShare!,
+              ),
+            ],
             const SizedBox(width: 4),
             IconButton(
               icon: const Icon(
@@ -282,6 +292,43 @@ class _HoroscopeResultToolbarState extends State<HoroscopeResultToolbar> {
                 ),
               ),
               const Spacer(),
+              if (widget.onShare != null) ...[
+                InkWell(
+                  onTap: widget.onShare,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AlpBrandColors.homeGoldLight,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.8),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.share_rounded,
+                          size: 13,
+                          color: AlpBrandColors.homeGold,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          isEnglish ? 'Share' : 'பகிர்',
+                          style: labelFont.copyWith(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: AlpBrandColors.homeGold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               InkWell(
                 onTap: () => setState(() => _isExpanded = false),
                 borderRadius: BorderRadius.circular(4),
@@ -515,10 +562,12 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.label,
     required this.onTap,
+    this.icon,
   });
 
   final String label;
   final VoidCallback onTap;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -541,13 +590,22 @@ class _ActionButton extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 58),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              label,
-              style: context.alpFont(TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              )),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 13, color: Colors.white),
+                  const SizedBox(width: 4),
+                ],
+                Text(
+                  label,
+                  style: context.alpFont(TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  )),
+                ),
+              ],
             ),
           ),
         ),

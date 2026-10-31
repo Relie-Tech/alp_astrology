@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
@@ -26,7 +27,7 @@ abstract final class AlpShareImageService {
         content: Text(
           isEnglish ? 'Preparing share image…' : 'பகிர்வு படம் தயாராகிறது…',
         ),
-        duration: const Duration(seconds: 2),
+        duration: const Duration(seconds: 3),
       ),
     );
 
@@ -36,27 +37,14 @@ abstract final class AlpShareImageService {
         throw StateError('empty share image bytes');
       }
 
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/$fileName');
-      await file.writeAsBytes(bytes, flush: true);
-
-      if (!context.mounted) {
-        return;
-      }
-
-      messenger?.hideCurrentSnackBar();
-
-      Rect? origin;
-      final box = context.findRenderObject() as RenderBox?;
-      if (box != null && box.hasSize && box.size.longestSide > 0) {
-        origin = box.localToGlobal(Offset.zero) & box.size;
-      }
-
-      await Share.shareXFiles(
-        <XFile>[XFile(file.path, mimeType: 'image/png')],
+      await shareBytesAsPng(
+        context: context,
+        bytes: bytes,
+        fileName: fileName,
         subject: subject,
         text: text,
-        sharePositionOrigin: origin,
+        isEnglish: isEnglish,
+        logName: logName,
       );
     } catch (error, stackTrace) {
       developer.log(
@@ -73,8 +61,82 @@ abstract final class AlpShareImageService {
         SnackBar(
           content: Text(
             isEnglish
-                ? 'Unable to share image.'
-                : 'படத்தை பகிர முடியவில்லை.',
+                ? 'Unable to share image: $error'
+                : 'படத்தை பகிர முடியவில்லை: $error',
+          ),
+        ),
+      );
+    }
+  }
+
+  static Future<void> shareBytesAsPng({
+    required BuildContext context,
+    required Uint8List bytes,
+    required String fileName,
+    required String subject,
+    required String text,
+    required bool isEnglish,
+    String logName = 'AlpShareImageService',
+  }) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      messenger?.hideCurrentSnackBar();
+
+      Rect? origin;
+      final box = context.findRenderObject() as RenderBox?;
+      if (box != null && box.hasSize && box.size.longestSide > 0) {
+        origin = box.localToGlobal(Offset.zero) & box.size;
+      } else {
+        final size = MediaQuery.sizeOf(context);
+        origin = Rect.fromLTWH(size.width / 2 - 1, size.height / 2 - 1, 2, 2);
+      }
+
+      if (kIsWeb) {
+        await Share.shareXFiles(
+          <XFile>[
+            XFile.fromData(
+              bytes,
+              mimeType: 'image/png',
+              name: fileName,
+            ),
+          ],
+          subject: subject,
+          text: text,
+          sharePositionOrigin: origin,
+        );
+      } else {
+        final dir = await getTemporaryDirectory();
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(bytes, flush: true);
+
+        if (!context.mounted) {
+          return;
+        }
+
+        await Share.shareXFiles(
+          <XFile>[XFile(file.path, mimeType: 'image/png')],
+          subject: subject,
+          text: text,
+          sharePositionOrigin: origin,
+        );
+      }
+    } catch (error, stackTrace) {
+      developer.log(
+        'Share bytes failed',
+        name: logName,
+        error: error,
+        stackTrace: stackTrace,
+      );
+      if (!context.mounted) {
+        return;
+      }
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            isEnglish
+                ? 'Unable to share image: $error'
+                : 'படத்தை பகிர முடியவில்லை: $error',
           ),
         ),
       );
