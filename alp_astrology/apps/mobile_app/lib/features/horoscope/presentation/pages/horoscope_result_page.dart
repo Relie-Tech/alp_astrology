@@ -55,6 +55,8 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
   final GlobalKey<_HoroscopeResultBodyState> _bodyKey =
       GlobalKey<_HoroscopeResultBodyState>();
   late BirthDetails _birthDetails;
+  DateTime? _persistedEventMoment;
+  HoroscopeResult? _lastResult;
 
   @override
   void initState() {
@@ -71,7 +73,23 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
   }
 
   void _applyBirthTimeCorrection(DateTime correctedTime) {
+    if (_bodyKey.currentState != null) {
+      _persistedEventMoment = _bodyKey.currentState!.currentNavEventMoment;
+    }
     final next = _birthDetails.withBirthTime(correctedTime);
+    if (next == _birthDetails) {
+      return;
+    }
+    setState(() {
+      _birthDetails = next;
+    });
+  }
+
+  void _applyBirthDateCorrection(DateTime correctedDate) {
+    if (_bodyKey.currentState != null) {
+      _persistedEventMoment = _bodyKey.currentState!.currentNavEventMoment;
+    }
+    final next = _birthDetails.withBirthDate(correctedDate);
     if (next == _birthDetails) {
       return;
     }
@@ -94,6 +112,9 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
   @override
   Widget build(BuildContext context) {
     final resultAsync = ref.watch(horoscopeResultProvider(_birthDetails));
+    if (resultAsync.hasValue) {
+      _lastResult = resultAsync.value;
+    }
 
     return AppLanguageBuilder(
       builder: (context, isEnglish) {
@@ -101,7 +122,7 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
           valueListenable: isPaidVersionNotifier,
           builder: (context, isPaid, _) {
             final effectiveIsPaid = isPaid || widget.isDemoChart;
-            final canShare = effectiveIsPaid && resultAsync.hasValue;
+            final canShare = effectiveIsPaid && (_lastResult != null || resultAsync.hasValue);
 
             return AlpPageShell(
               child: Scaffold(
@@ -122,8 +143,8 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
                   child: Stack(
                     children: [
                       const AlpScreenWatermark(),
-                      resultAsync.when(
-                        loading: () => Center(
+                      if (_lastResult == null && resultAsync.isLoading)
+                        Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -144,36 +165,51 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
                               ),
                             ],
                           ),
-                        ),
-                        error: (error, _) => Center(
+                        )
+                      else if (_lastResult == null && resultAsync.hasError)
+                        Center(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
                             child: Text(
                               isEnglish
-                                    ? 'Unable to calculate horoscope: $error'
-                                  : 'ஜாதகம் கணக்கிட முடியவில்லை: $error',
+                                  ? 'Unable to calculate horoscope: ${resultAsync.error}'
+                                  : 'ஜாதகம் கணக்கிட முடியவில்லை: ${resultAsync.error}',
                               textAlign: TextAlign.center,
                               style: context.alpFont(TextStyle(
                                 color: AlpBrandColors.textSecondary,
                               )),
                             ),
                           ),
-                        ),
-                        data: (result) => _HoroscopeResultBody(
+                        )
+                      else if (_lastResult != null)
+                        _HoroscopeResultBody(
                           key: _bodyKey,
-                          result: result,
+                          result: _lastResult!,
                           isEnglish: isEnglish,
                           birthDetails: _birthDetails,
                           isPaid: effectiveIsPaid,
                           isDemoChart: widget.isDemoChart,
+                          initialEventMoment: _persistedEventMoment,
+                          onEventMomentChanged: (dt) => _persistedEventMoment = dt,
                           onBirthTimeChanged: _applyBirthTimeCorrection,
+                          onBirthDateChanged: _applyBirthDateCorrection,
                           onBirthTimeCorrectionLocked: effectiveIsPaid
                               ? null
                               : () => _openBirthTimeUnlockGate(
                                     isEnglish: isEnglish,
                                   ),
                         ),
-                      ),
+                      if (resultAsync.isLoading && _lastResult != null)
+                        const Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          child: LinearProgressIndicator(
+                            minHeight: 3,
+                            color: AlpBrandColors.homeGold,
+                            backgroundColor: Colors.transparent,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -194,7 +230,10 @@ class _HoroscopeResultBody extends ConsumerStatefulWidget {
     required this.isPaid,
     this.isDemoChart = false,
     required this.onBirthTimeChanged,
+    this.onBirthDateChanged,
     this.onBirthTimeCorrectionLocked,
+    this.initialEventMoment,
+    this.onEventMomentChanged,
     super.key,
   });
 
@@ -204,7 +243,10 @@ class _HoroscopeResultBody extends ConsumerStatefulWidget {
   final bool isPaid;
   final bool isDemoChart;
   final ValueChanged<DateTime> onBirthTimeChanged;
+  final ValueChanged<DateTime>? onBirthDateChanged;
   final VoidCallback? onBirthTimeCorrectionLocked;
+  final DateTime? initialEventMoment;
+  final ValueChanged<DateTime>? onEventMomentChanged;
 
   @override
   ConsumerState<_HoroscopeResultBody> createState() =>
@@ -219,6 +261,8 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   late final ValueNotifier<DateTime> _contentEventMoment;
   Timer? _contentDebounce;
   HoroscopeResult? _cachedEventResult;
+
+  DateTime get currentNavEventMoment => _navEventMoment.value;
 
   static const _freeMobileTabCount = 3;
   static const _paidMobileTabCount = 8;
@@ -242,7 +286,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
   @override
   void initState() {
     super.initState();
-    final initial = _clampEventMoment(DateTime.now());
+    final initial = _clampEventMoment(widget.initialEventMoment ?? DateTime.now());
     _navEventMoment = ValueNotifier(initial);
     _contentEventMoment = ValueNotifier(initial);
     _contentEventMoment.addListener(_onContentEventTick);
@@ -322,6 +366,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     }
     // Toolbar + ALP arrows update immediately.
     _navEventMoment.value = clamped;
+    widget.onEventMomentChanged?.call(clamped);
     // Heavy chart / rule / dasha tabs update after a short debounce.
     _contentDebounce?.cancel();
     _contentDebounce = Timer(_contentDebounceDuration, () {
@@ -777,6 +822,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                 isEnglish: isEnglish,
                 canCorrectBirthTime: widget.isPaid,
                 onBirthTimeChanged: widget.onBirthTimeChanged,
+                onBirthDateChanged: widget.onBirthDateChanged,
                 onBirthTimeCorrectionLocked: widget.onBirthTimeCorrectionLocked,
                 onEventChanged: _onEventMomentChanged,
               ),

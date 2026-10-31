@@ -30,8 +30,19 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
       ref.read(backupRestoreRepositoryProvider);
 
   String _cleanError(Object error) {
-    return error
-        .toString()
+    final str = error.toString();
+    if (str.contains('Null check operator') ||
+        str.contains('NullCheckError') ||
+        str.contains('popup_closed') ||
+        str.contains('popup-closed') ||
+        str.contains('cancelled') ||
+        str.contains('denied') ||
+        str.contains('not supported')) {
+      return widget.isEnglish
+          ? 'Google Drive Sign-In was cancelled or not authorized on this device.'
+          : 'Google Drive அனுமதி பெற முடியவில்லை அல்லது சாளரம் மூடப்பட்டுவிட்டது.';
+    }
+    return str
         .replaceFirst('Bad state: ', '')
         .replaceFirst('StateError: ', '')
         .replaceFirst('Exception: ', '');

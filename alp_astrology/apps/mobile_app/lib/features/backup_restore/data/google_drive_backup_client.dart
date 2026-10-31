@@ -31,28 +31,49 @@ class GoogleDriveBackupClient {
   final String backupFileName;
 
   Future<drive.DriveApi> _driveApi() async {
-    var account = _googleSignIn.currentUser;
-    account ??= await _googleSignIn.signInSilently();
-    account ??= await _googleSignIn.signIn();
-    if (account == null) {
-      throw StateError('Google Sign-In cancelled.');
-    }
+    try {
+      var account = _googleSignIn.currentUser;
+      account ??= await _googleSignIn.signInSilently();
+      account ??= await _googleSignIn.signIn();
+      if (account == null) {
+        throw StateError('Google Sign-In was cancelled or closed.');
+      }
 
-    final granted = await _googleSignIn.requestScopes(
-      <String>[drive.DriveApi.driveFileScope],
-    );
-    if (!granted) {
-      throw StateError('Google Drive permission was denied.');
-    }
+      bool granted = false;
+      try {
+        granted = await _googleSignIn.requestScopes(
+          <String>[drive.DriveApi.driveFileScope],
+        );
+      } catch (e) {
+        granted = false;
+      }
 
-    final client = await _googleSignIn.authenticatedClient();
-    if (client == null) {
-      throw StateError(
-        'Could not authorize Google Drive. '
-        'Add an OAuth client for package com.relietech.alp in Google Cloud Console.',
-      );
+      if (!granted) {
+        throw StateError('Google Drive permission was denied or cancelled.');
+      }
+
+      final client = await _googleSignIn.authenticatedClient();
+      if (client == null) {
+        throw StateError(
+          'Could not authorize Google Drive. '
+          'Please ensure Google Drive access is permitted in your Google Account.',
+        );
+      }
+      return drive.DriveApi(client);
+    } catch (e) {
+      if (e is StateError) rethrow;
+      final msg = e.toString();
+      if (msg.contains('Null check operator') ||
+          msg.contains('NullCheckError') ||
+          msg.contains('popup_closed') ||
+          msg.contains('popup-closed') ||
+          msg.contains('cancelled')) {
+        throw StateError(
+          'Google Drive authorization was cancelled or not supported on this browser.',
+        );
+      }
+      throw StateError('Google Drive error: $msg');
     }
-    return drive.DriveApi(client);
   }
 
   /// Creates or updates the app backup JSON file; returns Drive file id.

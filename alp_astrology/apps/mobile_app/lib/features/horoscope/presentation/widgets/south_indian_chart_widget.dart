@@ -82,7 +82,9 @@ class SouthIndianChartWidget extends StatelessWidget {
                   builder: (context, box) {
                     final cellW = box.maxWidth / 4;
                     final cellH = box.maxHeight / 4;
-                    final centerLogoSize = (cellW < cellH ? cellW : cellH) * 2 * 0.72;
+                    // Compact watermark shifted up so ALP logo and bow remain unblocked
+                    // while opening a wide writing space for online teaching stylus notes.
+                    final centerLogoSize = (cellW < cellH ? cellW : cellH) * 2 * 0.44;
 
                     return Stack(
                       children: [
@@ -115,63 +117,66 @@ class SouthIndianChartWidget extends StatelessWidget {
                                 width: innerBorderWidth,
                               ),
                             ),
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.all(box.maxWidth * 0.02),
+                            padding: EdgeInsets.all(box.maxWidth * 0.015),
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
                                 AlpChartCenterWatermark(
                                   size: centerLogoSize,
-                                  opacity: 0.12,
+                                  opacity: 0.14,
+                                  alignment: const Alignment(0, -0.22),
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.88),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.7),
-                                      width: 1,
+                                Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: (cellH * 2) * 0.03,
                                     ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AlpBrandColors.homeGold.withValues(alpha: 0.06),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 3.5,
                                       ),
-                                    ],
-                                  ),
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        data.centerTitleGradient
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.90),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.7),
+                                          width: 1,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: AlpBrandColors.homeGold.withValues(alpha: 0.06),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 1.5),
+                                          ),
+                                        ],
+                                      ),
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: data.centerTitleGradient
                                             ? AlpGradientText(
                                                 text: data.centerTitle,
                                                 textAlign: TextAlign.center,
-                                                maxLines: 2,
+                                                maxLines: 1,
                                                 style: theme.textTheme.titleMedium!.copyWith(
                                                   fontWeight: FontWeight.w800,
                                                   letterSpacing: isDesktop ? 0.2 : 0.4,
-                                                  fontSize: isDesktop ? 16 : 14.5,
+                                                  fontSize: isDesktop ? 13.5 : 12,
                                                 ),
                                               )
                                             : Text(
                                                 data.centerTitle,
                                                 textAlign: TextAlign.center,
-                                                maxLines: 2,
+                                                maxLines: 1,
                                                 style: theme.textTheme.titleMedium?.copyWith(
                                                   fontWeight: FontWeight.w800,
                                                   letterSpacing: isDesktop ? 0.2 : 0.4,
                                                   color: AlpBrandColors.homeGold,
-                                                  fontSize: isDesktop ? 16 : 14.5,
+                                                  fontSize: isDesktop ? 13.5 : 12,
                                                 ),
                                               ),
-                                      ],
+                                      ),
                                     ),
                                   ),
                                 ),

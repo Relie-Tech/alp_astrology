@@ -7,11 +7,13 @@ class AlpChartCenterWatermark extends StatelessWidget {
   const AlpChartCenterWatermark({
     required this.size,
     this.opacity = 0.13,
+    this.alignment = Alignment.center,
     super.key,
   });
 
   final double size;
   final double opacity;
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +22,8 @@ class AlpChartCenterWatermark extends StatelessWidget {
     }
 
     return IgnorePointer(
-      child: Center(
+      child: Align(
+        alignment: alignment,
         child: Opacity(
           opacity: opacity,
           child: AlpLogoImage(

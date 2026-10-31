@@ -148,6 +148,33 @@ class BirthDetails {
     );
   }
 
+  /// Date-correction: same birth time/place, new calendar date (Y-M-D).
+  BirthDetails withBirthDate(DateTime date) {
+    final correctedDate = DateTime(date.year, date.month, date.day);
+    final correctedTime = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      timeOfBirth.hour,
+      timeOfBirth.minute,
+      timeOfBirth.second,
+    );
+    return BirthDetails(
+      clientId: clientId,
+      name: name,
+      gender: gender,
+      dateOfBirth: correctedDate,
+      timeOfBirth: correctedTime,
+      country: country,
+      state: state,
+      city: city,
+      latitude: latitude,
+      longitude: longitude,
+      timezone: timezone,
+      dashaReferenceDate: dashaReferenceDate,
+    );
+  }
+
   /// Canonical demo chart (Thiruvarur reference chart) for free trial exploration.
   static BirthDetails demoThiruvarur() {
     return BirthDetails(

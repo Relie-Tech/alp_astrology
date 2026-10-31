@@ -48,7 +48,22 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
       if (!mounted) {
         return;
       }
-      final text = error.toString().replaceFirst('StateError: ', '');
+      final errStr = error.toString();
+      final isEnglish = appLanguageNotifier.value == 'en';
+      final text = (errStr.contains('Null check operator') ||
+              errStr.contains('NullCheckError') ||
+              errStr.contains('popup_closed') ||
+              errStr.contains('popup-closed') ||
+              errStr.contains('cancelled') ||
+              errStr.contains('denied') ||
+              errStr.contains('not supported'))
+          ? (isEnglish
+              ? 'Google Drive Sign-In was cancelled or not authorized on this device.'
+              : 'Google Drive அனுமதி பெற முடியவில்லை அல்லது சாளரம் மூடப்பட்டுவிட்டது.')
+          : errStr
+              .replaceFirst('Bad state: ', '')
+              .replaceFirst('StateError: ', '')
+              .replaceFirst('Exception: ', '');
       setState(() => _statusMessage = text);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

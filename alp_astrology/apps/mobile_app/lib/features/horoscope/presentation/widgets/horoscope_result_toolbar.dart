@@ -15,8 +15,9 @@ class HoroscopeResultToolbar extends StatefulWidget {
     required this.onEventChanged,
     this.canCorrectBirthTime = false,
     this.onBirthTimeChanged,
+    this.onBirthDateChanged,
     this.onBirthTimeCorrectionLocked,
-    this.initiallyExpanded = false,
+    this.initiallyExpanded = true,
     super.key,
   });
 
@@ -25,9 +26,10 @@ class HoroscopeResultToolbar extends StatefulWidget {
   final bool isEnglish;
   final ValueChanged<DateTime> onEventChanged;
 
-  /// Paid users may correct birth clock time and recalculate the chart.
+  /// Paid users may correct birth clock time or date and recalculate the chart.
   final bool canCorrectBirthTime;
   final ValueChanged<DateTime>? onBirthTimeChanged;
+  final ValueChanged<DateTime>? onBirthDateChanged;
   final VoidCallback? onBirthTimeCorrectionLocked;
   final bool initiallyExpanded;
 
@@ -104,6 +106,38 @@ class _HoroscopeResultToolbarState extends State<HoroscopeResultToolbar> {
         picked.second,
       ),
     );
+  }
+
+  Future<void> _pickBirthDate(BuildContext context) async {
+    if (!widget.canCorrectBirthTime) {
+      widget.onBirthTimeCorrectionLocked?.call();
+      return;
+    }
+    final birthDateTime = widget.birthDetails.dateTimeOfBirth;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: birthDateTime,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      helpText: widget.isEnglish ? 'CORRECT BIRTH DATE' : 'பிறந்த தேதி திருத்தம்',
+      cancelText: widget.isEnglish ? 'CANCEL' : 'ரத்து',
+      confirmText: widget.isEnglish ? 'SET DATE' : 'தேதி மாற்றுக',
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
+                  primary: AlpBrandColors.homeGold,
+                  onPrimary: Colors.white,
+                ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked == null) {
+      return;
+    }
+    widget.onBirthDateChanged?.call(picked);
   }
 
   Future<void> _pickBirthTime(BuildContext context) async {
@@ -285,6 +319,9 @@ class _HoroscopeResultToolbarState extends State<HoroscopeResultToolbar> {
                 child: _ValueChip(
                   text: _birthDateFormat.format(birthDateTime),
                   style: _ChipStyle.birth,
+                  onTap: birthTimeEditable
+                      ? () => _pickBirthDate(context)
+                      : null,
                 ),
               ),
               const SizedBox(width: 6),
