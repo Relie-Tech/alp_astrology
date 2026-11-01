@@ -1,7 +1,7 @@
 # ALP Astrology - Project Status Report
 
 ## Current Status
-**Deployment:** Live on Firebase Hosting (Updated: October 25, 2026)  
+**Deployment:** Live on Firebase Hosting (Updated: November 01, 2026 - v1.0.13+15)  
 **URL:** [https://alp-astrology-46027.web.app](https://alp-astrology-46027.web.app)  
 **App Type:** Flutter Web PWA (Progressive Web App)
 
@@ -15,7 +15,12 @@
    - Improved Desktop Layout: South Indian chart fixed on the left pane, analytical tabs (Dasha, Panchangam, Rules) on the right pane.
    - Removed duplicate "Kundali" tab in desktop view since it is permanently visible on the left.
 
-3. **Critical Navigation & UI Bug Fixes:**
+3. **Tab-Aware Share & High-Definition Reports (v1.0.13+15):**
+   - Kundali tab share captures full Kundali report with Header, V1 Rasi Chart, 14-Row Table (ALP/ARP/AB/Mandi), and Navamsa Chart with ALP marker.
+   - Panchangam tab share captures full Panchangam report (Angas, End Timings, Rahu/Yama/Gulikai/Brahma Timings, Deities, and Calendar info).
+   - Fixed Birth Form Place search & Calculate button functionality.
+
+4. **Critical Navigation & UI Bug Fixes:**
    - **Route Stack Bug:** Changed `pushReplacement` to `push` during Horoscope calculation. This fixed the bug where the Sidebar navigation became completely unresponsive.
    - **Ticker Provider Bug:** Replaced `SingleTickerProviderStateMixin` with `TickerProviderStateMixin` in `HoroscopeResultPage`. This fixed the "Red Screen of Death" UI freeze that occurred when the browser window was resized or device was rotated.
    - **PWA Cache Resolution:** Verified and documented the process for clearing aggressive Service Worker caching via Browser Site Settings (`Delete data`).
