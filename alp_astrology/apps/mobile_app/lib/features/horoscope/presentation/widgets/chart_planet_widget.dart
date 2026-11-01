@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/alp_brand_text.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../models/chart_display_style.dart';
 import '../models/chart_planet.dart';

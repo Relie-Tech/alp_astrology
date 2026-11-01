@@ -1,6 +1,5 @@
 import 'dart:developer' as developer;
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -35,6 +34,10 @@ abstract final class AlpShareImageService {
       final bytes = await captureWidgetPng(context: context, report: report);
       if (bytes == null || bytes.isEmpty) {
         throw StateError('empty share image bytes');
+      }
+
+      if (!context.mounted) {
+        return;
       }
 
       await shareBytesAsPng(

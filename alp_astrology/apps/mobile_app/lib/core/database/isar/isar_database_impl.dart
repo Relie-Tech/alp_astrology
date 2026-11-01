@@ -43,7 +43,7 @@ class IsarDatabaseImpl implements IsarDatabase {
         name: 'alp_astrology',
       );
       return _instance!;
-    } catch (e, stack) {
+    } catch (e) {
       debugPrint('[IsarDatabaseImpl] Initial open failed ($e). Attempting auto-recovery...');
       if (!kIsWeb && dirPath.isNotEmpty) {
         try {

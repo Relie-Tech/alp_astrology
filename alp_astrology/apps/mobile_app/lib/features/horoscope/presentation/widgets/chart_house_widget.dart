@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../theme/alp_brand_colors.dart';
-import '../mappers/astrology_display_mapper.dart';
 import '../models/chart_display_style.dart';
 import '../models/chart_house.dart';
 import '../models/chart_planet.dart';
@@ -37,7 +36,6 @@ class ChartHouseWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final isDesktop = displayStyle == ChartDisplayStyle.desktopCompact;
     final borderWidth = isDesktop ? 2.0 : 1.6;
     final Color cellBorderColor;

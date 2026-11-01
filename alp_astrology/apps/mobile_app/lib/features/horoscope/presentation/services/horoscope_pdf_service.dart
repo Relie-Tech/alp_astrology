@@ -280,6 +280,10 @@ abstract final class HoroscopePdfService {
       context: context,
     );
 
+    if (!context.mounted) {
+      return;
+    }
+
     final safeName = birthDetails.name
         .trim()
         .replaceAll(RegExp(r'[^\w\-]+'), '_')
@@ -310,6 +314,10 @@ abstract final class HoroscopePdfService {
       showAlpDurationRanges: showAlpDurationRanges,
       context: context,
     );
+
+    if (!context.mounted) {
+      return;
+    }
 
     final safeName = birthDetails.name
         .trim()
