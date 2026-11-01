@@ -9,7 +9,13 @@ import '../../../../theme/alp_typography.dart';
 import '../mappers/panchangam_display_mapper.dart';
 import 'horoscope_panchangam_list.dart';
 
-/// Print-style Panchangam layout captured as a share PNG.
+/// Print-style Panchangam layout captured as a share PNG matching Image 1 reference:
+/// 1. Panchanga angas (HoroscopePanchangamList)
+/// 2. Timings (Rahu, Yama, Gulikai, Brahma Muhurta)
+/// 3. Deities & Associations (Nakshatra/Tithi/Karana Devatas & Soonya Rasis)
+/// 4. Calendar & Sun/Moon details (Tamil Year, Solar/Lunar month, Ritu, Hora, Sunrise, Sunset, Ayanamsa)
+/// 5. S.POTHUVUDAIMOORTHY / ALP Inventor / ALP Astrologer signature
+/// 6. Watermark
 class PanchangamShareReport extends StatelessWidget {
   const PanchangamShareReport({
     required this.result,
@@ -35,7 +41,7 @@ class PanchangamShareReport extends StatelessWidget {
       child: ColoredBox(
         color: Colors.white,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+          padding: const EdgeInsets.fromLTRB(10, 12, 10, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,24 +77,35 @@ class PanchangamShareReport extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+              // Section 1: Core Panchanga Angas
               HoroscopePanchangamList(
                 result: result,
                 isEnglish: isEnglish,
               ),
               const SizedBox(height: 12),
+              // Section 2: Timings
               _ShareTimingsCard(
                 result: result,
                 isEnglish: isEnglish,
                 font: font,
               ),
-              const SizedBox(height: 14),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: AlpBrandColors.homeGoldBorder,
+              const SizedBox(height: 12),
+              // Section 3: Deities & Associations
+              _ShareDeitiesCard(
+                result: result,
+                isEnglish: isEnglish,
+                font: font,
               ),
-              const SizedBox(height: 10),
-              const AlpShareBrandFooter(),
+              const SizedBox(height: 12),
+              // Section 4: Calendar & Astronomical details
+              _ShareAstroDetailsCard(
+                result: result,
+                isEnglish: isEnglish,
+                font: font,
+              ),
+              const SizedBox(height: 16),
+              // Section 5: Signature & Watermark
+              const AlpShareInventorFooter(),
             ],
           ),
         ),
@@ -134,7 +151,7 @@ class _ShareTimingsCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _TimingLine(
-            label: isEnglish ? 'Rahu Kaalam' : 'ராகு காலம்',
+            label: isEnglish ? 'Rahu Kaalam' : 'ராகுகாலம்',
             value: PanchangamDisplayMapper.formatTimeRange(result.rahuKalam),
             font: font,
           ),
@@ -149,6 +166,195 @@ class _ShareTimingsCard extends StatelessWidget {
             font: font,
           ),
           _TimingLine(
+            label: isEnglish ? 'Brahma Muhurtham' : 'பிரம்ம முகூர்த்தம்',
+            value: PanchangamDisplayMapper.formatTimeRange(result.brahmaMuhurta),
+            font: font,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShareDeitiesCard extends StatelessWidget {
+  const _ShareDeitiesCard({
+    required this.result,
+    required this.isEnglish,
+    required this.font,
+  });
+
+  final PanchangamDayResult result;
+  final bool isEnglish;
+  final TextStyle font;
+
+  @override
+  Widget build(BuildContext context) {
+    final nakshatraName = result.nakshatra.primary;
+    final tithiName = result.tithi.primary;
+    final karanaName = result.karana.primary;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
+        ),
+        boxShadow: AlpBrandColors.homeCardShadow,
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isEnglish ? 'Deities & Lords' : 'அதிபதிகள் & அதிதேவதைகள்',
+            style: font.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: AlpBrandColors.homeGold,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _TimingLine(
+            label: isEnglish ? 'Nakshatra Lord' : 'நட்சத்திர அதிபதி',
+            value: PanchangamDisplayMapper.planetLord(
+              result.nakshatraLord.primary,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Nakshatra Deity' : 'நட்சத்திர அதிதேவதை',
+            value: PanchangamDisplayMapper.nakshatraDevata(
+              nakshatraName,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Tithi Lord' : 'திதி அதிபதி',
+            value: PanchangamDisplayMapper.planetLord(
+              result.tithiLord.primary,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Tithi Deity' : 'திதி தேவதை',
+            value: PanchangamDisplayMapper.tithiDevata(
+              tithiName,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Soonya Rasis' : 'திதி சூன்ய ராசிகள்',
+            value: PanchangamDisplayMapper.tithiSoonyaRasis(
+              tithiName,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Karana Lord' : 'கரண அதிபதி',
+            value: PanchangamDisplayMapper.karanaLord(
+              karanaName,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Karana Deity' : 'கரண தேவதை',
+            value: PanchangamDisplayMapper.karanaDevata(
+              karanaName,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ShareAstroDetailsCard extends StatelessWidget {
+  const _ShareAstroDetailsCard({
+    required this.result,
+    required this.isEnglish,
+    required this.font,
+  });
+
+  final PanchangamDayResult result;
+  final bool isEnglish;
+  final TextStyle font;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
+        ),
+        boxShadow: AlpBrandColors.homeCardShadow,
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isEnglish ? 'Calendar & Solar Details' : 'வருடம் & சூரிய விவரங்கள்',
+            style: font.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: AlpBrandColors.homeGold,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _TimingLine(
+            label: isEnglish ? 'Tamil Year' : 'தமிழ்வருடம்',
+            value: PanchangamDisplayMapper.tamilYear(
+              result.tamilYear.primary,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Lunar Month' : 'சந்திர மாதம்',
+            value: PanchangamDisplayMapper.tamilMonth(
+              result.lunarMonth.primary,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Solar Month' : 'சூரிய மாதம்',
+            value: PanchangamDisplayMapper.solarMonth(
+              result.solarMonth.primary,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Ritu' : 'ருது',
+            value: PanchangamDisplayMapper.ritu(
+              result.ritu.primary,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Hora Lord' : 'ஓரை அதிபதி',
+            value: PanchangamDisplayMapper.planetLord(
+              result.horaLord.primary,
+              isEnglish: isEnglish,
+            ),
+            font: font,
+          ),
+          _TimingLine(
             label: isEnglish ? 'Sunrise' : 'சூரிய உதயம்',
             value: PanchangamDisplayMapper.formatSunTime(result.sunrise),
             font: font,
@@ -156,6 +362,11 @@ class _ShareTimingsCard extends StatelessWidget {
           _TimingLine(
             label: isEnglish ? 'Sunset' : 'சூரிய அஸ்தமனம்',
             value: PanchangamDisplayMapper.formatSunTime(result.sunset),
+            font: font,
+          ),
+          _TimingLine(
+            label: isEnglish ? 'Ayanamsa' : 'அயனாம்சம்',
+            value: PanchangamDisplayMapper.formatAyanamsa(result.ayanamsaDegrees),
             font: font,
           ),
         ],
@@ -183,7 +394,7 @@ class _TimingLine extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 118,
+            width: 140,
             child: Text(
               label,
               style: font.copyWith(

@@ -6,10 +6,9 @@ import '../../../../core/constants/constants.dart';
 import '../../../../shared/services/alp_share_image_service.dart';
 import '../../domain/entities/birth_details.dart';
 import '../../domain/entities/horoscope_result.dart';
-import '../widgets/alp_consultation_sheet.dart';
 import '../widgets/horoscope_share_report.dart';
 
-/// Captures the Kundali report as a PNG and opens the system share sheet.
+/// Captures the Kundali report (Rasi + 14-row Table + Navamsa) as a PNG and opens the system share sheet.
 abstract final class HoroscopeShareService {
   static Future<void> shareKundaliReport({
     required BuildContext context,
@@ -38,19 +37,9 @@ abstract final class HoroscopeShareService {
       ),
     );
 
-    // 1. High-definition A4 consultation sheet capture
-    Uint8List? bytes = await AlpConsultationSheet.captureSheetImage(
-      context: context,
-      result: result,
-      birthDetails: birthDetails,
-      eventMoment: eventMoment,
-      isEnglish: isEnglish,
-      showRasiPlanetDegrees: showRasiPlanetDegrees,
-      showAlpDurationRanges: showAlpDurationRanges,
-    );
-
-    // 2. Fallback to widget capture if sheet capture returned null
-    bytes ??= await AlpShareImageService.captureWidgetPng(
+    // Capture the mobile-styled visual Kundali share report:
+    // Header -> V1 Rasi Chart -> ALP banner -> Hora/Dasha banner -> 14-Row Table -> Navamsa Chart -> Watermark & Footer
+    final Uint8List? bytes = await AlpShareImageService.captureWidgetPng(
       context: context,
       report: HoroscopeShareReport(
         result: result,

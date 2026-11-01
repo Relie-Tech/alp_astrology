@@ -16,6 +16,7 @@ class HoroscopeKundaliChartCard extends StatelessWidget {
     this.eventMoment,
     this.alpLongitude,
     this.showPlanetDegrees = true,
+    this.centerTitle,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class HoroscopeKundaliChartCard extends StatelessWidget {
   final DateTime? eventMoment;
   final double? alpLongitude;
   final bool showPlanetDegrees;
+  final String? centerTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class HoroscopeKundaliChartCard extends StatelessWidget {
     );
     final chartData = ChartData(
       type: baseChart.type,
-      centerTitle: isEnglish ? 'Rasi Chart' : 'ராசி சக்கரம்',
+      centerTitle: centerTitle ?? 'V1 Rashi Chart',
       houses: baseChart.houses,
     );
 

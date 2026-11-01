@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import '../../../../core/constants/constants.dart';
 import '../../../../shared/widgets/alp_share_watermark.dart';
-import '../../../../theme/alp_brand_colors.dart';
-import '../../../../theme/alp_typography.dart';
 import '../../domain/entities/birth_details.dart';
 import '../../domain/entities/horoscope_result.dart';
 import '../screens/horoscope_result_screen.dart';
 import 'horoscope_charts_summary_strip.dart';
 
-/// Print-style Kundali layout for sharing (brand colors, not legacy pink/blue).
+/// Print/share style Kundali layout matching Image 2 reference:
+/// 1. Header (Name, DOB, Time, Age, ALP period)
+/// 2. V1 Rasi Chart
+/// 3. ALP orange banner
+/// 4. Hora/Dasha magenta banner
+/// 5. 14-Row Table (ALP, ARP, AB, Lagna, Sun..Ketu, Mandi)
+/// 6. Navamsa Chart (நவாம்சம்) with center title and ALP marker
+/// 7. S.POTHUVUDAIMOORTHY / ALP Inventor / ALP Astrologer signature
+/// 8. Watermark
 class HoroscopeShareReport extends StatelessWidget {
   const HoroscopeShareReport({
     required this.result,
@@ -31,110 +35,36 @@ class HoroscopeShareReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bodyFont = AlpTypography.forLanguage(isEnglish: isEnglish);
-
     return AlpShareWatermark(
       child: ColoredBox(
         color: Colors.white,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+          padding: const EdgeInsets.fromLTRB(10, 12, 10, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                AppConstants.appName,
-                textAlign: TextAlign.center,
-                style: bodyFont.copyWith(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: AlpBrandColors.homeGold,
-                  letterSpacing: 0.6,
-                ),
-              ),
-              const SizedBox(height: 10),
               HoroscopeChartsSummaryStrip(
-              result: result,
-              birthDetails: birthDetails,
-              eventMoment: eventMoment,
-              isEnglish: isEnglish,
-            ),
-            const SizedBox(height: 4),
-            HoroscopeChartSection(
-              result: result,
-              birthDetails: birthDetails,
-              eventMoment: eventMoment,
-              showRasiPlanetDegrees: showRasiPlanetDegrees,
-              showAlpDurationRanges: showAlpDurationRanges,
-              useDesktopRasiChart: true,
-            ),
-            const SizedBox(height: 16),
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: AlpBrandColors.homeGoldBorder,
-            ),
-            const SizedBox(height: 12),
-            _ShareInventorFooter(
-              isEnglish: isEnglish,
-              bodyFont: bodyFont,
-            ),
-            const SizedBox(height: 10),
-            const AlpShareBrandFooter(),
-          ],
-        ),
-      ),
-      ),
-    );
-  }
-}
-
-class _ShareInventorFooter extends StatelessWidget {
-  const _ShareInventorFooter({
-    required this.isEnglish,
-    required this.bodyFont,
-  });
-
-  final bool isEnglish;
-  final TextStyle bodyFont;
-
-  @override
-  Widget build(BuildContext context) {
-    final nameStyle = GoogleFonts.inter(
-      fontSize: 12,
-      fontWeight: FontWeight.w800,
-      color: AlpBrandColors.homeGold,
-      letterSpacing: 0.4,
-    );
-    final roleStyle = bodyFont.copyWith(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      color: AlpBrandColors.textSecondary,
-      height: 1.3,
-    );
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Dr. S. Pothuvudaimoorthy', style: nameStyle),
-              const SizedBox(height: 2),
-              Text(
-                isEnglish ? 'ALP Inventor' : 'ALP கண்டுபிடிப்பாளர்',
-                style: roleStyle,
+                result: result,
+                birthDetails: birthDetails,
+                eventMoment: eventMoment,
+                isEnglish: isEnglish,
               ),
+              const SizedBox(height: 4),
+              HoroscopeChartSection(
+                result: result,
+                birthDetails: birthDetails,
+                eventMoment: eventMoment,
+                showRasiPlanetDegrees: showRasiPlanetDegrees,
+                showAlpDurationRanges: showAlpDurationRanges,
+                useDesktopRasiChart: true,
+              ),
+              const SizedBox(height: 16),
+              const AlpShareInventorFooter(),
             ],
           ),
         ),
-        Text(
-          isEnglish ? 'ALP Astrologer' : 'ALP ஜோதிடர்',
-          textAlign: TextAlign.right,
-          style: roleStyle,
-        ),
-      ],
+      ),
     );
   }
 }

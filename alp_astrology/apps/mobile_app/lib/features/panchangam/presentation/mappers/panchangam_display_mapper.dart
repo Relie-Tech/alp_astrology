@@ -111,7 +111,7 @@ abstract final class PanchangamDisplayMapper {
     'Tarana': 'தாரண',
     'Parthiva': 'பார்த்திவ',
     'Vyaya': 'வ்யய',
-    'Sarvajit': 'சர்வஜித்',
+    'Sarvajit': 'சர்வজিৎ',
     'Sarvadhari': 'சர்வதாரி',
     'Virodhi': 'விரோதி',
     'Vikrita': 'விக்ருதி',
@@ -410,5 +410,201 @@ abstract final class PanchangamDisplayMapper {
       );
     }
     return lines.join('\n');
+  }
+
+  static const Map<String, String> _nakshatraDevatas = <String, String>{
+    'Ashwini': 'அஸ்வினி குமாரர்கள்',
+    'Bharani': 'யமன்',
+    'Krittika': 'அக்னி',
+    'Rohini': 'பிரம்மா',
+    'Mrigashira': 'சந்திரன்',
+    'Ardra': 'ருத்ரன்',
+    'Punarvasu': 'அதிதி',
+    'Pushya': 'பிரஹஸ்பதி',
+    'Ashlesha': 'சர்ப்பம்',
+    'Magha': 'பித்ருக்கள்',
+    'Purva Phalguni': 'பகம்',
+    'Uttara Phalguni': 'அரியமான்',
+    'Hasta': 'சூரியன் / சாவித்ரி',
+    'Chitra': 'விஸ்வகர்மா',
+    'Swati': 'வாயு',
+    'Vishakha': 'இந்திராக்னி',
+    'Anuradha': 'மித்ரன்',
+    'Jyeshtha': 'இந்திரன்',
+    'Mula': 'நிருதி',
+    'Purva Ashadha': 'அபஸ் / வருணன்',
+    'Uttara Ashadha': 'விஸ்வேதேவர்',
+    'Shravana': 'மஹாவிஷ்ணு',
+    'Dhanishta': 'அஷ்ட வசுக்கள்',
+    'Shatabhisha': 'வருணன்',
+    'Purva Bhadrapada': 'அஜைகபாதர்',
+    'Uttara Bhadrapada': 'அகிர்புத்னியர்',
+    'Revati': 'பூஷா',
+  };
+
+  static const Map<String, String> _nakshatraDevatasEn = <String, String>{
+    'Ashwini': 'Ashwini Kumaras',
+    'Bharani': 'Yama',
+    'Krittika': 'Agni',
+    'Rohini': 'Brahma',
+    'Mrigashira': 'Chandra / Soma',
+    'Ardra': 'Rudra',
+    'Punarvasu': 'Aditi',
+    'Pushya': 'Brihaspati',
+    'Ashlesha': 'Sarpa / Naga',
+    'Magha': 'Pitrus',
+    'Purva Phalguni': 'Bhaga',
+    'Uttara Phalguni': 'Aryaman',
+    'Hasta': 'Savita / Surya',
+    'Chitra': 'Vishwakarma',
+    'Swati': 'Vayu',
+    'Vishakha': 'Indragni',
+    'Anuradha': 'Mitra',
+    'Jyeshtha': 'Indra',
+    'Mula': 'Nirriti',
+    'Purva Ashadha': 'Apas / Varuna',
+    'Uttara Ashadha': 'Visvedevas',
+    'Shravana': 'Maha Vishnu',
+    'Dhanishta': 'Ashta Vasus',
+    'Shatabhisha': 'Varuna',
+    'Purva Bhadrapada': 'Aja Ekapada',
+    'Uttara Bhadrapada': 'Ahirbudhnya',
+    'Revati': 'Pushan',
+  };
+
+  static String nakshatraDevata(String nakshatra, {required bool isEnglish}) {
+    if (isEnglish) {
+      return _nakshatraDevatasEn[nakshatra] ?? 'Agni';
+    }
+    return _nakshatraDevatas[nakshatra] ?? 'அக்னி';
+  }
+
+  static const Map<String, String> _tithiDevatas = <String, String>{
+    'Pratipada': 'அக்னி',
+    'Dwitiya': 'பிரம்மா',
+    'Tritiya': 'கௌரி',
+    'Chaturthi': 'விநாயகர்',
+    'Panchami': 'நாகர் / சர்ப்பம்',
+    'Shashthi': 'முருகன்',
+    'Saptami': 'சூரியன்',
+    'Ashtami': 'சிவபெருமான்',
+    'Navami': 'துர்க்கை',
+    'Dashami': 'எமன்',
+    'Ekadashi': 'மஹாவிஷ்ணு',
+    'Dwadashi': 'மஹாவிஷ்ணு',
+    'Trayodashi': 'மன்மதன்',
+    'Chaturdashi': 'சிவன்',
+    'Purnima': 'சந்திரன்',
+    'Amavasya': 'பித்ருக்கள்',
+  };
+
+  static const Map<String, String> _tithiDevatasEn = <String, String>{
+    'Pratipada': 'Agni',
+    'Dwitiya': 'Brahma',
+    'Tritiya': 'Gauri',
+    'Chaturthi': 'Ganesha',
+    'Panchami': 'Naga / Sarpa',
+    'Shashthi': 'Kartikeya',
+    'Saptami': 'Surya',
+    'Ashtami': 'Shiva',
+    'Navami': 'Durga',
+    'Dashami': 'Yama',
+    'Ekadashi': 'Maha Vishnu',
+    'Dwadashi': 'Maha Vishnu',
+    'Trayodashi': 'Kamadeva',
+    'Chaturdashi': 'Shiva',
+    'Purnima': 'Moon',
+    'Amavasya': 'Pitrus',
+  };
+
+  static String tithiDevata(String tithiRaw, {required bool isEnglish}) {
+    final tithiClean = tithiRaw.replaceAll('Shukla ', '').replaceAll('Krishna ', '').trim();
+    if (isEnglish) {
+      return _tithiDevatasEn[tithiClean] ?? 'Maha Vishnu';
+    }
+    return _tithiDevatas[tithiClean] ?? 'மஹாவிஷ்ணு';
+  }
+
+  static const Map<String, String> _tithiSoonyaRasis = <String, String>{
+    'Pratipada': 'துலாம் - மகரம்',
+    'Dwitiya': 'தனுசு - மீனம்',
+    'Tritiya': 'சிம்மம் - மகரம்',
+    'Chaturthi': 'ரிஷபம் - கும்பம்',
+    'Panchami': 'மிதுனம் - கன்னி',
+    'Shashthi': 'மேஷம் - சிம்மம்',
+    'Saptami': 'தனுசு - கடகம்',
+    'Ashtami': 'மிதுனம் - கன்னி',
+    'Navami': 'சிம்மம் - விருச்சிகம்',
+    'Dashami': 'சிம்மம் - விருச்சிகம்',
+    'Ekadashi': 'தனுசு - மீனம்',
+    'Dwadashi': 'துலாம் - மகரம்',
+    'Trayodashi': 'ரிஷபம் - சிம்மம்',
+    'Chaturdashi': 'மிதுனம் - கன்னி - தனுசு - மீனம்',
+    'Purnima': '—',
+    'Amavasya': '—',
+  };
+
+  static const Map<String, String> _tithiSoonyaRasisEn = <String, String>{
+    'Pratipada': 'Libra - Capricorn',
+    'Dwitiya': 'Sagittarius - Pisces',
+    'Tritiya': 'Leo - Capricorn',
+    'Chaturthi': 'Taurus - Aquarius',
+    'Panchami': 'Gemini - Virgo',
+    'Shashthi': 'Aries - Leo',
+    'Saptami': 'Sagittarius - Cancer',
+    'Ashtami': 'Gemini - Virgo',
+    'Navami': 'Leo - Scorpio',
+    'Dashami': 'Leo - Scorpio',
+    'Ekadashi': 'Sagittarius - Pisces',
+    'Dwadashi': 'Libra - Capricorn',
+    'Trayodashi': 'Taurus - Leo',
+    'Chaturdashi': 'Gemini - Virgo - Sagittarius - Pisces',
+    'Purnima': '—',
+    'Amavasya': '—',
+  };
+
+  static String tithiSoonyaRasis(String tithiRaw, {required bool isEnglish}) {
+    final tithiClean = tithiRaw.replaceAll('Shukla ', '').replaceAll('Krishna ', '').trim();
+    if (isEnglish) {
+      return _tithiSoonyaRasisEn[tithiClean] ?? 'Libra - Capricorn';
+    }
+    return _tithiSoonyaRasis[tithiClean] ?? 'துலாம் - மகரம்';
+  }
+
+  static const Map<String, String> _karanaDevatas = <String, String>{
+    'Bava': 'இந்திரன்',
+    'Balava': 'சாஸ்தா',
+    'Kaulava': 'மித்ரன்',
+    'Taitila': 'ஆர்யமா',
+    'Garaja': 'பூமி',
+    'Vanija': 'ஸ்ரீ தேவி',
+    'Vishti': 'யமன்',
+    'Shakuni': 'கலியுகன்',
+    'Chatushpada': 'விருஷபம்',
+    'Naga': 'சர்ப்பம்',
+    'Kimstughna': 'வாயு',
+  };
+
+  static const Map<String, String> _karanaLords = <String, String>{
+    'Bava': 'சூரியன்',
+    'Balava': 'ராகு',
+    'Kaulava': 'செவ்வாய்',
+    'Taitila': 'புதன்',
+    'Garaja': 'குரு',
+    'Vanija': 'சுக்கிரன்',
+    'Vishti': 'சனி',
+    'Shakuni': 'ராகு',
+    'Chatushpada': 'கேது',
+    'Naga': 'ராகு',
+    'Kimstughna': 'கேது',
+  };
+
+  static String karanaDevata(String karana, {required bool isEnglish}) {
+    return _karanaDevatas[karana] ?? (isEnglish ? 'Sastha' : 'சாஸ்தா');
+  }
+
+  static String karanaLord(String karana, {required bool isEnglish}) {
+    final lord = _karanaLords[karana] ?? (isEnglish ? 'Rahu' : 'ராகு');
+    return isEnglish ? AstrologyDisplayMapper.planet(lord, isEnglish: true) : lord;
   }
 }

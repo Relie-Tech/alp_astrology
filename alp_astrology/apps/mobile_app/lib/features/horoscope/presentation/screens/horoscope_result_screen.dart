@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/app_language_builder.dart';
 import '../../domain/entities/birth_details.dart';
@@ -179,7 +179,7 @@ class HoroscopeChartSection extends StatelessWidget {
                   eventMoment: eventMoment,
                   alpLongitude: alpLongitude,
                   centerTitle:
-                      isEnglish ? 'Navamsa Chart' : 'நவாம்ச சக்கரம்',
+                      isEnglish ? 'Navamsa Chart' : 'நவாம்சம்',
                 ),
                 useTamil: useTamil,
                 showPlanetDegrees: showRasiPlanetDegrees,
@@ -246,3 +246,4 @@ class _SouthIndianChartCard extends StatelessWidget {
     );
   }
 }
+

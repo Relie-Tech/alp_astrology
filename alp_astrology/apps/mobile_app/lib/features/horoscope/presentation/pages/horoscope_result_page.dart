@@ -34,6 +34,11 @@ import '../widgets/horoscope_charts_summary_strip.dart';
 import '../widgets/horoscope_alp_navigation_strip.dart';
 import '../widgets/horoscope_result_toolbar.dart';
 import '../../../panchangam/presentation/widgets/tabs/horoscope_panchangam_tab.dart';
+import '../../../panchangam/presentation/services/panchangam_share_service.dart';
+import '../../../panchangam/presentation/mappers/panchangam_transit_mapper.dart';
+import '../../../panchangam/presentation/providers/panchangam_day_provider.dart';
+import '../../../panchangam/presentation/providers/panchangam_hora_provider.dart';
+import '../../../settings/presentation/controllers/app_calculation_preferences_controller.dart';
 
 /// Horoscope result screen driven by the injected calculation pipeline.
 class HoroscopeResultPage extends ConsumerStatefulWidget {
@@ -132,7 +137,7 @@ class _HoroscopeResultPageState extends ConsumerState<HoroscopeResultPage> {
                   showShare: canShare,
                   showPrint: canShare,
                   onShare: canShare
-                      ? () => _bodyKey.currentState?.shareKundaliReport()
+                      ? () => _bodyKey.currentState?.shareCurrentTabReport()
                       : null,
                   onPrint: canShare
                       ? () => _bodyKey.currentState?.printKundaliReport()
@@ -399,6 +404,79 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     _chartsScrollController.dispose();
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> shareCurrentTabReport() async {
+    final isWideStudio = AlpResponsive.isWideStudio(context);
+    final activeIndex = _tabController.index;
+    final isEn = appLanguageNotifier.value == 'en';
+
+    // Mobile tabs: 0: Kundali, 1: Dasha, 2: Panchangam, 3: AB, 4: ARP, 5: Transit, 6: Rules, 7: Notes
+    // Wide Studio tabs: 0: Dasha, 1: Panchangam, 2: AB, 3: ARP, 4: Transit, 5: Rules, 6: Notes
+    final isPanchangam = isWideStudio ? activeIndex == 1 : activeIndex == 2;
+
+    if (isPanchangam) {
+      await _sharePanchangamTab(isEn: isEn);
+      return;
+    }
+
+    // Default to Kundali report (PDF / Chart Image with Navamsa)
+    await shareKundaliReport();
+  }
+
+  Future<void> _sharePanchangamTab({required bool isEn}) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.hideCurrentSnackBar();
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          isEn ? 'Preparing share imageâ€¦' : 'à®ªà®•à®¿à®°à¯à®µà¯ à®ªà®Ÿà®®à¯ à®¤à®¯à®¾à®°à®¾à®•à®¿à®±à®¤à¯â€¦',
+        ),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+
+    try {
+      final refMoment = widget.birthDetails.dateTimeOfBirth;
+      final selectedDate = DateTime(
+        refMoment.year,
+        refMoment.month,
+        refMoment.day,
+      );
+      final place =
+          PanchangamTransitMapper.placeFromBirthDetails(widget.birthDetails);
+      final timingsKey = panchangamTimingsKey(
+        selectedDate: selectedDate,
+        formula: horaFormulaNotifier.value,
+        sunriseMethod: sunriseMethodNotifier.value,
+        place: place,
+      );
+      final panchangamResult =
+          await ref.read(panchangamDayProvider(timingsKey).future);
+
+      if (!mounted) return;
+
+      await PanchangamShareService.shareDayReport(
+        context: context,
+        result: panchangamResult,
+        selectedDate: selectedDate,
+        placeLabel: widget.birthDetails.city,
+        isEnglish: isEn,
+      );
+    } catch (e) {
+      if (mounted) {
+        messenger?.hideCurrentSnackBar();
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(
+              isEn
+                  ? 'Unable to share Panchangam: $e'
+                  : 'à®ªà®žà¯à®šà®¾à®™à¯à®•à®¤à¯à®¤à¯ˆ à®ªà®•à®¿à®° à®®à¯à®Ÿà®¿à®¯à®µà®¿à®²à¯à®²à¯ˆ: $e',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   Future<void> shareKundaliReport() async {
@@ -888,7 +966,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
                 onBirthDateChanged: widget.onBirthDateChanged,
                 onBirthTimeCorrectionLocked: widget.onBirthTimeCorrectionLocked,
                 onEventChanged: _onEventMomentChanged,
-                onShare: shareKundaliReport,
+                onShare: shareCurrentTabReport,
               ),
             ),
             HoroscopeAlpNavigationStrip(
