@@ -1,3 +1,6 @@
+import 'package:alp_engine/alp_engine.dart'
+    show AlpMandiEngine, EphemerisBirthInput, SwissEphemerisService;
+
 import '../calculators/contracts/dasha_calculator.dart';
 import '../calculators/contracts/lagnam_calculator.dart';
 import '../calculators/contracts/nakshatra_calculator.dart';
@@ -107,6 +110,27 @@ class HoroscopeCalculationPipeline {
       nakshatra: nakshatra,
     );
 
+    double? mandiLongitude;
+    final lat = request.latitude;
+    final lon = request.longitude;
+    if (lat != null && lon != null) {
+      try {
+        final ephemeris = SwissEphemerisService();
+        final tz = request.timezone.isNotEmpty ? request.timezone : 'Asia/Kolkata';
+        final tzOffset = EphemerisBirthInput.resolveTimezoneOffsetHours(tz);
+        final mandiResult = await const AlpMandiEngine().calculate(
+          birthDateTime: request.dateOfBirth,
+          latitude: lat,
+          longitude: lon,
+          timezoneOffsetHours: tzOffset,
+          ephemerisService: ephemeris,
+        );
+        mandiLongitude = mandiResult.mandiLongitude;
+      } catch (_) {
+        // Fallback gracefully when native ephemeris library is unavailable.
+      }
+    }
+
     return HoroscopeCalculationOutput(
       request: request,
       lagnam: lagnam,
@@ -116,6 +140,7 @@ class HoroscopeCalculationPipeline {
       navamsaChart: navamsaChart,
       nakshatra: nakshatra,
       dasha: dasha,
+      mandiLongitude: mandiLongitude,
     );
   }
 }

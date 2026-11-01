@@ -58,7 +58,7 @@ class LicenseUnlockService {
           '[LicenseUnlockService] Email mismatch. Expected: ${expectedEmail.trim().toLowerCase()}, Token email: ${token.email}',
         );
         return LicenseUnlockFailure(
-          'Unlock code does not match the email on this device.',
+          'Unlock code does not match the entered email address.',
         );
       }
 

@@ -26,6 +26,8 @@ abstract final class AstrologyDisplayMapper {
     'Saturn': 'சனி',
     'Rahu': 'ராகு',
     'Ketu': 'கேது',
+    'Mandi': 'மாந்தி',
+    'Maandhi': 'மாந்தி',
   };
 
   /// Short graha labels for the chart summary table (reference ALP layout).
@@ -43,6 +45,8 @@ abstract final class AstrologyDisplayMapper {
     'Saturn': 'சனி',
     'Rahu': 'ராகு',
     'Ketu': 'கேது',
+    'Mandi': 'மாந்தி',
+    'Maandhi': 'மாந்தி',
   };
 
   static const Map<String, String> _englishCompactPlanets = <String, String>{
@@ -59,6 +63,8 @@ abstract final class AstrologyDisplayMapper {
     'Saturn': 'Sat',
     'Rahu': 'Rahu',
     'Ketu': 'Ketu',
+    'Mandi': 'Mandi',
+    'Maandhi': 'Mandi',
   };
 
   static const Map<String, String> _tamilNakshatras = <String, String>{

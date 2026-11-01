@@ -52,6 +52,7 @@ class EngineAdapter {
       navamsaChart: result.navamsaChart,
       nakshatraResult: result.nakshatraResult,
       dashaResult: result.dashaResult,
+      mandiLongitude: result.mandiLongitude,
     );
   }
 

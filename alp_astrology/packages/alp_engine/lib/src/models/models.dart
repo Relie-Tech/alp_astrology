@@ -1,6 +1,7 @@
 export 'alp_arp_constants.dart';
 export 'alp_arp_result.dart';
 export 'alp_ab_result.dart';
+export 'alp_mandi_result.dart';
 export 'alp_boundary_config.dart';
 export 'alp_boundary_constants.dart';
 export 'alp_calculation_config.dart';

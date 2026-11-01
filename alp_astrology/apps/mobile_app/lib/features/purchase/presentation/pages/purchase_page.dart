@@ -111,7 +111,10 @@ class _PurchasePageState extends State<PurchasePage> {
         final String tamilError;
         final String englishError;
         final msg = result.message.toLowerCase();
-        if (msg.contains('சாதன') || msg.contains('device')) {
+        if (msg.contains('email') || msg.contains('match') || msg.contains('மின்னஞ்சல்')) {
+          tamilError = 'இந்த Unlock குறியீடு கொடுக்கப்பட்டுள்ள மின்னஞ்சலுக்கு பொருந்தவில்லை. மின்னஞ்சலைச் சரிபார்க்கவும்.';
+          englishError = 'Unlock code does not match the entered email address. Please verify your email.';
+        } else if (msg.contains('மற்றொரு சாதனத்தில்') || msg.contains('already active on another device') || msg.contains('binding conflict')) {
           tamilError = 'இந்த கணக்கு ஏற்கெனவே மற்றொரு சாதனத்தில் பயன்பாட்டில் உள்ளது. சாதனத்தை மாற்ற Admin-ஐத் தொடர்பு கொள்ளவும்.';
           englishError = 'This license is already active on another device. Please contact Admin to switch devices.';
         } else if (msg.contains('இணைய') || msg.contains('internet')) {
@@ -119,9 +122,6 @@ class _PurchasePageState extends State<PurchasePage> {
           englishError = 'Internet connection is required once to verify and register your device.';
         } else if (msg.contains('format')) {
           tamilError = 'Unlock குறியீட்டின் வடிவம் தவறானது (முழு குறியீடும் ALP1. அல்லது ALP2. உடன் தொடங்க வேண்டும்).';
-          englishError = result.message;
-        } else if (msg.contains('email') || msg.contains('match')) {
-          tamilError = 'இந்த Unlock குறியீடு கொடுக்கப்பட்டுள்ள மின்னஞ்சலுக்கு பொருந்தவில்லை.';
           englishError = result.message;
         } else if (msg.contains('expired')) {
           tamilError = 'Unlock குறியீடு காலாவதியானது.';

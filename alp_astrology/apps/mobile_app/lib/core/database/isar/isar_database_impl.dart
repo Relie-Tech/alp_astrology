@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:alp_database/alp_database.dart';
 import 'package:isar/isar.dart';
 import 'package:flutter/foundation.dart';
@@ -33,13 +35,46 @@ class IsarDatabaseImpl implements IsarDatabase {
       final directory = await getApplicationDocumentsDirectory();
       dirPath = directory.path;
     }
-    
-    _instance = await Isar.open(
-      schemas,
-      directory: dirPath,
-      name: 'alp_astrology',
-    );
-    return _instance!;
+
+    try {
+      _instance = await Isar.open(
+        schemas,
+        directory: dirPath,
+        name: 'alp_astrology',
+      );
+      return _instance!;
+    } catch (e, stack) {
+      debugPrint('[IsarDatabaseImpl] Initial open failed ($e). Attempting auto-recovery...');
+      if (!kIsWeb && dirPath.isNotEmpty) {
+        try {
+          final existingInstance = Isar.getInstance('alp_astrology');
+          if (existingInstance != null) {
+            await existingInstance.close(deleteFromDisk: true);
+          }
+
+          final isarFile = File('$dirPath/alp_astrology.isar');
+          final lockFile = File('$dirPath/alp_astrology.isar.lock');
+          if (await isarFile.exists()) {
+            await isarFile.delete();
+          }
+          if (await lockFile.exists()) {
+            await lockFile.delete();
+          }
+
+          debugPrint('[IsarDatabaseImpl] Auto-recovery: Re-opening clean Isar database...');
+          _instance = await Isar.open(
+            schemas,
+            directory: dirPath,
+            name: 'alp_astrology',
+          );
+          return _instance!;
+        } catch (recoveryError, recoveryStack) {
+          debugPrint('[IsarDatabaseImpl] Auto-recovery failed: $recoveryError\n$recoveryStack');
+          rethrow;
+        }
+      }
+      rethrow;
+    }
   }
 
   /// Closes the database instance.

@@ -2,13 +2,14 @@ import 'package:alp_engine/alp_engine.dart';
 
 import '../../domain/entities/birth_details.dart';
 import '../../domain/entities/horoscope_result.dart';
+import '../../engine/utils/navamsa.dart';
 import '../../engine/utils/zodiac_sign.dart';
 import '../models/chart_data.dart';
 import '../models/chart_house.dart';
 import '../models/chart_planet.dart';
 import 'chart_data_mapper.dart';
 
-/// South Indian rasi chart for the AB tab — birth grahas + ALP + AB at event.
+/// South Indian rasi and navamsa chart for the AB tab — birth grahas + ALP + AB at event.
 abstract final class AbChartDataMapper {
   static ChartData? fromHoroscopeResult({
     required HoroscopeResult result,
@@ -16,20 +17,29 @@ abstract final class AbChartDataMapper {
     required DateTime eventMoment,
     required AlpAbResult abResult,
     required bool isEnglish,
+    ChartType type = ChartType.rasi,
   }) {
     final base = ChartDataMapper.fromHoroscopeResult(
       result,
-      type: ChartType.rasi,
+      type: type,
       birthDetails: birthDetails,
       eventMoment: eventMoment,
     );
 
-    return _injectAbMarker(base, abResult.abLongitude);
+    return _injectAbMarker(base, abResult.abLongitude, type: type);
   }
 
-  static ChartData _injectAbMarker(ChartData chart, double abLongitude) {
-    final abSignName = ZodiacSign.nameForLongitude(abLongitude);
-    final abDegreeInSign = ZodiacSign.degreeInSign(abLongitude);
+  static ChartData _injectAbMarker(
+    ChartData chart,
+    double abLongitude, {
+    ChartType type = ChartType.rasi,
+  }) {
+    final abSignName = type == ChartType.navamsa
+        ? Navamsa.resolveFromLongitude(abLongitude).signName
+        : ZodiacSign.nameForLongitude(abLongitude);
+    final abDegreeInSign = type == ChartType.navamsa
+        ? (abLongitude % (30 / 9)) * 9
+        : ZodiacSign.degreeInSign(abLongitude);
 
     final houses = <ChartHouse>[
       for (final house in chart.houses)

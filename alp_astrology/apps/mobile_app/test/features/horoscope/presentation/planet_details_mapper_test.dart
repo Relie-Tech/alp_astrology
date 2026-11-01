@@ -10,7 +10,7 @@ import 'package:alp_mobile_app/features/horoscope/engine/models/rasi_chart.dart'
 import 'package:alp_mobile_app/features/horoscope/presentation/mappers/planet_details_mapper.dart';
 import '../test_support/dasha_fixtures.dart';
 
-HoroscopeResult _sampleResult() {
+HoroscopeResult _sampleResult({double? mandiLongitude}) {
   return HoroscopeResult(
     clientName: 'Ravi',
     dateOfBirth: DateTime(1990, 5, 15),
@@ -91,6 +91,7 @@ HoroscopeResult _sampleResult() {
       pada: 2,
     ),
     dashaResult: buildTestDashaCalculationResult(),
+    mandiLongitude: mandiLongitude,
   );
 }
 
@@ -130,6 +131,30 @@ void main() {
       expect(saturn.isRetrograde, isTrue);
       expect(saturn.retrogradeLabel, 'Retrograde');
       expect(saturn.rasi, 'Makara');
+    });
+
+    test('includes Mandi when mandiLongitude is present', () {
+      final rows = PlanetDetailsMapper.fromHoroscopeResult(_sampleResult(mandiLongitude: 298.5));
+
+      expect(
+        rows.map((row) => row.planetName).toList(),
+        [
+          'Lagna',
+          'Sun',
+          'Moon',
+          'Mars',
+          'Mercury',
+          'Jupiter',
+          'Venus',
+          'Saturn',
+          'Rahu',
+          'Ketu',
+          'Mandi',
+        ],
+      );
+      expect(rows.last.planetName, 'Mandi');
+      expect(rows.last.rasi, 'Makara');
+      expect(rows.last.longitude, 298.5);
     });
   });
 }

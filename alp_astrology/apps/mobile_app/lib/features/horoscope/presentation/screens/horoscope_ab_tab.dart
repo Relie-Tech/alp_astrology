@@ -17,7 +17,7 @@ import '../providers/horoscope_ab_provider.dart';
 import '../widgets/chart_graha_summary_table.dart';
 import '../widgets/south_indian_chart_widget.dart';
 
-/// AB tab — active AB rasi period, rasi chart (ALP + AB), full graha table.
+/// AB tab — active AB rasi period, rasi chart (ALP + AB), full graha table, and Navamsa chart.
 class HoroscopeAbTab extends ConsumerWidget {
   const HoroscopeAbTab({
     required this.result,
@@ -57,15 +57,16 @@ class HoroscopeAbTab extends ConsumerWidget {
           ),
         );
 
-        final chartData = AbChartDataMapper.fromHoroscopeResult(
+        final rasiChartData = AbChartDataMapper.fromHoroscopeResult(
           result: result,
           birthDetails: birthDetails,
           eventMoment: eventMoment,
           abResult: abResult,
           isEnglish: isEnglish,
+          type: ChartType.rasi,
         );
 
-        if (chartData == null) {
+        if (rasiChartData == null) {
           return Center(
             child: Text(
               isEnglish
@@ -74,6 +75,18 @@ class HoroscopeAbTab extends ConsumerWidget {
             ),
           );
         }
+
+        final hasNavamsa = result.navamsaChart.houses.isNotEmpty;
+        final navamsaChartData = hasNavamsa
+            ? AbChartDataMapper.fromHoroscopeResult(
+                result: result,
+                birthDetails: birthDetails,
+                eventMoment: eventMoment,
+                abResult: abResult,
+                isEnglish: isEnglish,
+                type: ChartType.navamsa,
+              )
+            : null;
 
         final tableRows = AbTabTableMapper.rows(
           result: result,
@@ -120,12 +133,13 @@ class HoroscopeAbTab extends ConsumerWidget {
               child: Column(
                 children: [
                   SouthIndianChartWidget(
-                    data: chartData.copyWithCenterTitle(
+                    data: rasiChartData.copyWithCenterTitle(
                       isEnglish ? 'Rasi Chart' : 'ராசி சக்கரம்',
                     ),
                     useTamil: !isEnglish,
                     showPlanetDegrees: showPlanetDegrees,
                     displayStyle: ChartDisplayStyle.desktopCompact,
+                    gradientPlanetName: 'AB',
                   ),
                   if (tableRows.isNotEmpty)
                     ChartGrahaSummaryTable(
@@ -133,10 +147,34 @@ class HoroscopeAbTab extends ConsumerWidget {
                       isEnglish: isEnglish,
                       useDesktopStyle: true,
                       seamlessTop: true,
+                      gradientPlanetName: 'AB',
                     ),
                 ],
               ),
             ),
+            if (navamsaChartData != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.85),
+                  ),
+                  boxShadow: AlpBrandColors.homeCardShadow,
+                ),
+                padding: const EdgeInsets.fromLTRB(0, 10, 0, 12),
+                child: SouthIndianChartWidget(
+                  data: navamsaChartData.copyWithCenterTitle(
+                    isEnglish ? 'Navamsa Chart' : 'நவாம்ச சக்கரம்',
+                  ),
+                  useTamil: !isEnglish,
+                  showPlanetDegrees: showPlanetDegrees,
+                  displayStyle: ChartDisplayStyle.desktopCompact,
+                  gradientPlanetName: 'AB',
+                ),
+              ),
+            ],
           ],
         );
       },

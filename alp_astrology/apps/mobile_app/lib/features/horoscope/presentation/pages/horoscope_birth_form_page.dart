@@ -238,20 +238,24 @@ class _HoroscopeBirthFormPageState
     );
 
     if (_saveOnPhone) {
-      final client = Client(
-        id: clientId,
-        name: birthDetails.name,
-        gender: birthDetails.gender,
-        dateOfBirth: birthDetails.dateOfBirth,
-        timeOfBirth: birthDetails.timeOfBirth,
-        country: birthDetails.country,
-        state: birthDetails.state,
-        city: birthDetails.city,
-        latitude: birthDetails.latitude,
-        longitude: birthDetails.longitude,
-        timezone: birthDetails.timezone,
-      );
-      await ref.read(clientsProvider.notifier).saveClient(client);
+      try {
+        final client = Client(
+          id: clientId,
+          name: birthDetails.name,
+          gender: birthDetails.gender,
+          dateOfBirth: birthDetails.dateOfBirth,
+          timeOfBirth: birthDetails.timeOfBirth,
+          country: birthDetails.country,
+          state: birthDetails.state,
+          city: birthDetails.city,
+          latitude: birthDetails.latitude,
+          longitude: birthDetails.longitude,
+          timezone: birthDetails.timezone,
+        );
+        await ref.read(clientsProvider.notifier).saveClient(client);
+      } catch (e, stack) {
+        debugPrint('[HoroscopeBirthFormPage] Non-fatal error saving client locally: $e\n$stack');
+      }
     }
 
     if (!mounted) {

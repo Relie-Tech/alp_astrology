@@ -19,6 +19,7 @@ class HoroscopeCalculationOutput {
     required this.navamsaChart,
     required this.nakshatra,
     required this.dasha,
+    this.mandiLongitude,
   });
 
   /// Source request.
@@ -44,4 +45,7 @@ class HoroscopeCalculationOutput {
 
   /// Dasha stage output.
   final DashaCalculationResult dasha;
+
+  /// Sidereal longitude of Mandi (மாந்தி) in degrees ([0°, 360°)).
+  final double? mandiLongitude;
 }

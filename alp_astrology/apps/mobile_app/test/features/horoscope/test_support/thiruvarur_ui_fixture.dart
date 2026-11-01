@@ -89,6 +89,7 @@ abstract final class ThiruvarurUiFixture {
       navamsaChart: const NavamsaChart(lagnaHouseNumber: 1, houses: []),
       nakshatraResult: const NakshatraCalculationResult(name: 'Uttara Ashadha'),
       dashaResult: buildTestDashaCalculationResult(),
+      mandiLongitude: 298.5,
     );
   }
 

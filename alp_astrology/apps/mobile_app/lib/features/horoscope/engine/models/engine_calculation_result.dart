@@ -43,4 +43,7 @@ class EngineCalculationResult {
 
   /// Dasha stage result.
   DashaCalculationResult get dashaResult => output.dasha;
+
+  /// Sidereal Mandi longitude.
+  double? get mandiLongitude => output.mandiLongitude;
 }

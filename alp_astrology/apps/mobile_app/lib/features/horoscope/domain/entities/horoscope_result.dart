@@ -22,6 +22,7 @@ class HoroscopeResult {
     required this.navamsaChart,
     required this.nakshatraResult,
     required this.dashaResult,
+    this.mandiLongitude,
   });
 
   /// Client display name.
@@ -59,6 +60,9 @@ class HoroscopeResult {
 
   /// Structured dasha output.
   final DashaCalculationResult dashaResult;
+
+  /// Sidereal longitude of Mandi (மாந்தி) in degrees ([0°, 360°)).
+  final double? mandiLongitude;
 
   /// Ascendant degree within lagna sign.
   double? get ascendantDegree => lagnamResult.degree;
