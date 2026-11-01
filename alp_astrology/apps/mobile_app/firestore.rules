@@ -11,11 +11,12 @@ service cloud.firestore {
     match /license_devices/{email} {
       allow read: if true;
       allow create: if true;
-      // Users can only claim if unassigned/reset by Admin, or update heartbeat from same device.
-      // Users CANNOT unlink themselves; only Admin can reset the binding.
+      // Users can claim if unassigned/reset by Admin, update heartbeat from same device,
+      // or migrate from legacy alp- timestamp fingerprint to hw_ hardware ID.
       allow update: if resource.data.activeDeviceId == null
                     || resource.data.activeDeviceId == ""
-                    || resource.data.activeDeviceId == request.resource.data.activeDeviceId;
+                    || resource.data.activeDeviceId == request.resource.data.activeDeviceId
+                    || resource.data.activeDeviceId.matches('^alp-.*');
       allow delete: if false;
     }
   }

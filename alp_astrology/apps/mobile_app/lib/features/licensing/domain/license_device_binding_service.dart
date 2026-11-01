@@ -112,8 +112,12 @@ class LicenseDeviceBindingService {
         final data = snapshot.data() ?? {};
         final activeDeviceId = data['activeDeviceId'] as String?;
 
-        // Case 1: Unassigned / Reset by Admin / Previously Deactivated
-        if (activeDeviceId == null || activeDeviceId.isEmpty) {
+        // Case 1: Unassigned / Reset by Admin / Previously Deactivated / Legacy format migration
+        final isLegacyFormat =
+            activeDeviceId != null && activeDeviceId.startsWith('alp-');
+        if (activeDeviceId == null ||
+            activeDeviceId.isEmpty ||
+            isLegacyFormat) {
           tx.update(docRef, {
             'activeDeviceId': deviceId,
             'deviceModel': model,
@@ -213,7 +217,8 @@ class LicenseDeviceBindingService {
       if (!doc.exists) return true;
 
       final active = doc.data()?['activeDeviceId'] as String?;
-      if (active == deviceId) {
+      if (active == deviceId ||
+          (active != null && active.startsWith('alp-'))) {
         await docRef.update({
           'activeDeviceId': null,
           'deactivatedAt': FieldValue.serverTimestamp(),
