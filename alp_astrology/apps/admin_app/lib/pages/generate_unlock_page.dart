@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:alp_licensing/alp_licensing.dart';
 
 import '../services/admin_license_history_store.dart';
 import '../services/unlock_generator_service.dart';
@@ -37,9 +38,7 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
   // Software License State
   final _requestKeyController = TextEditingController();
   final _oldUnlockCodeController = TextEditingController();
-  final _licenseDaysController = TextEditingController(text: '7');
   UnlockGenerationMode _mode = UnlockGenerationMode.newSubscription;
-  AdminLicensePlan _adminPlan = AdminLicensePlan.fromKey;
   ResolvedSubscriptionDates? _resolvedDates;
   GeneratedUnlockResult? _result;
   String? _error;
@@ -68,7 +67,6 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
     _oldUnlockCodeController.removeListener(_refreshResolvedDates);
     _requestKeyController.dispose();
     _oldUnlockCodeController.dispose();
-    _licenseDaysController.dispose();
     _trainingEmailController.dispose();
     _trainingNameController.dispose();
     _trainingDaysController.dispose();
@@ -78,16 +76,46 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
 
   Future<void> _refreshResolvedDates() async {
     final generator = _generator;
-    if (generator == null || _mode != UnlockGenerationMode.resetSubscription) return;
+    if (generator == null) return;
 
     final key = _requestKeyController.text.trim();
+
+    if (_mode == UnlockGenerationMode.newSubscription) {
+      if (!key.contains('::')) {
+        if (mounted && _resolvedDates != null) {
+          setState(() => _resolvedDates = null);
+        }
+        return;
+      }
+
+      try {
+        final req = LicenseRequest.parse(key).withLifetimePlan();
+        final now = DateTime.now().toUtc();
+        final expiry = SignedUnlockCodec.expiryFor(req, now);
+
+        if (!mounted) return;
+        setState(() {
+          _resolvedDates = ResolvedSubscriptionDates(
+            subscriptionStartsAt: now,
+            expiresAt: expiry,
+            source: 'Lifetime License',
+          );
+        });
+      } catch (_) {
+        if (mounted && _resolvedDates != null) {
+          setState(() => _resolvedDates = null);
+        }
+      }
+      return;
+    }
+
     final oldCode = _oldUnlockCodeController.text.trim();
     if (key.isEmpty && oldCode.isEmpty) {
       if (mounted) setState(() => _resolvedDates = null);
       return;
     }
 
-    if (oldCode.startsWith('ALP1.')) {
+    if (oldCode.startsWith('ALP1.') || oldCode.startsWith('ALP2.')) {
       try {
         final parsed = generator.parseExistingUnlockCode(oldCode);
         if (!mounted) return;
@@ -233,19 +261,6 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
       return;
     }
 
-    int? licenseDays;
-    if (_adminPlan == AdminLicensePlan.customDays) {
-      final daysRaw = _licenseDaysController.text.trim();
-      licenseDays = int.tryParse(daysRaw);
-      if (licenseDays == null || licenseDays <= 0) {
-        setState(() {
-          _error = 'செல்லுபடியாகும் நாட்களை உள்ளிடவும் (e.g. 7)';
-          _result = null;
-        });
-        return;
-      }
-    }
-
     setState(() => _isGenerating = true);
 
     try {
@@ -253,8 +268,7 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
       if (_mode == UnlockGenerationMode.newSubscription) {
         result = await generator.generateNew(
           key,
-          plan: _adminPlan,
-          licenseDays: licenseDays,
+          plan: AdminLicensePlan.lifetime,
         );
       } else {
         result = await generator.generateResetAuto(
@@ -458,20 +472,20 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF2E1065), Color(0xFF1E1438)],
+              colors: [Color(0xFF6B5B95), Color(0xFF54437A)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: AdminTheme.purple.withValues(alpha: 0.35),
+              color: AdminTheme.purple.withValues(alpha: 0.25),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: AdminTheme.purple.withValues(alpha: 0.15),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
+                color: AdminTheme.purple.withValues(alpha: 0.12),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -484,13 +498,13 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: AdminTheme.purple.withValues(alpha: 0.25),
+                      color: Colors.white.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AdminTheme.purpleLight.withValues(alpha: 0.4)),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
                     ),
                     child: const Icon(
                       Icons.play_lesson_rounded,
-                      color: AdminTheme.purpleLight,
+                      color: Colors.white,
                       size: 24,
                     ),
                   ),
@@ -512,7 +526,7 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                         Text(
                           '64 வகுப்புகள் • 90-Days Anti-Theft Access',
                           style: TextStyle(
-                            color: AdminTheme.purpleLight,
+                            color: Colors.white70,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -530,17 +544,17 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                   _BadgePill(
                     icon: Icons.timer_outlined,
                     label: '90 நாட்கள் மட்டுமே அனுமதி',
-                    color: AdminTheme.purpleLight,
+                    color: Colors.white,
                   ),
                   _BadgePill(
                     icon: Icons.security_rounded,
                     label: '100% திருட்டு பாதுகாப்பு',
-                    color: AdminTheme.emeraldLight,
+                    color: Color(0xFFD1FAE5),
                   ),
                   _BadgePill(
                     icon: Icons.devices_rounded,
                     label: 'ஆப் & வெப் சப்போர்ட்',
-                    color: AdminTheme.goldLight,
+                    color: Color(0xFFFEF08A),
                   ),
                 ],
               ),
@@ -558,9 +572,9 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
             border: Border.all(color: AdminTheme.surfaceCardBorder),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
             ],
           ),
@@ -613,9 +627,9 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                 controller: _trainingEmailController,
                 focusNode: _trainingFocusNode,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: AdminTheme.textPrimary, fontSize: 14, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
-                  hintText: 'e.g. 2.4.0::ALP3TBsc3:student@gmail.com',
+                  hintText: 'e.g. 3.4.0::ALP3TBsc3:student@gmail.com',
                   prefixIcon: const Icon(Icons.vpn_key_rounded, size: 18, color: AdminTheme.purpleLight),
                   suffixIcon: _trainingEmailController.text.isNotEmpty
                       ? IconButton(
@@ -663,7 +677,7 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
               TextField(
                 controller: _trainingNameController,
                 onChanged: (_) => setState(() {}),
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: const TextStyle(color: AdminTheme.textPrimary, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: 'e.g. Ramesh Kumar (9876543210)',
                   prefixIcon: const Icon(Icons.person_rounded, size: 18, color: AdminTheme.textSecondary),
@@ -859,28 +873,68 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
         const SizedBox(height: 16),
 
         if (_mode == UnlockGenerationMode.newSubscription) ...[
-          // Plan Selector
-          _AdminPlanSelector(
-            plan: _adminPlan,
-            onChanged: (p) => setState(() {
-              _adminPlan = p;
-              _result = null;
-              _error = null;
-            }),
-          ),
-          if (_adminPlan == AdminLicensePlan.customDays) ...[
-            const SizedBox(height: 12),
-            TextField(
-              controller: _licenseDaysController,
-              keyboardType: TextInputType.number,
-              style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(
-                labelText: 'License Days (நாட்கள்)',
-                hintText: 'e.g. 7',
-                prefixIcon: Icon(Icons.timer_outlined, color: AdminTheme.gold),
-              ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: AdminTheme.surfaceCard,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AdminTheme.gold.withValues(alpha: 0.35), width: 1.2),
             ),
-          ],
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: AdminTheme.gold.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.all_inclusive_rounded, color: AdminTheme.goldDark, size: 24),
+                ),
+                const SizedBox(width: 14),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'BASIC SOFTWARE — LIFETIME VERSION',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: AdminTheme.goldDark,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'வாழ்நாள் சந்தா மட்டுமே (2099 வரை காலாவதி இல்லை)',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AdminTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AdminTheme.gold.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AdminTheme.goldDark.withValues(alpha: 0.4)),
+                  ),
+                  child: const Text(
+                    'LIFETIME',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: AdminTheme.goldDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
         ],
 
@@ -938,9 +992,9 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
               const SizedBox(height: 8),
               TextField(
                 controller: _requestKeyController,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: const TextStyle(color: AdminTheme.textPrimary, fontSize: 13),
                 decoration: const InputDecoration(
-                  hintText: '2.4.0::ADV6Apt:user@example.com',
+                  hintText: '3.4.0::ALPASBasic:user@example.com',
                   prefixIcon: Icon(Icons.key_rounded, color: AdminTheme.gold),
                 ),
               ),
@@ -960,7 +1014,7 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                   controller: _oldUnlockCodeController,
                   minLines: 2,
                   maxLines: 4,
-                  style: const TextStyle(color: Colors.white, fontSize: 12),
+                  style: const TextStyle(color: AdminTheme.textPrimary, fontSize: 12),
                   decoration: const InputDecoration(
                     hintText: 'ALP1....',
                     prefixIcon: Icon(Icons.history_rounded, color: AdminTheme.textSecondary),
@@ -975,15 +1029,26 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                   decoration: BoxDecoration(
                     color: AdminTheme.surfaceElevated,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AdminTheme.surfaceCardBorder),
+                    border: Border.all(color: AdminTheme.gold.withValues(alpha: 0.3)),
                   ),
                   child: Column(
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          const Text('திட்டம் (Plan):', style: TextStyle(color: AdminTheme.textMuted, fontSize: 12)),
+                          const Text(
+                            'Lifetime (வாழ்நாள் சந்தா - 2099 வரை)',
+                            style: TextStyle(color: AdminTheme.purple, fontSize: 12, fontWeight: FontWeight.w800),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
                           const Text('ஆரம்ப நாள் (Starts):', style: TextStyle(color: AdminTheme.textMuted, fontSize: 12)),
-                          Text(_formatDateTime(_resolvedDates!.subscriptionStartsAt), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                          Text(_formatDateTime(_resolvedDates!.subscriptionStartsAt), style: const TextStyle(color: AdminTheme.textPrimary, fontSize: 12, fontWeight: FontWeight.w700)),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -991,7 +1056,12 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text('முடிவு நாள் (Expires):', style: TextStyle(color: AdminTheme.textMuted, fontSize: 12)),
-                          Text(_formatDateTime(_resolvedDates!.expiresAt), style: const TextStyle(color: AdminTheme.gold, fontSize: 12, fontWeight: FontWeight.w700)),
+                          Text(
+                            _resolvedDates!.expiresAt.year >= 2099
+                                ? 'Lifetime (வாழ்நாள் - 2099)'
+                                : _formatDateTime(_resolvedDates!.expiresAt),
+                            style: const TextStyle(color: AdminTheme.goldDark, fontSize: 12, fontWeight: FontWeight.w800),
+                          ),
                         ],
                       ),
                     ],
@@ -1045,18 +1115,18 @@ class _GenerateUnlockPageState extends State<GenerateUnlockPage> {
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF0F172A)),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
                       : Icon(
                           _mode == UnlockGenerationMode.newSubscription ? Icons.bolt_rounded : Icons.refresh_rounded,
-                          color: const Color(0xFF0F172A),
+                          color: Colors.white,
                         ),
                   label: Text(
                     _mode == UnlockGenerationMode.newSubscription
                         ? 'Generate Unlock Code (சாவி உருவாக்குக)'
                         : 'Generate Reset Code (சாவி மீட்டமைக்க)',
                     style: const TextStyle(
-                      color: Color(0xFF0F172A),
+                      color: Colors.white,
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
                     ),
@@ -1144,7 +1214,7 @@ class _ExecutiveHeader extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: AdminTheme.textPrimary,
                         letterSpacing: 0.8,
                       ),
                     ),
@@ -1412,7 +1482,7 @@ class _ModeChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
-                  color: selected ? Colors.white : AdminTheme.textSecondary,
+                  color: selected ? activeColor : AdminTheme.textSecondary,
                 ),
               ),
               const SizedBox(height: 2),
@@ -1432,67 +1502,6 @@ class _ModeChip extends StatelessWidget {
   }
 }
 
-class _AdminPlanSelector extends StatelessWidget {
-  const _AdminPlanSelector({
-    required this.plan,
-    required this.onChanged,
-  });
-
-  final AdminLicensePlan plan;
-  final ValueChanged<AdminLicensePlan> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AdminTheme.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AdminTheme.surfaceCardBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'License Plan Override (விருப்பத் தேர்வு)',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.white),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Pasted Key-ல் உள்ள திட்டத்தையே வைத்திருக்க (6M/12M) காலியாக விடவும்.',
-            style: TextStyle(fontSize: 11, color: AdminTheme.textMuted),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              ChoiceChip(
-                label: const Text('Custom Days (7D)'),
-                selected: plan == AdminLicensePlan.customDays,
-                onSelected: (val) => onChanged(val ? AdminLicensePlan.customDays : AdminLicensePlan.fromKey),
-                selectedColor: AdminTheme.gold.withValues(alpha: 0.2),
-                labelStyle: TextStyle(
-                  color: plan == AdminLicensePlan.customDays ? AdminTheme.gold : AdminTheme.textSecondary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: const Text('Lifetime (ஆயுள் சந்தா)'),
-                selected: plan == AdminLicensePlan.lifetime,
-                onSelected: (val) => onChanged(val ? AdminLicensePlan.lifetime : AdminLicensePlan.fromKey),
-                selectedColor: AdminTheme.gold.withValues(alpha: 0.2),
-                labelStyle: TextStyle(
-                  color: plan == AdminLicensePlan.lifetime ? AdminTheme.gold : AdminTheme.textSecondary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 // ================= VIP ACCESS TICKET (RESULT) =================
 
@@ -1517,14 +1526,14 @@ class _VIPAccessTicketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AdminTheme.surfaceElevated,
+        color: AdminTheme.surfaceCard,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: AdminTheme.purple, width: 1.5),
+        border: Border.all(color: AdminTheme.purple.withValues(alpha: 0.35), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: AdminTheme.purple.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            color: AdminTheme.purple.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -1536,7 +1545,7 @@ class _VIPAccessTicketCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF4C1D95), Color(0xFF6D28D9)],
+                colors: [Color(0xFF6B5B95), Color(0xFF54437A)],
               ),
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
@@ -1603,9 +1612,9 @@ class _VIPAccessTicketCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0A0717),
+                      color: AdminTheme.surfaceElevated,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AdminTheme.purple.withValues(alpha: 0.6), width: 1.2),
+                      border: Border.all(color: AdminTheme.purple.withValues(alpha: 0.3), width: 1.2),
                     ),
                     child: Row(
                       children: [
@@ -1617,14 +1626,14 @@ class _VIPAccessTicketCard extends StatelessWidget {
                               fontSize: 14,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.8,
-                              color: Color(0xFFDDD6FE),
+                              color: AdminTheme.purpleDark,
                             ),
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AdminTheme.purple.withValues(alpha: 0.3),
+                            color: AdminTheme.purple.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(Icons.copy_rounded, color: AdminTheme.purpleLight, size: 18),
@@ -1640,12 +1649,12 @@ class _VIPAccessTicketCard extends StatelessWidget {
                 Container(
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AdminTheme.purpleLight, AdminTheme.purpleDark],
+                      colors: [AdminTheme.purple, AdminTheme.purpleDark],
                     ),
                     borderRadius: BorderRadius.circular(12),
                     boxShadow: [
                       BoxShadow(
-                        color: AdminTheme.purple.withValues(alpha: 0.3),
+                        color: AdminTheme.purple.withValues(alpha: 0.25),
                         blurRadius: 10,
                         offset: const Offset(0, 3),
                       ),
@@ -1681,7 +1690,7 @@ class _VIPAccessTicketCard extends StatelessWidget {
                           style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white70,
+                          foregroundColor: AdminTheme.textPrimary,
                           side: const BorderSide(color: AdminTheme.surfaceCardBorder),
                           padding: const EdgeInsets.symmetric(vertical: 13),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -1724,15 +1733,16 @@ class _VIPAccessTicketCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: AdminTheme.textPrimary,
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F172A),
+                      backgroundColor: AdminTheme.surface,
+                      foregroundColor: AdminTheme.textPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: AdminTheme.gold.withValues(alpha: 0.4)),
+                        side: const BorderSide(color: AdminTheme.surfaceCardBorder),
                       ),
                     ),
                   ),
@@ -1763,14 +1773,14 @@ class _VIPSoftwareResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AdminTheme.surfaceElevated,
+        color: AdminTheme.surfaceCard,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AdminTheme.gold, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: AdminTheme.gold.withValues(alpha: 0.2),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
+            color: AdminTheme.gold.withValues(alpha: 0.1),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -1781,7 +1791,7 @@ class _VIPSoftwareResultCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF78350F), Color(0xFFB45309)],
+                colors: [Color(0xFFB45309), Color(0xFF92400E)],
               ),
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
@@ -1818,25 +1828,29 @@ class _VIPSoftwareResultCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _TicketRow(label: 'Email', value: result.request.email),
+                _TicketRow(
+                  label: 'Plan',
+                  value: 'Lifetime (வாழ்நாள் சந்தா - 2099 வரை)',
+                ),
                 _TicketRow(label: 'Product', value: result.request.productCode),
                 _TicketRow(label: 'Starts', value: formatDateTime(result.subscriptionStartsAt)),
                 _TicketRow(
                   label: 'Expires',
-                  value: result.request.isLifetimePlan ? 'Lifetime (ஆயுள்)' : formatDateTime(result.expiresAt),
+                  value: result.request.isLifetimePlan ? 'Lifetime (வாழ்நாள் - 2099)' : formatDateTime(result.expiresAt),
                   isHighlight: true,
                 ),
                 const SizedBox(height: 14),
                 const Text(
                   'UNLOCK CODE:',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AdminTheme.gold),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AdminTheme.goldDark),
                 ),
                 const SizedBox(height: 6),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0F172A),
+                    color: AdminTheme.surfaceElevated,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AdminTheme.gold.withValues(alpha: 0.5)),
+                    border: Border.all(color: AdminTheme.gold.withValues(alpha: 0.35)),
                   ),
                   child: SelectableText(
                     result.unlockCode,
@@ -1844,7 +1858,7 @@ class _VIPSoftwareResultCard extends StatelessWidget {
                       fontFamily: 'monospace',
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: AdminTheme.goldLight,
+                      color: AdminTheme.goldDark,
                     ),
                   ),
                 ),
@@ -1857,7 +1871,7 @@ class _VIPSoftwareResultCard extends StatelessWidget {
                         icon: const Icon(Icons.copy_rounded, size: 16),
                         label: const Text('Copy Key'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white70,
+                          foregroundColor: AdminTheme.textPrimary,
                           side: const BorderSide(color: AdminTheme.surfaceCardBorder),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -1868,8 +1882,8 @@ class _VIPSoftwareResultCard extends StatelessWidget {
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: onCopyUnlock,
-                        icon: const Icon(Icons.copy_rounded, size: 16, color: Color(0xFF0F172A)),
-                        label: const Text('Copy Unlock Code', style: TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w900)),
+                        icon: const Icon(Icons.copy_rounded, size: 16, color: Colors.white),
+                        label: const Text('Copy Unlock Code', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AdminTheme.gold,
                           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1921,7 +1935,7 @@ class _TicketRow extends StatelessWidget {
             child: Text(
               value,
               style: TextStyle(
-                color: isHighlight ? AdminTheme.goldLight : Colors.white,
+                color: isHighlight ? AdminTheme.goldDark : AdminTheme.textPrimary,
                 fontSize: 13,
                 fontWeight: isHighlight ? FontWeight.w800 : FontWeight.w700,
               ),
@@ -1967,7 +1981,7 @@ class _RecentHistorySection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w900,
-                  color: Colors.white,
+                  color: AdminTheme.textPrimary,
                 ),
               ),
             ],
@@ -2008,7 +2022,7 @@ class _RecentHistorySection extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AdminTheme.textPrimary,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),

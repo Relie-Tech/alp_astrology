@@ -11,7 +11,7 @@ import '../../../client_management/presentation/providers/clients_provider.dart'
 import '../../../settings/presentation/controllers/app_language_controller.dart';
 import '../../domain/backup_restore_repository.dart';
 
-/// Paid Google Drive backup / restore for all client horoscopes.
+/// Backup & Restore for all client horoscopes (Local File & Google Drive).
 class BackupRestorePage extends ConsumerStatefulWidget {
   const BackupRestorePage({super.key});
 
@@ -43,7 +43,10 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
       }
       setState(() => _statusMessage = message);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AlpBrandColors.homeGold,
+        ),
       );
     } catch (error) {
       if (!mounted) {
@@ -76,6 +79,76 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
       if (mounted) {
         setState(() => _busy = false);
       }
+    }
+  }
+
+  Future<void> _shareFileBackup(bool isEnglish) {
+    return _run(() async {
+      final box = context.findRenderObject() as RenderBox?;
+      final origin =
+          box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+      final count = await _repo.shareBackupFile(sharePositionOrigin: origin);
+      return isEnglish
+          ? 'Backup created with $count clients. Share or save anywhere.'
+          : '$count வாடிக்கையாளர்கள் கொண்ட backup கோப்பு தயார். எங்கு வேண்டுமானாலும் பகிரலாம்.';
+    });
+  }
+
+  Future<void> _restoreFromJsonDialog(bool isEnglish) async {
+    final textController = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text(
+            isEnglish ? 'Restore from JSON' : 'JSON மூலம் Restore',
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                isEnglish
+                    ? 'Paste the JSON text from your backup file here:'
+                    : 'உங்கள் பேக்கப் JSON உள்ளடக்கத்தை இங்கே ஒட்டவும் (Paste):',
+                style: const TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: textController,
+                maxLines: 6,
+                decoration: InputDecoration(
+                  hintText: '{"version": 1, "clients": [...]}',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  contentPadding: const EdgeInsets.all(10),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(isEnglish ? 'Cancel' : 'ரத்து'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(isEnglish ? 'Restore' : 'Restore செய்'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && textController.text.trim().isNotEmpty) {
+      await _run(() async {
+        final result = await _repo.restoreFromJson(textController.text.trim());
+        await ref.read(clientsProvider.notifier).loadClients();
+        return isEnglish
+            ? 'Successfully restored ${result.restoredCount} clients!'
+            : '${result.restoredCount} வாடிக்கையாளர்கள் வெற்றிகரமாக மீட்டெடுக்கப்பட்டனர்!';
+      });
     }
   }
 
@@ -144,7 +217,7 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
           appBar: AlpGradientAppBar(
             title: isEnglish
                 ? 'Backup & Restore'
-                : 'Backup & Restore',
+                : 'பேக்கப் & ரீஸ்டோர்',
           ),
           body: AlpResponsiveScreen(
             top: false,
@@ -153,10 +226,8 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
               children: [
                 Text(
                   isEnglish
-                      ? 'Save all client horoscopes to your Google Drive, '
-                          'or restore them on this phone.'
-                      : 'எல்லா client jathagangal-ஐயும் Google Drive-ல் '
-                          'save பண்ணலாம் / இந்த phone-ல restore பண்ணலாம்.',
+                      ? 'Backup all client horoscopes to File (WhatsApp / Drive / Storage) or Google Drive cloud.'
+                      : 'வாடிக்கையாளர் ஜாதகங்களை கோப்பாகவோ (வாட்ஸ்அப், மொபைல் மெமரி) அல்லது கூகுள் டிரைவிலோ சேமிக்கலாம்.',
                   style: bodyFont.copyWith(
                     fontSize: 14,
                     height: 1.45,
@@ -164,6 +235,41 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                _ActionCard(
+                  icon: Icons.share_rounded,
+                  title: isEnglish
+                      ? 'Share / Save Backup File'
+                      : 'கோப்பாகப் பகிர / சேமிக்க',
+                  subtitle: isEnglish
+                      ? 'Export JSON backup file to WhatsApp, Email or Device storage (No login needed)'
+                      : 'வாட்ஸ்அப், ஜிமெயில் அல்லது மொபைலில் சேமிக்க (லாகின் தேவையில்லை)',
+                  onPressed: _busy ? null : () => _shareFileBackup(isEnglish),
+                  bodyFont: bodyFont,
+                ),
+                const SizedBox(height: 12),
+                _ActionCard(
+                  icon: Icons.paste_rounded,
+                  title: isEnglish
+                      ? 'Restore from Backup JSON Text'
+                      : 'JSON கோப்பு / Text மூலம் Restore',
+                  subtitle: isEnglish
+                      ? 'Paste JSON text from a shared backup file to restore clients'
+                      : 'பகிர்ந்த பேக்கப் JSON உரையை உள்ளிட்டு ஜாதகங்களை மீட்டெடுக்க',
+                  onPressed: _busy ? null : () => _restoreFromJsonDialog(isEnglish),
+                  bodyFont: bodyFont,
+                ),
+                const SizedBox(height: 20),
+                Divider(color: Colors.black.withValues(alpha: 0.1)),
+                const SizedBox(height: 10),
+                Text(
+                  isEnglish ? 'Google Drive Cloud Sync' : 'Google Drive கிளவுட் சேமிப்பு',
+                  style: bodyFont.copyWith(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AlpBrandColors.homeGold,
+                  ),
+                ),
+                const SizedBox(height: 12),
                 _ActionCard(
                   icon: Icons.cloud_upload_outlined,
                   title: isEnglish
@@ -222,22 +328,6 @@ class _BackupRestorePageState extends ConsumerState<BackupRestorePage> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 28),
-                Text(
-                  isEnglish
-                      ? 'Note: First use needs a Google account and Drive '
-                          'permission. Google Cloud OAuth must include package '
-                          'com.relietech.alp (and your signing SHA-1).'
-                      : 'குறிப்பு: முதல் முறை Google account + Drive permission '
-                          'வேண்டும். Google Cloud OAuth-ல package '
-                          'com.relietech.alp (signing SHA-1 உடன்) configure '
-                          'செய்ய வேண்டும்.',
-                  style: bodyFont.copyWith(
-                    fontSize: 12,
-                    height: 1.4,
-                    color: AlpBrandColors.textSecondary,
-                  ),
-                ),
               ],
             ),
           ),
@@ -270,58 +360,68 @@ class _ActionCard extends StatelessWidget {
       child: InkWell(
         onTap: onPressed,
         borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(16),
+        child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: AlpBrandColors.homeGoldBorder.withValues(alpha: 0.9),
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AlpBrandColors.homeGoldLight.withValues(alpha: 0.45),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: AlpBrandColors.homeGold),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: bodyFont.copyWith(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                        color: AlpBrandColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: bodyFont.copyWith(
-                        fontSize: 12,
-                        height: 1.35,
-                        color: AlpBrandColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right_rounded,
-                color: AlpBrandColors.homeGold,
-              ),
+            boxShadow: [
+              BoxStyle.cardShadow,
             ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor:
+                      AlpBrandColors.homeGoldLight.withValues(alpha: 0.6),
+                  child: Icon(icon, color: AlpBrandColors.homeGold, size: 24),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: bodyFont.copyWith(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AlpBrandColors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: bodyFont.copyWith(
+                          fontSize: 12,
+                          color: AlpBrandColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: AlpBrandColors.textSecondary,
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class BoxStyle {
+  static const cardShadow = BoxShadow(
+    color: Color(0x0C000000),
+    blurRadius: 10,
+    offset: Offset(0, 4),
+  );
 }

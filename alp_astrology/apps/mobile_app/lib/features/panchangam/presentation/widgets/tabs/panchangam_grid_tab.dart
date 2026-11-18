@@ -51,6 +51,7 @@ class PanchangamGridTab extends ConsumerWidget {
               formula: formula,
               sunriseMethod: sunriseMethod,
               place: place,
+              moment: referenceMoment,
             );
             final dayAsync = ref.watch(panchangamDayProvider(timingsKey));
             final resolvedPlace = place ?? PanchangamPlace.defaultPlace;
@@ -236,6 +237,14 @@ class _PanchangamContent extends StatelessWidget {
                 result.panchaPakshiActivity.primary,
                 isEnglish: isEnglish,
               ),
+              subtitle: result.panchaPakshiActivity.endAt != null
+                  ? (isEnglish
+                      ? 'Ends ${PanchangamDisplayMapper.formatPanchangaInstant(result.panchaPakshiActivity.endAt!)}'
+                      : 'முடிவு ${PanchangamDisplayMapper.formatPanchangaInstant(result.panchaPakshiActivity.endAt!)}')
+                  : (result.panchaPakshiActivity.secondary == null
+                      ? null
+                      : (isEnglish ? 'Ends ' : 'முடிவு ') +
+                          result.panchaPakshiActivity.secondary!),
             ),
             PanchangamDetailRow(
               label: isEnglish

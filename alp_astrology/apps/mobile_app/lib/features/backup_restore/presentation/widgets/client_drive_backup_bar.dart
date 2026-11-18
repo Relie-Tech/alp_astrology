@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/repository_providers.dart';
-import '../../../../shared/widgets/paid_feature_gate_page.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
 import '../../../client_management/presentation/providers/clients_provider.dart';
-import '../../../licensing/presentation/controllers/app_license_controller.dart';
 import '../../domain/backup_restore_repository.dart';
 
-/// Google Drive backup / restore actions for the clients list (paid).
+/// Client backup / restore bar with Local File (WhatsApp/Files) and Google Drive options.
 class ClientDriveBackupBar extends ConsumerStatefulWidget {
   const ClientDriveBackupBar({
     required this.isEnglish,
@@ -48,26 +47,8 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
         .replaceFirst('Exception: ', '');
   }
 
-  Future<void> _ensurePaid() async {
-    if (isPaidVersionNotifier.value) {
-      return;
-    }
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const PaidFeatureGatePage(
-          titleEnglish: 'Backup & Restore',
-          titleTamil: 'Backup & Restore',
-        ),
-      ),
-    );
-  }
-
   Future<void> _run(Future<String> Function() action) async {
     if (_busy) {
-      return;
-    }
-    if (!isPaidVersionNotifier.value) {
-      await _ensurePaid();
       return;
     }
 
@@ -78,7 +59,10 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AlpBrandColors.homeGold,
+        ),
       );
     } catch (error) {
       if (!mounted) {
@@ -97,7 +81,20 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
     }
   }
 
-  Future<void> _backup() {
+  Future<void> _shareBackupFile() {
+    final isEnglish = widget.isEnglish;
+    return _run(() async {
+      final box = context.findRenderObject() as RenderBox?;
+      final origin =
+          box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+      final count = await _repo.shareBackupFile(sharePositionOrigin: origin);
+      return isEnglish
+          ? 'Backup created with $count clients. Share or save anywhere.'
+          : '$count வாடிக்கையாளர்கள் கொண்ட backup கோப்பு தயார். எங்கு வேண்டுமானாலும் பகிரலாம்.';
+    });
+  }
+
+  Future<void> _backupToDrive() {
     final isEnglish = widget.isEnglish;
     return _run(() async {
       final result = await _repo.backupToGoogleDrive();
@@ -107,19 +104,225 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
     });
   }
 
-  Future<void> _restore() async {
+  Future<void> _showBackupOptions() async {
     final isEnglish = widget.isEnglish;
-    if (!isPaidVersionNotifier.value) {
-      await _ensurePaid();
-      return;
-    }
+    final textFont = AlpTypography.forLanguage(isEnglish: isEnglish);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  isEnglish ? 'Choose Backup Method' : 'பேக்கப் முறையைத் தேர்ந்தெடுக்கவும்',
+                  style: textFont.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AlpBrandColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFE8F5E9),
+                    child: Icon(Icons.share, color: Color(0xFF2E7D32)),
+                  ),
+                  title: Text(
+                    isEnglish ? 'Share / Save Backup File' : 'கோப்பாகப் பகிர / சேமிக்க',
+                    style: textFont.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    isEnglish
+                        ? 'Save to device or share via WhatsApp, Email, Drive'
+                        : 'மொபைலில் சேமிக்க அல்லது வாட்ஸ்அப், ஜிமெயிலில் பகிர',
+                    style: textFont.copyWith(fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _shareBackupFile();
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFFFF8E1),
+                    child: Icon(Icons.cloud_upload_outlined, color: AlpBrandColors.homeGold),
+                  ),
+                  title: Text(
+                    isEnglish ? 'Google Drive Cloud Backup' : 'Google Drive கிளவுட் பேக்கப்',
+                    style: textFont.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    isEnglish
+                        ? 'Direct cloud sync to your Google Account'
+                        : 'உங்கள் கூகுள் கணக்கிற்கு நேரடி கிளவுட் சேமிப்பு',
+                    style: textFont.copyWith(fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _backupToDrive();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showRestoreOptions() async {
+    final isEnglish = widget.isEnglish;
+    final textFont = AlpTypography.forLanguage(isEnglish: isEnglish);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  isEnglish ? 'Choose Restore Method' : 'ரீஸ்டோர் முறையைத் தேர்ந்தெடுக்கவும்',
+                  style: textFont.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AlpBrandColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFE3F2FD),
+                    child: Icon(Icons.paste_rounded, color: Color(0xFF1565C0)),
+                  ),
+                  title: Text(
+                    isEnglish ? 'Restore from Backup JSON Text' : 'JSON கோப்பு / Text மூலம் Restore',
+                    style: textFont.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    isEnglish
+                        ? 'Paste the JSON contents of a shared backup file'
+                        : 'பகிர்ந்த பேக்கப் JSON உரையை உள்ளிட்டு மீட்டெடுக்க',
+                    style: textFont.copyWith(fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _restoreFromJsonDialog();
+                  },
+                ),
+                const Divider(),
+                ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: Color(0xFFFFF8E1),
+                    child: Icon(Icons.cloud_download_outlined, color: AlpBrandColors.homeGold),
+                  ),
+                  title: Text(
+                    isEnglish ? 'Google Drive Cloud Restore' : 'Google Drive-ல் இருந்து Restore',
+                    style: textFont.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    isEnglish
+                        ? 'Download and restore from your Google Drive backup'
+                        : 'கூகுள் டிரைவ் கிளவுடில் இருந்து மீட்டெடுக்க',
+                    style: textFont.copyWith(fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _restoreFromDrive();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _restoreFromJsonDialog() async {
+    final isEnglish = widget.isEnglish;
+    final textController = TextEditingController();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
           backgroundColor: Colors.white,
-          surfaceTintColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text(
+            isEnglish ? 'Restore from JSON' : 'JSON மூலம் Restore',
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                isEnglish
+                    ? 'Paste the JSON text from your backup file here:'
+                    : 'உங்கள் பேக்கப் JSON உள்ளடக்கத்தை இங்கே ஒட்டவும் (Paste):',
+                style: const TextStyle(fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: textController,
+                maxLines: 6,
+                decoration: InputDecoration(
+                  hintText: '{"version": 1, "clients": [...]}',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  contentPadding: const EdgeInsets.all(10),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(isEnglish ? 'Cancel' : 'ரத்து'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(isEnglish ? 'Restore' : 'Restore செய்'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && textController.text.trim().isNotEmpty) {
+      await _run(() async {
+        final result = await _repo.restoreFromJson(textController.text.trim());
+        await ref.read(clientsProvider.notifier).loadClients();
+        return isEnglish
+            ? 'Successfully restored ${result.restoredCount} clients!'
+            : '${result.restoredCount} வாடிக்கையாளர்கள் வெற்றிகரமாக மீட்டெடுக்கப்பட்டனர்!';
+      });
+    }
+  }
+
+  Future<void> _restoreFromDrive() async {
+    final isEnglish = widget.isEnglish;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -129,10 +332,9 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
           content: Text(
             isEnglish
                 ? 'Clients in the backup will be merged into this phone. '
-                    'Local-only clients are kept. Do Backup first if the file '
-                    'does not exist yet.'
+                    'Local-only clients are kept.'
                 : 'Backup clients இந்த phone-ல merge ஆகும். Local-only '
-                    'clients நீங்காது. File இல்லன்னா முதல்ல Backup பண்ணுங்க.',
+                    'clients நீங்காது.',
           ),
           actions: [
             TextButton(
@@ -170,8 +372,8 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
       children: [
         Text(
           isEnglish
-              ? 'Save all client horoscopes to your Google Drive, or restore them here.'
-              : 'எல்லா client jathagangal-ஐயும் Google Drive-ல் save பண்ணலாம் / இங்கே restore பண்ணலாம்.',
+              ? 'Backup client horoscopes to File / WhatsApp or Google Drive.'
+              : 'வாடிக்கையாளர் ஜாதகங்களை கோப்பாகவோ (வாட்ஸ்அப்) அல்லது கூகுள் டிரைவிலோ சேமிக்கலாம்.',
           style: textFont.copyWith(
             fontSize: 12,
             height: 1.4,
@@ -184,18 +386,18 @@ class _ClientDriveBackupBarState extends ConsumerState<ClientDriveBackupBar> {
           children: [
             Expanded(
               child: _BackupActionButton(
-                label: isEnglish ? 'Backup' : 'Backup',
+                label: isEnglish ? 'Backup' : 'பேக்கப்',
                 icon: Icons.cloud_upload_outlined,
-                onPressed: _busy ? null : _backup,
+                onPressed: _busy ? null : _showBackupOptions,
                 textFont: textFont,
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _BackupActionButton(
-                label: isEnglish ? 'Restore' : 'Restore',
+                label: isEnglish ? 'Restore' : 'ரீஸ்டோர்',
                 icon: Icons.cloud_download_outlined,
-                onPressed: _busy ? null : _restore,
+                onPressed: _busy ? null : _showRestoreOptions,
                 textFont: textFont,
               ),
             ),

@@ -16,27 +16,49 @@ abstract final class AlpAssets {
 
   /// Resolves whether [asset] is bundled under [packageName] or the app root.
   static Future<({String? package, bool found})> resolveAsset(String asset) async {
-    try {
-      await rootBundle.load(asset);
-      return (package: null, found: true);
-    } catch (_) {
-      // Fall through.
+    final clean = asset.replaceFirst(
+      RegExp(r'^(alp_astrology/apps/mobile_app/|packages/alp_mobile_app/|/)'),
+      '',
+    );
+    final candidates = [
+      (package: null, path: clean),
+      (package: packageName, path: 'packages/$packageName/$clean'),
+      (package: null, path: 'alp_astrology/apps/mobile_app/$clean'),
+      (package: null, path: asset),
+    ];
+    for (final candidate in candidates) {
+      try {
+        await rootBundle.load(candidate.path);
+        return (package: candidate.package, found: true);
+      } catch (_) {
+        // Fall through to next candidate.
+      }
     }
-    try {
-      await rootBundle.load('packages/$packageName/$asset');
-      return (package: packageName, found: true);
-    } catch (_) {
-      return (package: null, found: false);
-    }
+    return (package: null, found: false);
   }
 
   /// Loads a text asset from app root or package (same rules as [resolveAsset]).
   static Future<String> loadString(String asset) async {
-    try {
-      return await rootBundle.loadString(asset);
-    } catch (_) {
-      return rootBundle.loadString('packages/$packageName/$asset');
+    final clean = asset.replaceFirst(
+      RegExp(r'^(alp_astrology/apps/mobile_app/|packages/alp_mobile_app/|/)'),
+      '',
+    );
+    final candidates = [
+      clean,
+      'packages/$packageName/$clean',
+      'alp_astrology/apps/mobile_app/$clean',
+      asset,
+    ];
+    for (final candidate in candidates) {
+      try {
+        return await rootBundle.loadString(candidate);
+      } catch (_) {
+        // Fall through to next candidate.
+      }
     }
+    throw FlutterError(
+      'Unable to load asset: $asset (tried: ${candidates.join(', ')})',
+    );
   }
 }
 

@@ -96,6 +96,7 @@ class ChartHouseWidget extends StatelessWidget {
                               displayStyle: displayStyle,
                               lightPlanetText: lightPlanetText,
                               gradientPlanetName: gradientPlanetName,
+                              showPlanetDegrees: showPlanetDegrees,
                             )
                           : _ChartHousePlanets(
                               alpMarker: alpMarker,
@@ -227,6 +228,7 @@ class _DesktopPlanetStack extends StatelessWidget {
     required this.displayStyle,
     required this.lightPlanetText,
     required this.gradientPlanetName,
+    this.showPlanetDegrees = true,
   });
 
   final List<ChartPlanet> alpMarker;
@@ -236,6 +238,7 @@ class _DesktopPlanetStack extends StatelessWidget {
   final ChartDisplayStyle displayStyle;
   final bool lightPlanetText;
   final String gradientPlanetName;
+  final bool showPlanetDegrees;
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +257,7 @@ class _DesktopPlanetStack extends StatelessWidget {
               displayStyle: displayStyle,
               lightText: lightPlanetText,
               gradientPlanetName: gradientPlanetName,
+              showSpecialSymbols: showPlanetDegrees,
             ),
           if (arpMarker.isNotEmpty) ...[
             if (alpMarker.isNotEmpty) const SizedBox(height: 2),
@@ -264,6 +268,7 @@ class _DesktopPlanetStack extends StatelessWidget {
               displayStyle: displayStyle,
               lightText: lightPlanetText,
               gradientPlanetName: gradientPlanetName,
+              showSpecialSymbols: showPlanetDegrees,
             ),
           ],
           if (bodies.isNotEmpty) ...[
@@ -278,6 +283,7 @@ class _DesktopPlanetStack extends StatelessWidget {
                 displayStyle: displayStyle,
                 lightText: lightPlanetText,
                 gradientPlanetName: gradientPlanetName,
+                showSpecialSymbols: showPlanetDegrees,
               ),
             ],
           ],

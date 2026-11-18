@@ -1,5 +1,13 @@
 /// Sidereal angle normalization and DMS decomposition utilities.
 abstract final class AngleUtils {
+  /// Computes the forward circular arc from [fromLongitude] to [toLongitude] in [0°, 360°).
+  static double forwardArcDegrees({
+    required double fromLongitude,
+    required double toLongitude,
+  }) {
+    return normalizeLongitude(toLongitude - fromLongitude);
+  }
+
   /// Normalizes [longitude] into the half-open interval [0°, 360°).
   static double normalizeLongitude(double longitude) {
     var normalized = longitude % 360.0;

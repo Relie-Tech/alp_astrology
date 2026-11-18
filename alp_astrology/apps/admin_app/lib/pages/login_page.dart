@@ -114,7 +114,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
       backgroundColor: AdminTheme.background,
       body: Stack(
         children: [
-          // 1. Celestial Deep Ambient Glow
+          // 1. Celestial Soft Ambient Glow
           Positioned(
             top: -100,
             left: -50,
@@ -125,7 +125,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AdminTheme.gold.withValues(alpha: 0.15),
+                    AdminTheme.gold.withValues(alpha: 0.08),
                     Colors.transparent,
                   ],
                 ),
@@ -142,7 +142,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AdminTheme.purple.withValues(alpha: 0.12),
+                    AdminTheme.purple.withValues(alpha: 0.08),
                     Colors.transparent,
                   ],
                 ),
@@ -195,9 +195,9 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AdminTheme.gold.withValues(alpha: 0.35),
-                                blurRadius: 28,
-                                spreadRadius: 4,
+                                color: AdminTheme.gold.withValues(alpha: 0.25),
+                                blurRadius: 24,
+                                spreadRadius: 3,
                               ),
                             ],
                           ),
@@ -281,22 +281,22 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                           decoration: BoxDecoration(
-                            color: AdminTheme.surfaceElevated,
+                            color: AdminTheme.surface,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
                               color: _error != null
                                   ? AdminTheme.error
                                   : (pinLength > 0
-                                      ? AdminTheme.gold.withValues(alpha: 0.6)
+                                      ? AdminTheme.gold.withValues(alpha: 0.8)
                                       : AdminTheme.surfaceCardBorder),
                               width: 1.5,
                             ),
                             boxShadow: [
                               BoxShadow(
                                 color: pinLength > 0
-                                    ? AdminTheme.gold.withValues(alpha: 0.1)
-                                    : Colors.black26,
-                                blurRadius: 14,
+                                    ? AdminTheme.gold.withValues(alpha: 0.12)
+                                    : Colors.black.withValues(alpha: 0.04),
+                                blurRadius: 10,
                               ),
                             ],
                           ),
@@ -310,13 +310,13 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 height: filled ? 18 : 14,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: filled ? AdminTheme.gold : const Color(0xFF22314E),
+                                  color: filled ? AdminTheme.gold : const Color(0xFFCBD5E1),
                                   boxShadow: filled
                                       ? [
                                           BoxShadow(
-                                            color: AdminTheme.gold.withValues(alpha: 0.6),
-                                            blurRadius: 8,
-                                            spreadRadius: 2,
+                                            color: AdminTheme.gold.withValues(alpha: 0.4),
+                                            blurRadius: 6,
+                                            spreadRadius: 1,
                                           ),
                                         ]
                                       : null,
@@ -357,7 +357,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
 
                       const SizedBox(height: 28),
 
-                      // 5. Tactile Glass Numeric Keypad (Instant Tap Login)
+                      // 5. Tactile Numeric Keypad (Instant Tap Login)
                       _GlassNumpad(
                         onTap: _onKeypadTap,
                         isLoading: _isLoading,
@@ -417,11 +417,11 @@ class _GlassNumpad extends StatelessWidget {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            color: Color(0xFF0F172A),
+                            color: Colors.white,
                           ),
                         )
                       : const Icon(Icons.arrow_forward_rounded,
-                          color: Color(0xFF0F172A), size: 24),
+                          color: Colors.white, size: 24),
                   onTap: () => onTap('submit'),
                 );
               }
@@ -472,26 +472,26 @@ class _KeypadButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(22),
-        splashColor: AdminTheme.gold.withValues(alpha: 0.2),
+        splashColor: AdminTheme.gold.withValues(alpha: 0.15),
         child: Container(
           width: 72,
           height: 64,
           decoration: BoxDecoration(
             color: backgroundColor ??
                 (isSpecial
-                    ? AdminTheme.surfaceElevated.withValues(alpha: 0.6)
-                    : AdminTheme.surfaceElevated),
+                    ? AdminTheme.surfaceElevated
+                    : AdminTheme.surface),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: backgroundColor != null
                   ? Colors.transparent
-                  : AdminTheme.surfaceCardBorder.withValues(alpha: 0.8),
+                  : AdminTheme.surfaceCardBorder,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 6,
-                offset: const Offset(0, 3),
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -502,4 +502,3 @@ class _KeypadButton extends StatelessWidget {
     );
   }
 }
-

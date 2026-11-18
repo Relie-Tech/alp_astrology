@@ -13,14 +13,14 @@ abstract final class PanchabhootaConstants {
   /// Maps to 30, 6, 12, 18, 24 minutes in a 90-minute slot.
   static const List<int> weightParts = <int>[10, 2, 4, 6, 8];
 
-  /// Starting element index (0 = Ether[M]) for each weekday.
+  /// Starting element index for each weekday (Sun/Tue: Fire=3, Mon/Fri: Water=2, Wed: Earth=1, Thu: Ether=0, Sat: Air=4).
   static const Map<int, int> startElementByWeekday = <int, int>{
-    DateTime.sunday: 0,
-    DateTime.monday: 0,
-    DateTime.tuesday: 0,
-    DateTime.wednesday: 0,
+    DateTime.sunday: 3,
+    DateTime.monday: 2,
+    DateTime.tuesday: 3,
+    DateTime.wednesday: 1,
     DateTime.thursday: 0,
-    DateTime.friday: 0,
-    DateTime.saturday: 0,
+    DateTime.friday: 2,
+    DateTime.saturday: 4,
   };
 }

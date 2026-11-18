@@ -238,6 +238,7 @@ abstract final class RuleChartSupport {
       isRetrograde: position.isRetrograde,
       degreeInSign: position.degree,
       textRed: textRed,
+      signName: position.signName,
     );
   }
 }

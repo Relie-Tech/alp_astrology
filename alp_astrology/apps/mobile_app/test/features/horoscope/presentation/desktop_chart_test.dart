@@ -141,6 +141,82 @@ void main() {
         '(ரா)',
       );
     });
+
+    test('paid tier formats special symbols: * exalted, - debilitated, () shadow/retro', () {
+      const sunMesha = ChartPlanet(
+        name: 'Sun',
+        englishAbbreviation: 'Su',
+        tamilAbbreviation: 'சூ',
+        signName: 'Mesha',
+      );
+      const sunTula = ChartPlanet(
+        name: 'Sun',
+        englishAbbreviation: 'Su',
+        tamilAbbreviation: 'சூ',
+        signName: 'Tula',
+      );
+      const jupKarkaRetro = ChartPlanet(
+        name: 'Jupiter',
+        englishAbbreviation: 'Ju',
+        tamilAbbreviation: 'குரு',
+        signName: 'Karka',
+        isRetrograde: true,
+      );
+      const jupMakaraRetro = ChartPlanet(
+        name: 'Jupiter',
+        englishAbbreviation: 'Ju',
+        tamilAbbreviation: 'குரு',
+        signName: 'Makara',
+        isRetrograde: true,
+      );
+      const rahu = ChartPlanet(
+        name: 'Rahu',
+        englishAbbreviation: 'Ra',
+        tamilAbbreviation: 'ரா',
+        signName: 'Vrishabha',
+      );
+      const ketu = ChartPlanet(
+        name: 'Ketu',
+        englishAbbreviation: 'Ke',
+        tamilAbbreviation: 'கே',
+        signName: 'Vrischika',
+      );
+      const moonOrdinary = ChartPlanet(
+        name: 'Moon',
+        englishAbbreviation: 'Mo',
+        tamilAbbreviation: 'சந்',
+        signName: 'Simha',
+      );
+
+      // Paid version (showSpecialSymbols: true)
+      expect(sunMesha.label(useTamil: true, showSpecialSymbols: true), 'சூ*');
+      expect(sunMesha.label(useTamil: false, showSpecialSymbols: true), 'Su*');
+      expect(sunTula.label(useTamil: true, showSpecialSymbols: true), 'சூ-');
+      expect(sunTula.label(useTamil: false, showSpecialSymbols: true), 'Su-');
+      expect(jupKarkaRetro.label(useTamil: true, showSpecialSymbols: true), '(குரு)*');
+      expect(jupKarkaRetro.label(useTamil: false, showSpecialSymbols: true), '(Ju)*');
+      expect(jupMakaraRetro.label(useTamil: true, showSpecialSymbols: true), '(குரு)-');
+      expect(jupMakaraRetro.label(useTamil: false, showSpecialSymbols: true), '(Ju)-');
+      expect(rahu.label(useTamil: true, showSpecialSymbols: true), '(ரா)');
+      expect(rahu.label(useTamil: false, showSpecialSymbols: true), '(Ra)');
+      expect(ketu.label(useTamil: true, showSpecialSymbols: true), '(கே)');
+      expect(ketu.label(useTamil: false, showSpecialSymbols: true), '(Ke)');
+      expect(moonOrdinary.label(useTamil: true, showSpecialSymbols: true), 'சந்');
+      expect(moonOrdinary.label(useTamil: false, showSpecialSymbols: true), 'Mo');
+
+      // Free version (showSpecialSymbols: false)
+      expect(sunMesha.label(useTamil: true, showSpecialSymbols: false), 'சூ');
+      expect(sunMesha.label(useTamil: false, showSpecialSymbols: false), 'Su');
+      expect(sunTula.label(useTamil: true, showSpecialSymbols: false), 'சூ');
+      expect(sunTula.label(useTamil: false, showSpecialSymbols: false), 'Su');
+      expect(jupKarkaRetro.label(useTamil: true, showSpecialSymbols: false), 'குரு');
+      expect(jupKarkaRetro.label(useTamil: false, showSpecialSymbols: false), 'Ju');
+      expect(rahu.label(useTamil: true, showSpecialSymbols: false), 'ரா');
+      expect(rahu.label(useTamil: false, showSpecialSymbols: false), 'Ra');
+      expect(ketu.label(useTamil: true, showSpecialSymbols: false), 'கே');
+      expect(ketu.label(useTamil: false, showSpecialSymbols: false), 'Ke');
+      expect(moonOrdinary.label(useTamil: true, showSpecialSymbols: false), 'சந்');
+    });
   });
 
   group('ChartMetaFooterMapper', () {

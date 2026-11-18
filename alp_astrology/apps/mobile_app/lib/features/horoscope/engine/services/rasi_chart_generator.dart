@@ -33,7 +33,8 @@ class RasiChartGenerator {
         continue;
       }
 
-      final label = planet.isRetrograde
+      final isNode = planet.planetName == 'Rahu' || planet.planetName == 'Ketu';
+      final label = (planet.isRetrograde && !isNode)
           ? '${planet.planetName} (R)'
           : planet.planetName;
       occupantsByHouse[houseIndex].add(label);

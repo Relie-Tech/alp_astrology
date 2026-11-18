@@ -42,8 +42,8 @@ abstract final class CalendarLunarFestivalResolver {
       final tamilDay = int.tryParse(result.tamilMonth.secondary ?? '');
       final tithi = result.tithi.primary;
       final nakshatra = result.nakshatra.primary;
-      final isPournami = tithi == 'Shukla Purnima';
-      final isAmavasai = tithi == 'Krishna Purnima';
+      final isPournami = tithi == 'Shukla Purnima' || tithi == 'Purnima';
+      final isAmavasai = tithi == 'Krishna Purnima' || tithi == 'Amavasya';
 
       if (tamilMonth == 'Chithirai' && isPournami) {
         add(cell.date, 'chitra_pournami', 'Chitra Pournami', 'சித்ரா பௌர்ணமி');

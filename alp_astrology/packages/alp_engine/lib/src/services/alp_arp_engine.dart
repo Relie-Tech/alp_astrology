@@ -1,14 +1,13 @@
-import '../models/alp_arp_constants.dart';
 import '../models/alp_arp_result.dart';
 import '../models/alp_calibration.dart';
 import '../utils/angle_utils.dart';
-import 'alp_progression_service.dart';
+import '../utils/nakshatra_resolver.dart';
+import '../vimshottari/vimshottari_timeline_builder.dart';
 
-/// Computes ARP — Moon anchor + Vimshottari-scaled calendar-age progression.
+/// Computes ARP — Moon anchor synchronized with active Vimshottari dasha progression.
 ///
-/// ARP answers which rasi/nakshatra pada the active Vimshottari dhisai wheel
-/// occupies on the chart. Uses the same inventor age→arc buckets as ALP,
-/// scaled by [AlpArpConstants.progressionScale] (120 ÷ 313).
+/// ARP represents the exact nakshatra and degree position where the active
+/// Vimshottari dasha wheel operates across the 27 sidereal nakshatras.
 class AlpArpEngine {
   /// Creates [AlpArpEngine].
   const AlpArpEngine({
@@ -24,21 +23,70 @@ class AlpArpEngine {
     required DateTime birthDateTime,
     required DateTime eventLocalDateTime,
   }) {
-    final alpProgression = AlpProgressionService.progressionDegreesBetween(
-      birthDateTime: birthDateTime,
-      moment: eventLocalDateTime,
-      calibration: calibration,
+    final birthUtc = birthDateTime.toUtc();
+    final eventUtc = eventLocalDateTime.toUtc();
+
+    if (eventUtc.isBefore(birthUtc)) {
+      return AlpArpResult(
+        birthMoonLongitude: birthMoonLongitude,
+        progressionLongitude: 0,
+        arpLongitude: AngleUtils.normalizeLongitude(birthMoonLongitude),
+      );
+    }
+
+    final timeline = VimshottariTimelineBuilder.build(
+      moonLongitude: birthMoonLongitude,
+      birthDate: birthUtc,
     );
-    final progression =
-        alpProgression * AlpArpConstants.progressionScale;
-    final arpLongitude = AngleUtils.normalizeLongitude(
-      birthMoonLongitude + progression,
+
+    const nakshatraSpan = VimshottariTimelineBuilder.nakshatraSpanDegrees;
+    final birthNakshatra = NakshatraResolver.resolve(birthMoonLongitude);
+    final birthNakshatraIndex = birthNakshatra.index;
+    final birthOffsetInNakshatra =
+        AngleUtils.normalizeLongitude(birthMoonLongitude) -
+            (birthNakshatraIndex * nakshatraSpan);
+
+    double resolvedArpLongitude = birthMoonLongitude;
+
+    for (var k = 0; k < timeline.mahadashas.length; k++) {
+      final period = timeline.mahadashas[k];
+      final isLast = k == timeline.mahadashas.length - 1;
+
+      if (period.contains(eventUtc) || (isLast && !eventUtc.isBefore(period.endAt))) {
+        final totalMillis =
+            period.endAt.difference(period.startAt).inMilliseconds;
+        final elapsedMillis =
+            eventUtc.difference(period.startAt).inMilliseconds;
+        final fraction = totalMillis > 0
+            ? (elapsedMillis / totalMillis).clamp(0.0, 1.0)
+            : 0.0;
+
+        final nakshatraIndex = (birthNakshatraIndex + k) % 27;
+        final nakshatraStart = nakshatraIndex * nakshatraSpan;
+
+        if (k == 0) {
+          final remainingArcInNakshatra = nakshatraSpan - birthOffsetInNakshatra;
+          resolvedArpLongitude = AngleUtils.normalizeLongitude(
+            birthMoonLongitude + (fraction * remainingArcInNakshatra),
+          );
+        } else {
+          resolvedArpLongitude = AngleUtils.normalizeLongitude(
+            nakshatraStart + (fraction * nakshatraSpan),
+          );
+        }
+        break;
+      }
+    }
+
+    final progression = AngleUtils.forwardArcDegrees(
+      fromLongitude: birthMoonLongitude,
+      toLongitude: resolvedArpLongitude,
     );
 
     return AlpArpResult(
       birthMoonLongitude: birthMoonLongitude,
       progressionLongitude: progression,
-      arpLongitude: arpLongitude,
+      arpLongitude: resolvedArpLongitude,
     );
   }
 }

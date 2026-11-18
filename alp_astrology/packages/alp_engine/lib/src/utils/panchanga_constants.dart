@@ -181,5 +181,6 @@ abstract final class PanchangaConstants {
     'Trayodashi': 'Jupiter',
     'Chaturdashi': 'Venus',
     'Purnima': 'Saturn',
+    'Amavasya': 'Rahu',
   };
 }

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../shared/widgets/app_language_builder.dart';
 import '../../domain/entities/birth_details.dart';
@@ -137,6 +137,7 @@ class HoroscopeChartSection extends StatelessWidget {
                     birthDetails: birthDetails,
                     eventMoment: eventMoment,
                     alpLongitude: alpLongitude,
+                    showSoonya: showRasiPlanetDegrees,
                   ),
                   useTamil: useTamil,
                   showPlanetDegrees: showRasiPlanetDegrees,
@@ -168,9 +169,9 @@ class HoroscopeChartSection extends StatelessWidget {
                   seamlessTop: useDesktopRasiChart,
                 ),
               ],
-              if (hasNavamsa) const SizedBox(height: 16),
+              if (hasNavamsa && showRasiPlanetDegrees) const SizedBox(height: 16),
             ],
-            if (hasNavamsa)
+            if (hasNavamsa && showRasiPlanetDegrees)
               _SouthIndianChartCard(
                 chartData: ChartDataMapper.fromHoroscopeResult(
                   result,

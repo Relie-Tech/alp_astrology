@@ -9,9 +9,9 @@ abstract final class PanchangamMonthMapper {
     final tithi = result.tithi.primary;
     final markers = <PanchangamVrataType>{};
 
-    if (tithi == 'Shukla Purnima') {
+    if (tithi == 'Shukla Purnima' || tithi == 'Purnima') {
       markers.add(PanchangamVrataType.pournami);
-    } else if (tithi == 'Krishna Purnima') {
+    } else if (tithi == 'Krishna Purnima' || tithi == 'Amavasya') {
       markers.add(PanchangamVrataType.amavasai);
     }
 

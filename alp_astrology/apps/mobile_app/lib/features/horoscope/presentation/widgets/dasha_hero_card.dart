@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../theme/alp_brand_colors.dart';
+import '../../../purchase/presentation/pages/purchase_page.dart';
 import '../../engine/models/dasha_calculation_result.dart';
 import '../mappers/dasha_color_mapper.dart';
 import '../mappers/dasha_label_mapper.dart';
@@ -15,6 +16,7 @@ class DashaHeroCard extends StatelessWidget {
     required this.useTamil,
     required this.showFullTimeline,
     required this.onViewModeChanged,
+    this.isPaid = true,
     super.key,
   });
 
@@ -22,13 +24,14 @@ class DashaHeroCard extends StatelessWidget {
   final bool useTamil;
   final bool showFullTimeline;
   final ValueChanged<bool> onViewModeChanged;
+  final bool isPaid;
 
   static final DateFormat _shortEndFormat = DashaDateFormats.listRow;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final segments = DashaLabelMapper.currentPathSegments(
+    var segments = DashaLabelMapper.currentPathSegments(
       mahadashaLord: dasha.currentMahadasha.lord,
       antardashaLord: dasha.currentAntardasha.lord,
       pratyantardashaLord: dasha.currentPratyantardasha.lord,
@@ -36,17 +39,33 @@ class DashaHeroCard extends StatelessWidget {
       pranaLord: dasha.currentPranadasha.lord,
       useTamil: useTamil,
     );
-    final lords = <String>[
+    var lords = <String>[
       dasha.currentMahadasha.lord,
       dasha.currentAntardasha.lord,
       dasha.currentPratyantardasha.lord,
       dasha.currentSookshmadasha.lord,
       dasha.currentPranadasha.lord,
     ];
-    final levels = DashaLevel.values;
+    var levels = DashaLevel.values;
+
+    if (!isPaid && segments.length > 3) {
+      segments = segments.sublist(0, 3);
+      lords = lords.sublist(0, 3);
+      levels = levels.sublist(0, 3);
+    }
+
+    final activeLord = isPaid
+        ? dasha.currentPranadasha.lord
+        : dasha.currentPratyantardasha.lord;
+    final activeStart = isPaid
+        ? dasha.currentPranadasha.startAt
+        : dasha.currentPratyantardasha.startAt;
+    final activeEnd = isPaid
+        ? dasha.currentPranadasha.endAt
+        : dasha.currentPratyantardasha.endAt;
     final progress = _progressFor(
-      start: dasha.currentPranadasha.startAt,
-      end: dasha.currentPranadasha.endAt,
+      start: activeStart,
+      end: activeEnd,
     );
 
     return Container(
@@ -92,6 +111,66 @@ class DashaHeroCard extends StatelessWidget {
                         ),
                       ),
                   ],
+                  if (!isPaid) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Icon(
+                        Icons.chevron_right,
+                        size: 16,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              useTamil
+                                  ? 'சூட்சும தசை மற்றும் பிராண தசை விவரங்கள் Paid பதிப்பில் மட்டுமே கிடைக்கும்'
+                                  : 'Sookshma and Prana dasha details are available in Paid version only',
+                            ),
+                            action: SnackBarAction(
+                              label: useTamil ? 'மேம்படுத்து' : 'Upgrade',
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const PurchasePage(),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AlpBrandColors.homeGoldLight.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: AlpBrandColors.homeGoldBorder,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.lock_outline,
+                              size: 11,
+                              color: AlpBrandColors.homeGold,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              useTamil ? 'சூ/ப்ர' : 'SK/PR',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: AlpBrandColors.homeGold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -102,7 +181,7 @@ class DashaHeroCard extends StatelessWidget {
                 value: progress,
                 minHeight: 6,
                 backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                color: DashaColorMapper.lordAccent(dasha.currentPranadasha.lord),
+                color: DashaColorMapper.lordAccent(activeLord),
               ),
             ),
             const SizedBox(height: 6),
@@ -119,8 +198,8 @@ class DashaHeroCard extends StatelessWidget {
                 const Spacer(),
                 Text(
                   useTamil
-                      ? 'முடிவு: ${_shortEndFormat.format(dasha.currentPranadasha.endAt).toUpperCase()}'
-                      : 'Ends: ${_shortEndFormat.format(dasha.currentPranadasha.endAt).toUpperCase()}',
+                      ? 'முடிவு: ${_shortEndFormat.format(activeEnd).toUpperCase()}'
+                      : 'Ends: ${_shortEndFormat.format(activeEnd).toUpperCase()}',
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),

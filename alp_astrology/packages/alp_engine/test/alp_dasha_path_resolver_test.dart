@@ -30,9 +30,9 @@ void main() {
       expect(lords, hasLength(6));
       expect(
         lords.first,
-        AlpDashaLordCycle.nakshatraLordAtLongitude(86.0),
+        AlpDashaLordCycle.rasiLordAtLongitude(86.0),
       );
-      expect(lords.first, 'Jupiter');
+      expect(lords.first, 'Mercury');
     });
 
     test('nests bhukti lord from pada nakshatra lord and sequence', () {
@@ -56,6 +56,7 @@ void main() {
       );
 
       expect(lords[1], 'Jupiter');
+      expect(lords[2], 'Jupiter');
     });
   });
 }

@@ -13,6 +13,7 @@ class PanchangamTimingsKey {
     required this.formula,
     required this.sunriseMethod,
     this.place,
+    this.moment,
   });
 
   /// Selected calendar day (date-only).
@@ -27,6 +28,9 @@ class PanchangamTimingsKey {
   /// Optional place override; defaults to Chennai when null.
   final PanchangamPlace? place;
 
+  /// Optional exact moment (e.g. birth time) for calculating momentary Panchanga limbs.
+  final DateTime? moment;
+
   PanchangamPlace get resolvedPlace => place ?? PanchangamPlace.defaultPlace;
 
   @override
@@ -37,7 +41,8 @@ class PanchangamTimingsKey {
         other.date.day == date.day &&
         other.formula == formula &&
         other.sunriseMethod == sunriseMethod &&
-        other.place == place;
+        other.place == place &&
+        other.moment == moment;
   }
 
   @override
@@ -48,6 +53,7 @@ class PanchangamTimingsKey {
         formula,
         sunriseMethod,
         place,
+        moment,
       );
 }
 
@@ -107,6 +113,7 @@ PanchangamTimingsKey panchangamTimingsKey({
   required String formula,
   required String sunriseMethod,
   PanchangamPlace? place,
+  DateTime? moment,
 }) {
   return PanchangamTimingsKey(
     date: DateTime(
@@ -117,5 +124,6 @@ PanchangamTimingsKey panchangamTimingsKey({
     formula: formula,
     sunriseMethod: sunriseMethod,
     place: place,
+    moment: moment,
   );
 }

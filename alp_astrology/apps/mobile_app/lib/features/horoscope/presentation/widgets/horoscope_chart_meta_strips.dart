@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
+import '../../../licensing/presentation/controllers/app_license_controller.dart';
 import '../../domain/entities/birth_details.dart';
 import '../../domain/entities/horoscope_result.dart';
 import '../../../settings/presentation/controllers/app_calculation_preferences_controller.dart';
@@ -46,6 +47,7 @@ class HoroscopeChartMetaStrips extends ConsumerWidget {
     );
     final horaAsync = ref.watch(horoscopeHoraLordProvider(horaQuery));
 
+    final isPaid = isPaidVersionNotifier.value;
     final horaDasha = horaAsync.when(
       data: (horaLord) => ChartMetaFooterMapper.horaDashaValues(
         result: result,
@@ -53,18 +55,21 @@ class HoroscopeChartMetaStrips extends ConsumerWidget {
         eventMoment: eventMoment,
         isEnglish: isEnglish,
         horaLord: horaLord,
+        isPaid: isPaid,
       ),
       loading: () => ChartMetaFooterMapper.horaDashaValues(
         result: result,
         birthDetails: birthDetails,
         eventMoment: eventMoment,
         isEnglish: isEnglish,
+        isPaid: isPaid,
       ),
       error: (_, __) => ChartMetaFooterMapper.horaDashaValues(
         result: result,
         birthDetails: birthDetails,
         eventMoment: eventMoment,
         isEnglish: isEnglish,
+        isPaid: isPaid,
       ),
     );
 

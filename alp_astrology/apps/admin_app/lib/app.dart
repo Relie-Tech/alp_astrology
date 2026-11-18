@@ -70,9 +70,9 @@ class _AlpAdminAppState extends State<AlpAdminApp> {
     return MaterialApp(
       title: 'ALP Admin Suite',
       debugShowCheckedModeBanner: false,
-      theme: AdminTheme.darkTheme(),
-      darkTheme: AdminTheme.darkTheme(),
-      themeMode: ThemeMode.dark,
+      theme: AdminTheme.lightTheme(),
+      darkTheme: AdminTheme.lightTheme(),
+      themeMode: ThemeMode.light,
       home: _isLoading
           ? const Scaffold(
               backgroundColor: AdminTheme.background,

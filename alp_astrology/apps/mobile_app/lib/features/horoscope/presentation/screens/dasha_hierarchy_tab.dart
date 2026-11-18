@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../shared/widgets/app_language_builder.dart';
+import '../../../licensing/presentation/controllers/app_license_controller.dart';
+import '../../../purchase/presentation/pages/purchase_page.dart';
 import '../../domain/entities/horoscope_result.dart';
 import '../utils/dasha_date_formats.dart';
 import '../../engine/models/antardasha.dart';
@@ -21,9 +23,14 @@ import '../widgets/dasha_row.dart';
 
 /// Expandable Vimshottari dasha hierarchy (MD → AD → PD → Sookshma → Prana).
 class DashaHierarchyTab extends StatefulWidget {
-  const DashaHierarchyTab({required this.result, super.key});
+  const DashaHierarchyTab({
+    required this.result,
+    this.isPaid,
+    super.key,
+  });
 
   final HoroscopeResult result;
+  final bool? isPaid;
 
   @override
   State<DashaHierarchyTab> createState() => _DashaHierarchyTabState();
@@ -38,13 +45,16 @@ class _DashaHierarchyTabState extends State<DashaHierarchyTab> {
   final Set<String> _expandedPratyantardashaKeys = <String>{};
   final Set<String> _expandedSookshmaKeys = <String>{};
 
+  bool get _effectiveIsPaid => widget.isPaid ?? isPaidVersionNotifier.value;
+
   @override
   void initState() {
     super.initState();
-    _expandCurrentPeriods();
+    // Keep collapsed on load: dasa bukthi viewed as and when wanted
   }
 
   void _expandCurrentPeriods() {
+    final isPaid = _effectiveIsPaid;
     final dasha = widget.result.dashaResult;
     final periods = dasha.antardashaTimeline.periods;
 
@@ -64,23 +74,26 @@ class _DashaHierarchyTabState extends State<DashaHierarchyTab> {
         final adKey = _antardashaKey(mdIndex, antardasha);
         _expandedAntardashaKeys.add(adKey);
 
-        for (final pratyantardasha in antardasha.pratyantardashas) {
-          if (!_isSamePratyantardasha(
-            pratyantardasha,
-            dasha.currentPratyantardasha,
-          )) {
-            continue;
-          }
+        if (isPaid) {
+          for (final pratyantardasha in antardasha.pratyantardashas) {
+            if (!_isSamePratyantardasha(
+              pratyantardasha,
+              dasha.currentPratyantardasha,
+            )) {
+              continue;
+            }
 
-          final pdKey = _pratyantardashaKey(adKey, pratyantardasha);
-          _expandedPratyantardashaKeys.add(pdKey);
+            final pdKey = _pratyantardashaKey(adKey, pratyantardasha);
+            _expandedPratyantardashaKeys.add(pdKey);
 
-          for (final sookshma in pratyantardasha.sookshmadashas) {
-            if (_isSameSookshma(sookshma, dasha.currentSookshmadasha)) {
-              _expandedSookshmaKeys.add(_sookshmaKey(pdKey, sookshma));
+            for (final sookshma in pratyantardasha.sookshmadashas) {
+              if (_isSameSookshma(sookshma, dasha.currentSookshmadasha)) {
+                _expandedSookshmaKeys.add(_sookshmaKey(pdKey, sookshma));
+              }
             }
           }
         }
+        break;
       }
       break;
     }
@@ -103,6 +116,7 @@ class _DashaHierarchyTabState extends State<DashaHierarchyTab> {
     return AppLanguageBuilder(
       builder: (context, isEnglish) {
         final useTamil = !isEnglish;
+        final isPaid = _effectiveIsPaid;
         final dasha = widget.result.dashaResult;
         final periods = dasha.antardashaTimeline.periods;
 
@@ -121,10 +135,50 @@ class _DashaHierarchyTabState extends State<DashaHierarchyTab> {
               dasha: dasha,
               useTamil: useTamil,
               showFullTimeline: _showFullTimeline,
+              isPaid: isPaid,
               onViewModeChanged: (full) => setState(() => _showFullTimeline = full),
             ),
             const SizedBox(height: 10),
-            if (_showFullTimeline)
+            if (_showFullTimeline) ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          if (_expandedMahadashaIndexes.isEmpty) {
+                            _expandCurrentPeriods();
+                          } else {
+                            _expandedMahadashaIndexes.clear();
+                            _expandedAntardashaKeys.clear();
+                            _expandedPratyantardashaKeys.clear();
+                            _expandedSookshmaKeys.clear();
+                          }
+                        });
+                      },
+                      icon: Icon(
+                        _expandedMahadashaIndexes.isEmpty
+                            ? Icons.unfold_more
+                            : Icons.unfold_less,
+                        size: 16,
+                        color: AlpBrandColors.homeGold,
+                      ),
+                      label: Text(
+                        _expandedMahadashaIndexes.isEmpty
+                            ? (useTamil ? 'நடப்பு தசை விரி' : 'Expand Current')
+                            : (useTamil ? 'அனைத்தும் சுருக்கு' : 'Collapse All'),
+                        style: TextStyle(
+                          color: AlpBrandColors.homeGold,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               Container(
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
@@ -149,6 +203,7 @@ class _DashaHierarchyTabState extends State<DashaHierarchyTab> {
                         expandedPratyantardashaKeys: _expandedPratyantardashaKeys,
                         expandedSookshmaKeys: _expandedSookshmaKeys,
                         showDivider: mdIndex < periods.length - 1,
+                        isPaid: isPaid,
                         antardashaKeyBuilder: (ad) => _antardashaKey(mdIndex, ad),
                         pratyantardashaKeyBuilder: (adKey, pd) =>
                             _pratyantardashaKey(adKey, pd),
@@ -177,12 +232,13 @@ class _DashaHierarchyTabState extends State<DashaHierarchyTab> {
                       ),
                   ],
                 ),
-              )
-            else
+              ),
+            ] else
               DashaCurrentPathView(
                 dasha: dasha,
                 useTamil: useTamil,
                 shortDateFormat: _shortDateFormat,
+                isPaid: isPaid,
               ),
           ],
         );
@@ -231,6 +287,7 @@ class _MahadashaSection extends StatelessWidget {
     required this.onAntardashaToggle,
     required this.onPratyantardashaToggle,
     required this.onSookshmaToggle,
+    this.isPaid = true,
   });
 
   final int mdIndex;
@@ -250,6 +307,7 @@ class _MahadashaSection extends StatelessWidget {
   final void Function(String, bool) onAntardashaToggle;
   final void Function(String, bool) onPratyantardashaToggle;
   final void Function(String, bool) onSookshmaToggle;
+  final bool isPaid;
 
   @override
   Widget build(BuildContext context) {
@@ -288,6 +346,8 @@ class _MahadashaSection extends StatelessWidget {
               isExpanded: expandedAntardashaKeys.contains(antardashaKeyBuilder(ad)),
               expandedPratyantardashaKeys: expandedPratyantardashaKeys,
               expandedSookshmaKeys: expandedSookshmaKeys,
+              showDivider: false,
+              isPaid: isPaid,
               pratyantardashaKeyBuilder: pratyantardashaKeyBuilder,
               sookshmaKeyBuilder: sookshmaKeyBuilder,
               onAntardashaToggle: onAntardashaToggle,
@@ -316,6 +376,8 @@ class _AntardashaSection extends StatelessWidget {
     required this.onAntardashaToggle,
     required this.onPratyantardashaToggle,
     required this.onSookshmaToggle,
+    this.showDivider = false,
+    this.isPaid = true,
   });
 
   final String adKey;
@@ -332,6 +394,8 @@ class _AntardashaSection extends StatelessWidget {
   final void Function(String, bool) onAntardashaToggle;
   final void Function(String, bool) onPratyantardashaToggle;
   final void Function(String, bool) onSookshmaToggle;
+  final bool showDivider;
+  final bool isPaid;
 
   @override
   Widget build(BuildContext context) {
@@ -373,6 +437,7 @@ class _AntardashaSection extends StatelessWidget {
               ),
               expandedSookshmaKeys: expandedSookshmaKeys,
               sookshmaKeyBuilder: sookshmaKeyBuilder,
+              isPaid: isPaid,
               onPratyantardashaToggle: onPratyantardashaToggle,
               onSookshmaToggle: onSookshmaToggle,
             ),
@@ -395,6 +460,7 @@ class _PratyantardashaSection extends StatelessWidget {
     required this.sookshmaKeyBuilder,
     required this.onPratyantardashaToggle,
     required this.onSookshmaToggle,
+    this.isPaid = true,
   });
 
   final String pdKey;
@@ -409,6 +475,7 @@ class _PratyantardashaSection extends StatelessWidget {
   final String Function(String, Sookshmadasha) sookshmaKeyBuilder;
   final void Function(String, bool) onPratyantardashaToggle;
   final void Function(String, bool) onSookshmaToggle;
+  final bool isPaid;
 
   @override
   Widget build(BuildContext context) {
@@ -436,10 +503,33 @@ class _PratyantardashaSection extends StatelessWidget {
           foregroundColor: DashaColorMapper.onMatteBackground(pdBg),
           isExpandable: true,
           isExpanded: isExpanded,
+          isLocked: !isPaid,
           isCurrentHighlight: isCurrentPd,
-          onExpandToggle: () => onPratyantardashaToggle(pdKey, !isExpanded),
+          onExpandToggle: () {
+            if (!isPaid) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    useTamil
+                        ? 'சூட்சும தசை மற்றும் பிராண தசை விவரங்கள் Paid பதிப்பில் மட்டுமே கிடைக்கும்'
+                        : 'Sookshma and Prana dasha details are available in Paid version only',
+                  ),
+                  action: SnackBarAction(
+                    label: useTamil ? 'மேம்படுத்து' : 'Upgrade',
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const PurchasePage(),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+              return;
+            }
+            onPratyantardashaToggle(pdKey, !isExpanded);
+          },
         ),
-        if (isExpanded)
+        if (isExpanded && isPaid)
           for (final sookshma in pratyantardasha.sookshmadashas)
             _SookshmaSection(
               skKey: sookshmaKeyBuilder(pdKey, sookshma),
@@ -450,6 +540,7 @@ class _PratyantardashaSection extends StatelessWidget {
               isExpanded: expandedSookshmaKeys.contains(
                 sookshmaKeyBuilder(pdKey, sookshma),
               ),
+              isPaid: isPaid,
               onSookshmaToggle: onSookshmaToggle,
             ),
       ],
@@ -466,6 +557,7 @@ class _SookshmaSection extends StatelessWidget {
     required this.shortDateFormat,
     required this.isExpanded,
     required this.onSookshmaToggle,
+    this.isPaid = true,
   });
 
   final String skKey;
@@ -475,6 +567,7 @@ class _SookshmaSection extends StatelessWidget {
   final DateFormat shortDateFormat;
   final bool isExpanded;
   final void Function(String, bool) onSookshmaToggle;
+  final bool isPaid;
 
   @override
   Widget build(BuildContext context) {
@@ -500,9 +593,9 @@ class _SookshmaSection extends StatelessWidget {
           isExpandable: true,
           isExpanded: isExpanded,
           isCurrentHighlight: isCurrentSk,
-          onExpandToggle: () => onSookshmaToggle(skKey, !isExpanded),
+          onExpandToggle: isPaid ? () => onSookshmaToggle(skKey, !isExpanded) : null,
         ),
-        if (isExpanded)
+        if (isExpanded && isPaid)
           for (final prana in sookshma.pranadashas)
             _PranaRow(
               prana: prana,

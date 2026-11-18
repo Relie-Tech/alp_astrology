@@ -33,6 +33,26 @@ void main() {
 
       expect(result.slots.first.end, DateTime(2026, 6, 18, 7, 23, 52));
     });
+
+    test('weekday gunas match Agastya order (Mon Sathvikam, Tue Rakshasam)', () {
+      final mondayResult = calculator.calculate(
+        date: DateTime(2026, 6, 22), // Monday
+        riseSet: riseSet,
+      );
+      expect(mondayResult.slots.first.labelKey, 'sathvikam');
+
+      final tuesdayResult = calculator.calculate(
+        date: DateTime(2026, 6, 23), // Tuesday
+        riseSet: riseSet,
+      );
+      expect(tuesdayResult.slots.first.labelKey, 'rakshasam');
+
+      final sundayResult = calculator.calculate(
+        date: DateTime(2026, 6, 21), // Sunday
+        riseSet: riseSet,
+      );
+      expect(sundayResult.slots.first.labelKey, 'thamasam');
+    });
   });
 
   group('PanchabhootaCalculator', () {
@@ -71,6 +91,29 @@ void main() {
       expect(result.slots[3].end, DateTime(2026, 6, 18, 6, 59, 52));
       expect(result.slots[4].labelKey, 'air');
       expect(result.slots[4].end, DateTime(2026, 6, 18, 7, 23, 52));
+    });
+
+    test('weekday elements start with classical rulers', () {
+      final sun = calculator.calculate(date: DateTime(2026, 6, 21), riseSet: riseSet);
+      expect(sun.slots.first.labelKey, 'fire');
+
+      final mon = calculator.calculate(date: DateTime(2026, 6, 22), riseSet: riseSet);
+      expect(mon.slots.first.labelKey, 'water_female');
+
+      final tue = calculator.calculate(date: DateTime(2026, 6, 23), riseSet: riseSet);
+      expect(tue.slots.first.labelKey, 'fire');
+
+      final wed = calculator.calculate(date: DateTime(2026, 6, 24), riseSet: riseSet);
+      expect(wed.slots.first.labelKey, 'earth_male');
+
+      final thu = calculator.calculate(date: DateTime(2026, 6, 18), riseSet: riseSet);
+      expect(thu.slots.first.labelKey, 'ether_male');
+
+      final fri = calculator.calculate(date: DateTime(2026, 6, 19), riseSet: riseSet);
+      expect(fri.slots.first.labelKey, 'water_female');
+
+      final sat = calculator.calculate(date: DateTime(2026, 6, 20), riseSet: riseSet);
+      expect(sat.slots.first.labelKey, 'air');
     });
   });
 }

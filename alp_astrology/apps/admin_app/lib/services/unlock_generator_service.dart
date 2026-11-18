@@ -77,22 +77,20 @@ class UnlockGeneratorService {
 
   Future<GeneratedUnlockResult> generateNew(
     String requestKey, {
-    AdminLicensePlan plan = AdminLicensePlan.fromKey,
+    AdminLicensePlan plan = AdminLicensePlan.lifetime,
     int? licenseDays,
   }) async {
-    var request = LicenseRequest.parse(requestKey);
-    request = switch (plan) {
-      AdminLicensePlan.fromKey => request,
-      AdminLicensePlan.sixMonths => request.withMonthPlan(6),
-      AdminLicensePlan.twelveMonths => request.withMonthPlan(12),
-      AdminLicensePlan.customDays => request.withLicenseDays(
-          licenseDays ??
-              (throw const FormatException(
-                'Enter a valid number of license days (e.g. 7)',
-              )),
-        ),
-      AdminLicensePlan.lifetime => request.withLifetimePlan(),
-    };
+    final rawRequest = LicenseRequest.parse(requestKey);
+    // Basic astrology software (ALPASBasic) is exclusively a Lifetime license.
+    final request = rawRequest.productCode.toUpperCase().startsWith('ALPASBASIC') || plan == AdminLicensePlan.lifetime
+        ? rawRequest.withLifetimePlan()
+        : switch (plan) {
+            AdminLicensePlan.fromKey => rawRequest,
+            AdminLicensePlan.sixMonths => rawRequest.withMonthPlan(6),
+            AdminLicensePlan.twelveMonths => rawRequest.withMonthPlan(12),
+            AdminLicensePlan.customDays => rawRequest.withLicenseDays(licenseDays ?? 7),
+            AdminLicensePlan.lifetime => rawRequest.withLifetimePlan(),
+          };
     final subscriptionStartsAt = DateTime.now().toUtc();
     final result = await _build(
       mode: UnlockGenerationMode.newSubscription,
@@ -115,13 +113,13 @@ class UnlockGeneratorService {
   }
 
   /// Generates a training lessons license key for a student.
-  /// Accepts either a full wire request key (e.g. `2.4.0::ALP3TBsc3:veettusamayalhub@gmail.com`)
+  /// Accepts either a full wire request key (e.g. `3.4.0::ALP3TBsc3:veettusamayalhub@gmail.com`)
   /// or a plain email address.
   Future<GeneratedUnlockResult> generateTrainingKey({
     required String requestOrEmail,
     int? days,
     String defaultProductCode = 'ALP3TBsc3',
-    String defaultVersion = '2.4.0',
+    String defaultVersion = '3.4.0',
   }) async {
     final trimmed = requestOrEmail.trim();
     LicenseRequest request;

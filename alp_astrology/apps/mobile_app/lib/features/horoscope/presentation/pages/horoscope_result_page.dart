@@ -712,7 +712,10 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
             onAlpDashaTap: () => _openAlpDashaPage(result, eventMoment),
           );
         case 1:
-          return DashaHierarchyTab(result: result);
+          return DashaHierarchyTab(
+            result: result,
+            isPaid: widget.isPaid,
+          );
         case 2:
           return HoroscopePanchangamTab(
             birthDetails: widget.birthDetails,
@@ -739,7 +742,10 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
           onAlpDashaTap: () => _openAlpDashaPage(result, eventMoment),
         );
       case 1:
-        return DashaHierarchyTab(result: result);
+        return DashaHierarchyTab(
+          result: result,
+          isPaid: widget.isPaid,
+        );
       case 2:
         return HoroscopePanchangamTab(
           birthDetails: widget.birthDetails,
@@ -792,7 +798,10 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
     if (!isPaid) {
       switch (index) {
         case 0:
-          return DashaHierarchyTab(result: result);
+          return DashaHierarchyTab(
+            result: result,
+            isPaid: isPaid,
+          );
         case 1:
           return HoroscopePanchangamTab(
             birthDetails: widget.birthDetails,
@@ -806,7 +815,10 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
 
     switch (index) {
       case 0:
-        return DashaHierarchyTab(result: result);
+        return DashaHierarchyTab(
+          result: result,
+          isPaid: isPaid,
+        );
       case 1:
         return HoroscopePanchangamTab(
           birthDetails: widget.birthDetails,
@@ -888,7 +900,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
       ];
     } else {
       tabs = <Tab>[
-        Tab(text: isEnglish ? 'Kundali' : 'குண்டலி'),
+        Tab(text: isEnglish ? 'Rasi' : 'ராசி'),
         Tab(text: isEnglish ? 'Dasha' : 'தசா'),
         Tab(text: isEnglish ? 'Panchangam' : 'பஞ்சாங்கம்'),
         if (isPaid) const Tab(text: 'AB'),
@@ -1031,9 +1043,7 @@ class _HoroscopeResultBodyState extends ConsumerState<_HoroscopeResultBody>
           toolbarAndNav,
           Expanded(
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AlpResponsive.pageHorizontalPadding(context) * 0.75,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1140,9 +1150,9 @@ class _ChartsTab extends StatelessWidget {
     return ListView(
       controller: scrollController,
       padding: EdgeInsets.fromLTRB(
-        AlpResponsive.pageHorizontalPadding(context),
+        useDesktopRasiChart ? 2 : AlpResponsive.pageHorizontalPadding(context),
         4,
-        AlpResponsive.pageHorizontalPadding(context),
+        useDesktopRasiChart ? 2 : AlpResponsive.pageHorizontalPadding(context),
         AlpFormLayout.sectionGap,
       ),
       children: [
@@ -1151,6 +1161,7 @@ class _ChartsTab extends StatelessWidget {
           birthDetails: birthDetails,
           eventMoment: eventMoment,
           isEnglish: isEnglish,
+          showDurationRanges: showAlpDurationRanges,
         ),
         const SizedBox(height: 6),
 

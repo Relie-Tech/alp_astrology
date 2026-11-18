@@ -9,6 +9,7 @@ abstract final class AlpDashaDisplayMapper {
     required AlpTimeWindow window,
     required DateTime eventMoment,
     required bool isEnglish,
+    bool isPaid = true,
   }) {
     const dashaEngine = AlpDashaEngine();
     final timeline = dashaEngine.generate(padaWindow: window);
@@ -16,20 +17,25 @@ abstract final class AlpDashaDisplayMapper {
       timeline: timeline,
       moment: eventMoment,
       padaStartLongitude: window.padaStartLongitude,
+      rashiIndex: window.rashiIndex,
     );
 
     if (lords.isEmpty) {
       return '—';
     }
 
-    final segments = lords
+    var segments = lords
         .map(
           (lord) => DashaLabelMapper.segmentLabel(
             lord: lord,
             useTamil: !isEnglish,
           ),
         )
-        .toList(growable: false);
+        .toList();
+
+    if (!isPaid && segments.length > 3) {
+      segments = segments.sublist(0, 3);
+    }
 
     return segments.join('/');
   }

@@ -40,6 +40,25 @@ class LocationHiveDataSourceImpl implements LocationLocalDataSource {
   }
 
   @override
+  Future<void> insertLocation(LocationCollection location) async {
+    _inMemoryCache.add(location);
+    try {
+      final box = await _getBox();
+      final map = {
+        'locationId': location.locationId,
+        'country': location.country,
+        'state': location.state,
+        'city': location.city,
+        'citySearch': location.citySearch,
+        'latitude': location.latitude,
+        'longitude': location.longitude,
+        'timezone': location.timezone,
+      };
+      await box.put(location.locationId, jsonEncode(map));
+    } catch (_) {}
+  }
+
+  @override
   Future<void> insertAll(List<LocationCollection> locations) async {
     for (final loc in locations) {
       _inMemoryCache.add(loc);

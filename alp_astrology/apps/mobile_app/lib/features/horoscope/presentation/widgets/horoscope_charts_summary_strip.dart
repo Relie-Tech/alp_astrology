@@ -11,6 +11,7 @@ class HoroscopeChartsSummaryStrip extends StatelessWidget {
     required this.birthDetails,
     required this.eventMoment,
     required this.isEnglish,
+    this.showDurationRanges = true,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class HoroscopeChartsSummaryStrip extends StatelessWidget {
   final BirthDetails birthDetails;
   final DateTime eventMoment;
   final bool isEnglish;
+  final bool showDurationRanges;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +87,7 @@ class HoroscopeChartsSummaryStrip extends StatelessWidget {
             ),
 
           // Line 4: 07-FEB-2026 17:28:58 to 20-MAR-2027 13:22:53,
-          if (data.alpPadaRange != null)
+          if (showDurationRanges && data.alpPadaRange != null)
             Text(
               data.alpPadaRange!,
               textAlign: TextAlign.center,
@@ -101,7 +103,7 @@ class HoroscopeChartsSummaryStrip extends StatelessWidget {
             ),
 
           // Line 6: 19-JUL-2020 13:59:26 to 20-JUL-2030 01:04:36
-          if (data.alpSignRange != null)
+          if (showDurationRanges && data.alpSignRange != null)
             Text(
               data.alpSignRange!,
               textAlign: TextAlign.center,

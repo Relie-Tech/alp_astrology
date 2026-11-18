@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../shared/widgets/app_language_builder.dart';
+import '../../../licensing/presentation/controllers/app_license_controller.dart';
+import '../../../purchase/presentation/pages/purchase_page.dart';
 import '../../domain/entities/birth_details.dart';
 import '../../domain/entities/horoscope_result.dart';
 import '../mappers/dasha_color_mapper.dart';
@@ -74,8 +76,12 @@ class _AlpDashaHierarchyTabState extends ConsumerState<AlpDashaHierarchyTab> {
       moment: widget.eventMoment,
     );
 
+    final isPaid = isPaidVersionNotifier.value;
     setState(() {
       for (final block in chain) {
+        if (!isPaid && block.level.uiDepth >= 2) {
+          continue;
+        }
         if (block.children.isNotEmpty) {
           _expandedKeys.add(_blockKey(block));
         }
@@ -145,6 +151,7 @@ class _AlpDashaHierarchyTabState extends ConsumerState<AlpDashaHierarchyTab> {
                   expandedKeys: _expandedKeys,
                   useTamil: useTamil,
                   shortDateFormat: _shortDateFormat,
+                  isPaid: isPaidVersionNotifier.value,
                   onToggle: (key, expanded) => setState(() {
                     expanded
                         ? _expandedKeys.add(key)
@@ -159,6 +166,7 @@ class _AlpDashaHierarchyTabState extends ConsumerState<AlpDashaHierarchyTab> {
                 activeChain: activeChain,
                 useTamil: useTamil,
                 shortDateFormat: _shortDateFormat,
+                isPaid: isPaidVersionNotifier.value,
               ),
           ],
         );
@@ -176,6 +184,7 @@ class _AlpDashaBlockTree extends StatelessWidget {
     required this.useTamil,
     required this.shortDateFormat,
     required this.onToggle,
+    this.isPaid = true,
     this.showDivider = false,
   });
 
@@ -186,6 +195,7 @@ class _AlpDashaBlockTree extends StatelessWidget {
   final bool useTamil;
   final DateFormat shortDateFormat;
   final void Function(String key, bool expanded) onToggle;
+  final bool isPaid;
   final bool showDivider;
 
   @override
@@ -220,7 +230,29 @@ class _AlpDashaBlockTree extends StatelessWidget {
           isCurrentHighlight: isCurrent,
           showEndDate: block.level != AlpDashaLevel.pada,
           onExpandToggle: isExpandable
-              ? () => onToggle(key, !isExpanded)
+              ? () {
+                  if (!isPaid && block.level.uiDepth >= 2) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          useTamil
+                              ? 'ஆழமான ALP தசா விரிவு Paid பதிப்பில் மட்டுமே கிடைக்கும்'
+                              : 'Deep ALP dasha expansion is only available in paid version',
+                        ),
+                        action: SnackBarAction(
+                          label: useTamil ? 'மேம்படுத்து' : 'Upgrade',
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PurchasePage(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  onToggle(key, !isExpanded);
+                }
               : null,
         ),
         if (isExpanded)
@@ -233,6 +265,7 @@ class _AlpDashaBlockTree extends StatelessWidget {
               useTamil: useTamil,
               shortDateFormat: shortDateFormat,
               onToggle: onToggle,
+              isPaid: isPaid,
               showDivider: i > 0,
             ),
       ],

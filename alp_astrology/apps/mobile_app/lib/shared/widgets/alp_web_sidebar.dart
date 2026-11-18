@@ -10,7 +10,12 @@ import '../assets/alp_assets.dart';
 import '../utils/pwa_install_helper.dart';
 
 class AlpWebSidebar extends ConsumerWidget {
-  const AlpWebSidebar({super.key});
+  const AlpWebSidebar({
+    super.key,
+    this.onToggleCollapse,
+  });
+
+  final VoidCallback? onToggleCollapse;
 
   void _onSelect(BuildContext context, WidgetRef ref, int index) {
     debugPrint('Sidebar clicked: index $index');
@@ -73,6 +78,16 @@ class AlpWebSidebar extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (onToggleCollapse != null)
+                  IconButton(
+                    tooltip: isEnglish ? 'Collapse sidebar' : 'மெனுவை மறைக்க',
+                    icon: const Icon(
+                      Icons.menu_open_rounded,
+                      color: Color(0xFF64748B),
+                      size: 20,
+                    ),
+                    onPressed: onToggleCollapse,
+                  ),
               ],
             ),
           ),

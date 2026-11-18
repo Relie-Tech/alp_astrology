@@ -63,7 +63,11 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
       if (digit != null && shouldAutoPadBirthDayDigit(digit)) {
         final padded = digit.toString().padLeft(2, '0');
         _setSegmentText(widget.dayController, padded);
-        _monthFocus.requestFocus();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _monthFocus.requestFocus();
+          }
+        });
         _notifyChanged();
         return;
       }
@@ -72,7 +76,11 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
     if (digits.length == 2) {
       final day = int.tryParse(digits);
       if (day != null && day >= 1 && day <= 31) {
-        _monthFocus.requestFocus();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _monthFocus.requestFocus();
+          }
+        });
       }
     }
     _notifyChanged();
@@ -85,7 +93,11 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
       if (digit != null && shouldAutoPadBirthMonthDigit(digit)) {
         final padded = digit.toString().padLeft(2, '0');
         _setSegmentText(widget.monthController, padded);
-        _yearFocus.requestFocus();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _yearFocus.requestFocus();
+          }
+        });
         _notifyChanged();
         return;
       }
@@ -94,7 +106,11 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
     if (digits.length == 2) {
       final month = int.tryParse(digits);
       if (month != null && month >= 1 && month <= 12) {
-        _yearFocus.requestFocus();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            _yearFocus.requestFocus();
+          }
+        });
       }
     }
     _notifyChanged();
@@ -330,7 +346,12 @@ class _BirthDateSegment extends StatelessWidget {
         child: TextFormField(
           controller: controller,
           focusNode: focusNode,
-          keyboardType: TextInputType.number,
+          keyboardType: const TextInputType.numberWithOptions(
+            decimal: false,
+            signed: false,
+          ),
+          enableSuggestions: false,
+          autocorrect: false,
           textAlign: TextAlign.center,
           maxLength: maxLength,
           inputFormatters: [

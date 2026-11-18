@@ -36,6 +36,7 @@ class HoroscopeKundaliChartCard extends StatelessWidget {
       birthDetails: birthDetails,
       eventMoment: eventMoment,
       alpLongitude: alpLongitude,
+      showSoonya: showPlanetDegrees,
     );
     final chartData = ChartData(
       type: baseChart.type,

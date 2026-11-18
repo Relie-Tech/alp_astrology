@@ -471,6 +471,7 @@ class GocharaCalculatorService {
               isRetrograde: p.isRetrograde,
               degreeInSign: pLong % 30.0,
               textRed: false,
+              signName: p.signName,
             ),
           );
         }

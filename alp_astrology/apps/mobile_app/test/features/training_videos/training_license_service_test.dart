@@ -41,9 +41,9 @@ void main() {
       expect(persistedState, isA<ActiveTrainingState>());
     });
 
-    test('Activates student key with 2.4.0::ALP3TBsc3 format (e.g. veettusamayalhub@gmail.com)', () async {
+    test('Activates student key with 3.4.0::ALP3TBsc3 format (and legacy 2.4.0)', () async {
       const email = 'veettusamayalhub@gmail.com';
-      final request = LicenseRequest.parse('2.4.0::ALP3TBsc3:$email');
+      final request = LicenseRequest.parse('3.4.0::ALP3TBsc3:$email');
       final startsAt = DateTime.now().toUtc();
       final key = await SignedUnlockCodec.generateUnlockCode(
         request: request,

@@ -29,7 +29,8 @@ abstract final class PanchangamDisplayMapper {
     'Dwadashi': 'துவாதசி',
     'Trayodashi': 'திரயோதசி',
     'Chaturdashi': 'சதுர்தசி',
-    'Purnima': 'பூர்ணிமை',
+    'Purnima': 'பௌர்ணமி',
+    'Amavasya': 'அமாவாசை',
   };
 
   static const Map<String, String> _tamilYogas = <String, String>{
@@ -40,38 +41,39 @@ abstract final class PanchangamDisplayMapper {
     'Shobhana': 'சோபனம்',
     'Atiganda': 'அதிகண்டம்',
     'Sukarma': 'சுகர்மா',
-    'Dhriti': 'த்ருதி',
+    'Dhriti': 'திருதி',
     'Shula': 'சூலம்',
     'Ganda': 'கண்டம்',
     'Vriddhi': 'விருத்தி',
-    'Dhruva': 'த்ருவம்',
+    'Dhruva': 'துருவம்',
     'Vyaghata': 'வியாகாதம்',
     'Harshana': 'ஹர்ஷணம்',
     'Vajra': 'வஜ்ரம்',
     'Siddhi': 'சித்தி',
-    'Vyatipata': 'வ்யதீபாதம்',
+    'Vyatipata': 'வியதீபாதம்',
     'Variyan': 'வரீயான்',
     'Parigha': 'பரிகம்',
     'Shiva': 'சிவம்',
+    'Siddha': 'சித்தம்',
     'Sadhya': 'சாத்யம்',
     'Shubha': 'சுபம்',
     'Shukla': 'சுக்லம்',
     'Brahma': 'பிரம்மா',
     'Indra': 'இந்திரன்',
-    'Vaidhriti': 'வைத்ருதி',
+    'Vaidhriti': 'வைதிருதி',
   };
 
   static const Map<String, String> _tamilKaranas = <String, String>{
     'Bava': 'பவம்',
     'Balava': 'பாலவம்',
     'Kaulava': 'கௌலவம்',
-    'Taitila': 'தைதிலம்',
-    'Garaja': 'கரஜம்',
+    'Taitila': 'தைதுலை',
+    'Garaja': 'கரசை',
     'Vanija': 'வணிசை',
-    'Vishti': 'விஷ்டி',
+    'Vishti': 'பத்திரை',
     'Shakuni': 'சகுனி',
     'Chatushpada': 'சதுஷ்பாதம்',
-    'Naga': 'நாகம்',
+    'Naga': 'நாகவம்',
     'Kimstughna': 'கிம்ஸ்துக்னம்',
   };
 
@@ -93,7 +95,7 @@ abstract final class PanchangamDisplayMapper {
   static const Map<String, String> _tamilYears = <String, String>{
     'Prabhava': 'பிரபவ',
     'Vibhava': 'விபவ',
-    'Shukla': 'சுப்ல',
+    'Shukla': 'சுக்ல',
     'Pramoduta': 'பிரமோதூத',
     'Prajapati': 'பிரஜாபதி',
     'Angirasa': 'அங்கீரச',
@@ -121,10 +123,10 @@ abstract final class PanchangamDisplayMapper {
     'Jaya': 'ஜய',
     'Manmatha': 'மன்மத',
     'Durmukhi': 'துர்முகி',
-    'Hevilambi': 'ஹேவிலம்பி',
-    'Vilambi': 'விலம்பி',
+    'Hevilambi': 'ஹேவிளம்பி',
+    'Vilambi': 'விளம்பி',
     'Vikari': 'விகாரி',
-    'Sharvari': 'சர்வரி',
+    'Sharvari': 'சார்வரி',
     'Plava': 'ப்ளவ',
     'Shubhakrut': 'சுபக்ருது',
     'Shobhakrut': 'சோபக்ருது',
@@ -140,7 +142,7 @@ abstract final class PanchangamDisplayMapper {
     'Pramadicha': 'பிரமாதீச',
     'Ananda': 'ஆனந்த',
     'Rakshasa': 'ராக்ஷஸ',
-    'Nala': 'நல',
+    'Nala': 'நள',
     'Pingala': 'பிங்கல',
     'Kalayukti': 'கலாயுக்தி',
     'Siddharthi': 'சித்தார்த்தி',
@@ -156,7 +158,7 @@ abstract final class PanchangamDisplayMapper {
   static const Map<String, String> _tamilRitus = <String, String>{
     'Shishira': 'சிசிர ருது',
     'Vasanta': 'வசந்த ருது',
-    'Grishma': 'கிரிஷ்ம ருது',
+    'Grishma': 'கிரீஷ்ம ருது',
     'Varsha': 'வர்ஷ ருது',
     'Sharad': 'சரத் ருது',
     'Hemanta': 'ஹேமந்த ருது',
@@ -202,7 +204,7 @@ abstract final class PanchangamDisplayMapper {
     'Mrigashira': 'வே, வோ, கா, கி',
     'Ardra': 'கு, கா, ங, ச',
     'Punarvasu': 'கே, கோ, ஹா, ஹி',
-    'Pushya': 'ஹு, ஹே, ஹோ',
+    'Pushya': 'ஹு, ஹே, ஹோ, ட',
     'Ashlesha': 'டி, டு, டே, டோ',
     'Magha': 'மா, மி, மு, மே',
     'Purva Phalguni': 'மோ, டா, டி, டு',
@@ -232,10 +234,27 @@ abstract final class PanchangamDisplayMapper {
   }
 
   static String tithiLabel(String english, {required bool isEnglish}) {
+    if (english == 'Amavasya' ||
+        english == 'Krishna Amavasya' ||
+        english == 'Krishna Purnima') {
+      return isEnglish ? 'Amavasya' : 'அமாவாசை';
+    }
+    if (english == 'Purnima' || english == 'Shukla Purnima') {
+      return isEnglish ? 'Purnima' : 'பௌர்ணமி';
+    }
     if (english.startsWith('Shukla ') || english.startsWith('Krishna ')) {
       final parts = english.split(' ');
       final paksha = parts.first;
       final name = parts.sublist(1).join(' ');
+      if (name == 'Purnima' && paksha == 'Krishna') {
+        return isEnglish ? 'Amavasya' : 'அமாவாசை';
+      }
+      if (name == 'Purnima' && paksha == 'Shukla') {
+        return isEnglish ? 'Purnima' : 'பௌர்ணமி';
+      }
+      if (name == 'Amavasya') {
+        return isEnglish ? 'Amavasya' : 'அமாவாசை';
+      }
       if (isEnglish) {
         return english;
       }
@@ -332,9 +351,33 @@ abstract final class PanchangamDisplayMapper {
   }
 
   static const Map<String, String> _latinSyllables = <String, String>{
-    'Pushya': 'Hu, He, Ho',
     'Ashwini': 'Chu, Che, Cho, La',
     'Bharani': 'Li, Lu, Le, Lo',
+    'Krittika': 'A, Ee, U, E',
+    'Rohini': 'O, Va, Vi, Vu',
+    'Mrigashira': 'Ve, Vo, Ka, Ki',
+    'Ardra': 'Ku, Gha, Nga, Chha',
+    'Punarvasu': 'Ke, Ko, Ha, Hi',
+    'Pushya': 'Hu, He, Ho, Da',
+    'Ashlesha': 'Di, Du, De, Do',
+    'Magha': 'Ma, Mi, Mu, Me',
+    'Purva Phalguni': 'Mo, Ta, Ti, Tu',
+    'Uttara Phalguni': 'Te, To, Pa, Pi',
+    'Hasta': 'Pu, Sha, Na, Tha',
+    'Chitra': 'Pe, Po, Ra, Ri',
+    'Swati': 'Ru, Re, Ro, Ta',
+    'Vishakha': 'Ti, Tu, Te, To',
+    'Anuradha': 'Na, Ni, Nu, Ne',
+    'Jyeshtha': 'No, Ya, Yi, Yu',
+    'Mula': 'Ye, Yo, Bha, Bhi',
+    'Purva Ashadha': 'Bhu, Dha, Pha, Dhad',
+    'Uttara Ashadha': 'Bhe, Bho, Ja, Ji',
+    'Shravana': 'Ju, Je, Jo, Gha',
+    'Dhanishta': 'Ga, Gi, Gu, Ge',
+    'Shatabhisha': 'Go, Sa, Si, Su',
+    'Purva Bhadrapada': 'Se, So, Da, Di',
+    'Uttara Bhadrapada': 'Du, Tha, Jna, Dha',
+    'Revati': 'De, Do, Cha, Chi',
   };
 
   static String formatAyanamsa(double degrees) {

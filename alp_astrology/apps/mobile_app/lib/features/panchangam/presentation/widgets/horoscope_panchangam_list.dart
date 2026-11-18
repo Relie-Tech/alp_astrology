@@ -51,7 +51,7 @@ class HoroscopePanchangamList extends StatelessWidget {
           nakshatraEnglish,
           isEnglish: isEnglish,
         ),
-        timestamp: _transitionTimestamp(result.nakshatra),
+        timestamp: _transitionTimestamp(result.nakshatra, isEnglish),
       ),
       _HoroscopePanchangamRowData(
         label: isEnglish ? 'Tithi' : 'திதி',
@@ -59,7 +59,7 @@ class HoroscopePanchangamList extends StatelessWidget {
           result.tithi.primary,
           isEnglish: isEnglish,
         ),
-        timestamp: _transitionTimestamp(result.tithi),
+        timestamp: _transitionTimestamp(result.tithi, isEnglish),
       ),
       _HoroscopePanchangamRowData(
         label: isEnglish ? 'Yoga' : 'யோகம்',
@@ -67,7 +67,7 @@ class HoroscopePanchangamList extends StatelessWidget {
           result.yoga.primary,
           isEnglish: isEnglish,
         ),
-        timestamp: _transitionTimestamp(result.yoga),
+        timestamp: _transitionTimestamp(result.yoga, isEnglish),
       ),
       _HoroscopePanchangamRowData(
         label: isEnglish ? 'Karana' : 'கரணம்',
@@ -75,7 +75,7 @@ class HoroscopePanchangamList extends StatelessWidget {
           result.karana.primary,
           isEnglish: isEnglish,
         ),
-        timestamp: _transitionTimestamp(result.karana),
+        timestamp: _transitionTimestamp(result.karana, isEnglish),
       ),
       _HoroscopePanchangamRowData(
         label: isEnglish ? 'Pancha Pakshi' : 'பஞ்ச பட்சி',
@@ -90,6 +90,7 @@ class HoroscopePanchangamList extends StatelessWidget {
           result.panchaPakshiActivity.primary,
           isEnglish: isEnglish,
         ),
+        timestamp: _transitionTimestamp(result.panchaPakshiActivity, isEnglish),
       ),
       _HoroscopePanchangamRowData(
         label: isEnglish
@@ -138,11 +139,16 @@ class HoroscopePanchangamList extends StatelessWidget {
     );
   }
 
-  static String? _transitionTimestamp(PanchangamValue value) {
+  static String? _transitionTimestamp(PanchangamValue value, bool isEnglish) {
     if (value.endAt != null) {
-      return PanchangamDisplayMapper.formatPanchangaInstant(value.endAt!);
+      final instant =
+          PanchangamDisplayMapper.formatPanchangaInstant(value.endAt!);
+      return isEnglish ? 'Ends $instant' : 'முடிவு $instant';
     }
-    return value.secondary;
+    if (value.secondary != null && value.secondary!.isNotEmpty) {
+      return (isEnglish ? 'Ends ' : 'முடிவு ') + value.secondary!;
+    }
+    return null;
   }
 }
 

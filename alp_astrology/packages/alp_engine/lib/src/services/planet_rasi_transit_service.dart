@@ -1,3 +1,4 @@
+import 'package:sweph/sweph.dart';
 import '../models/ephemeris_birth_input.dart';
 import 'swiss_ephemeris_service.dart';
 
@@ -74,9 +75,15 @@ class PlanetRasiTransit {
 
 /// Finds current rasi start/end for Sun → Rahu via Swiss Ephemeris.
 class PlanetRasiTransitService {
-  PlanetRasiTransitService(this._ephemeris);
+  PlanetRasiTransitService(
+    this._ephemeris, {
+    this.siderealMode,
+    this.useTrueNode = true,
+  });
 
   final SwissEphemerisService _ephemeris;
+  final SiderealMode? siderealMode;
+  final bool useTrueNode;
 
   /// 0.2 arc-minutes/day = 12 arc-seconds/day (legacy ALP sthambana rule).
   static const double sthambanaSpeedDegPerDay = 0.2 / 60.0;
@@ -499,7 +506,7 @@ class PlanetRasiTransitService {
     var high = outside.isBefore(inside) ? inside : outside;
     final wantLowOutside = outside.isBefore(inside);
 
-    while (high.difference(low).inMinutes > 5) {
+    while (high.difference(low).inSeconds > 2) {
       final mid = low.add(
         Duration(microseconds: high.difference(low).inMicroseconds ~/ 2),
       );
@@ -646,7 +653,7 @@ class PlanetRasiTransitService {
       return null;
     }
 
-    while (high.difference(low).inMinutes > 1) {
+    while (high.difference(low).inSeconds > 2) {
       final mid = low.add(
         Duration(microseconds: high.difference(low).inMicroseconds ~/ 2),
       );
@@ -758,7 +765,7 @@ class PlanetRasiTransitService {
       return null;
     }
 
-    while (high.difference(low).inMinutes > 1) {
+    while (high.difference(low).inSeconds > 2) {
       final mid = low.add(
         Duration(microseconds: high.difference(low).inMicroseconds ~/ 2),
       );
@@ -787,7 +794,7 @@ class PlanetRasiTransitService {
       return null;
     }
 
-    while (high.difference(low).inMinutes > 1) {
+    while (high.difference(low).inSeconds > 2) {
       final mid = low.add(
         Duration(microseconds: high.difference(low).inMicroseconds ~/ 2),
       );
@@ -828,6 +835,8 @@ class PlanetRasiTransitService {
     final position = await _ephemeris.calculatePlanetPosition(
       _inputAt(local, place),
       planetName: planetName,
+      siderealMode: siderealMode,
+      useTrueNode: useTrueNode,
     );
     return (
       longitude: position.longitude,

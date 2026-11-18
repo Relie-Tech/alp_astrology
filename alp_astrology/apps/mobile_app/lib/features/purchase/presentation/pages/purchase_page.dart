@@ -25,16 +25,14 @@ class PurchasePage extends StatefulWidget {
 }
 
 class _PurchasePageState extends State<PurchasePage> {
-  PurchasePlan _selectedPlan = PurchasePlan.sixMonths;
+  PurchasePlan _selectedPlan = PurchasePlan.basic;
   final _emailController = TextEditingController();
-  final _referralController = TextEditingController();
   final _unlockController = TextEditingController();
   bool _isUnlocking = false;
 
   @override
   void dispose() {
     _emailController.dispose();
-    _referralController.dispose();
     _unlockController.dispose();
     super.dispose();
   }
@@ -185,12 +183,8 @@ class _PurchasePageState extends State<PurchasePage> {
       return;
     }
 
-    final planName = _selectedPlan.label(isEnglish: isEnglish);
-    final amount = switch (_selectedPlan) {
-      PurchasePlan.sixMonths => '1500',
-      PurchasePlan.twelveMonths => '2500',
-      PurchasePlan.lifetime => '7500',
-    };
+    final planName = _selectedPlan.title(isEnglish: isEnglish);
+    final amount = _selectedPlan.price;
 
     final upiUri = Uri.parse(
       'upi://pay?pa=${PurchasePaymentDetails.upiId}&pn=ALP%20Astrology&am=$amount&cu=INR&tn=ALP_${_selectedPlan.productCode}_$email',
@@ -304,47 +298,6 @@ class _PurchasePageState extends State<PurchasePage> {
                 onPlanSelected: (plan) => setState(() => _selectedPlan = plan),
               ),
               const SizedBox(height: 16),
-              if (!kIsWeb && defaultTargetPlatform != TargetPlatform.iOS) ...[
-                _InstantCheckoutCard(
-                  isEnglish: isEnglish,
-                  selectedPlan: _selectedPlan,
-                  isLoading: _isUnlocking,
-                  onInstantPay: () => _handleInstantPayment(isEnglish: isEnglish),
-                ),
-                const SizedBox(height: 16),
-              ] else if (kIsWeb) ...[
-                _InstantCheckoutCard(
-                  isEnglish: isEnglish,
-                  selectedPlan: _selectedPlan,
-                  isLoading: _isUnlocking,
-                  onInstantPay: () => _handleInstantPayment(isEnglish: isEnglish),
-                ),
-                const SizedBox(height: 16),
-              ],
-              _PaymentDetailsCard(
-                isEnglish: isEnglish,
-                onCopy: (value) => _copyText(value, isEnglish: isEnglish),
-              ),
-              const SizedBox(height: 12),
-              _HelpStrip(
-                isEnglish: isEnglish,
-                onPhoneTap: () => _copyText(
-                  PurchasePaymentDetails.phonePrimary,
-                  isEnglish: isEnglish,
-                ),
-                onWhatsAppTap: () => _copyText(
-                  PurchasePaymentDetails.phoneSecondary,
-                  isEnglish: isEnglish,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _ReferralField(
-                isEnglish: isEnglish,
-                controller: _referralController,
-              ),
-              const SizedBox(height: 16),
-              _HowToUnlockCard(isEnglish: isEnglish),
-              const SizedBox(height: 16),
               _EmailField(
                 isEnglish: isEnglish,
                 controller: _emailController,
@@ -367,6 +320,26 @@ class _PurchasePageState extends State<PurchasePage> {
                 isLoading: _isUnlocking,
                 onPressed: _isUnlocking ? null : () => _unlock(isEnglish: isEnglish),
               ),
+              const SizedBox(height: 20),
+              _HowToUnlockCard(isEnglish: isEnglish),
+              const SizedBox(height: 16),
+              _PaymentDetailsCard(
+                isEnglish: isEnglish,
+                onCopy: (value) => _copyText(value, isEnglish: isEnglish),
+              ),
+              const SizedBox(height: 12),
+              _HelpStrip(
+                isEnglish: isEnglish,
+                onPhoneTap: () => _copyText(
+                  PurchasePaymentDetails.phonePrimary,
+                  isEnglish: isEnglish,
+                ),
+                onWhatsAppTap: () => _copyText(
+                  PurchasePaymentDetails.phoneSecondary,
+                  isEnglish: isEnglish,
+                ),
+              ),
+              const SizedBox(height: 24),
             ],
           ),
           ),
@@ -473,113 +446,235 @@ class _PlanSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < AlpBreakpoints.tablet) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final plan in PurchasePlan.values) ...[
-                _PlanChip(
-                  label: plan.label(isEnglish: isEnglish),
-                  selected: selectedPlan == plan,
-                  isEnglish: isEnglish,
-                  onTap: () => onPlanSelected(plan),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AlpFormLayout.cardRadius),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Bar mirroring "Purchase to experience"
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFB45309).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.workspace_premium_rounded,
+                        color: Color(0xFFB45309),
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        isEnglish ? 'Purchase to experience' : 'அனுபவிக்க சந்தா பெறுக',
+                        style: AlpTypography.forLanguage(isEnglish: isEnglish).copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: const Color(0xFF1E1B4B),
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                if (plan != PurchasePlan.values.last)
-                  const SizedBox(height: AlpFormLayout.fieldGap * 0.625),
+                const SizedBox(height: 6),
+                Text(
+                  isEnglish ? 'Select the purchase version' : 'சந்தா பதிப்பைத் தேர்ந்தெடுக்கவும்',
+                  style: AlpTypography.forLanguage(isEnglish: isEnglish).copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF64748B),
+                  ),
+                ),
               ],
-            ],
-          );
-        }
+            ),
+          ),
 
-        return Row(
-          children: [
-            for (final plan in PurchasePlan.values) ...[
-              Expanded(
-                child: _PlanChip(
-                  label: plan.label(isEnglish: isEnglish),
-                  selected: selectedPlan == plan,
-                  isEnglish: isEnglish,
-                  onTap: () => onPlanSelected(plan),
-                ),
-              ),
-              if (plan != PurchasePlan.values.last)
-                const SizedBox(width: 10),
-            ],
-          ],
-        );
-      },
+          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+
+          // Options List
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                for (final plan in PurchasePlan.values) ...[
+                  _PurchaseVersionTile(
+                    plan: plan,
+                    selected: selectedPlan == plan,
+                    isEnglish: isEnglish,
+                    onTap: plan.isEnabled ? () => onPlanSelected(plan) : null,
+                  ),
+                  if (plan != PurchasePlan.values.last)
+                    const SizedBox(height: 8),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _PlanChip extends StatelessWidget {
-  const _PlanChip({
-    required this.label,
+class _PurchaseVersionTile extends StatelessWidget {
+  const _PurchaseVersionTile({
+    required this.plan,
     required this.selected,
     required this.isEnglish,
     required this.onTap,
   });
 
-  final String label;
+  final PurchasePlan plan;
   final bool selected;
   final bool isEnglish;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final isEnabled = plan.isEnabled;
+    const primaryColor = Color(0xFFB45309);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+        borderRadius: BorderRadius.circular(12),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: selected
-                ? AlpBrandColors.primary.withValues(alpha: 0.08)
-                : Colors.white,
-            borderRadius: BorderRadius.circular(14),
+            color: !isEnabled
+                ? const Color(0xFFF8FAFC)
+                : selected
+                    ? const Color(0xFFFFFBEB)
+                    : Colors.white,
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: selected
-                  ? AlpBrandColors.primary
-                  : Colors.black.withValues(alpha: 0.08),
-              width: selected ? 2 : 1,
+              color: !isEnabled
+                  ? const Color(0xFFE2E8F0)
+                  : selected
+                      ? primaryColor
+                      : const Color(0xFFE2E8F0),
+              width: selected ? 1.8 : 1,
             ),
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AlpBrandColors.primary.withValues(alpha: 0.12),
+                      color: primaryColor.withValues(alpha: 0.12),
                       blurRadius: 8,
-                      offset: const Offset(0, 3),
+                      offset: const Offset(0, 2),
                     ),
                   ]
                 : null,
           ),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (selected) ...[
-                const Icon(
-                  Icons.check_circle_rounded,
-                  size: 18,
-                  color: AlpBrandColors.primary,
+              // Radio Indicator
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Container(
+                  width: 20,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: !isEnabled
+                          ? const Color(0xFFCBD5E1)
+                          : selected
+                              ? primaryColor
+                              : const Color(0xFF94A3B8),
+                      width: selected ? 6 : 2,
+                    ),
+                    color: Colors.white,
+                  ),
                 ),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: AlpTypography.forLanguage(isEnglish: isEnglish, textStyle: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: selected
-                      ? AlpBrandColors.primary
-                      : AlpBrandColors.textPrimary,
-                )),
+              ),
+              const SizedBox(width: 12),
+
+              // Title, Subtitle, Live Class note
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            plan.title(isEnglish: isEnglish),
+                            style: AlpTypography.forLanguage(isEnglish: isEnglish).copyWith(
+                              fontSize: 14,
+                              fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                              color: !isEnabled
+                                  ? const Color(0xFF94A3B8)
+                                  : selected
+                                      ? const Color(0xFF92400E)
+                                      : const Color(0xFF1E293B),
+                            ),
+                          ),
+                        ),
+                        if (!isEnabled)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE2E8F0),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'SOON',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF64748B),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (plan.subtitle(isEnglish: isEnglish) != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        plan.subtitle(isEnglish: isEnglish)!,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: !isEnabled ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                        ),
+                      ),
+                    ],
+                    if (plan.liveClassNote != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        plan.liveClassNote!,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: !isEnabled ? const Color(0xFF94A3B8) : const Color(0xFFB45309),
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -908,27 +1003,6 @@ class _ContactIconButton extends StatelessWidget {
   }
 }
 
-class _ReferralField extends StatelessWidget {
-  const _ReferralField({
-    required this.isEnglish,
-    required this.controller,
-  });
-
-  final bool isEnglish;
-  final TextEditingController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      decoration: _inputDecoration(
-        isEnglish ? 'Referral Code (Optional)' : 'Referral Code (விரும்பினால்)',
-        isEnglish: isEnglish,
-      ),
-    );
-  }
-}
-
 class _EmailField extends StatelessWidget {
   const _EmailField({
     required this.isEnglish,
@@ -1018,13 +1092,13 @@ class _HowToUnlockCard extends StatelessWidget {
               icon: Icons.vpn_key_outlined,
               title: 'Copy Generated Key',
               body:
-                  'Double click, select all, and copy the unique key generated below.',
+                  'Double click, select all, and copy the unique key generated above.',
             ),
             (
               icon: Icons.account_balance_outlined,
               title: 'Make Payment',
               body:
-                  'Transfer the subscription amount using the bank or UPI details provided above.',
+                  'Transfer the subscription amount using the bank or UPI details provided below.',
             ),
             (
               icon: Icons.chat_bubble_outline_rounded,
@@ -1043,12 +1117,12 @@ class _HowToUnlockCard extends StatelessWidget {
             (
               icon: Icons.vpn_key_outlined,
               title: 'கீ நகலெடு',
-              body: 'கீழே உருவாக்கப்பட்ட unique key-ஐ copy செய்யுங்கள்.',
+              body: 'மேலே உருவாக்கப்பட்ட unique key-ஐ copy செய்யுங்கள்.',
             ),
             (
               icon: Icons.account_balance_outlined,
               title: 'கட்டணம் செலுத்து',
-              body: 'மேலே உள்ள வங்கி / UPI விவரங்களில் தொகை செலுத்துங்கள்.',
+              body: 'கீழே உள்ள வங்கி / UPI விவரங்களில் தொகை செலுத்துங்கள்.',
             ),
             (
               icon: Icons.chat_bubble_outline_rounded,
@@ -1338,11 +1412,7 @@ class _InstantCheckoutCard extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onInstantPay;
 
-  String get _amount => switch (selectedPlan) {
-        PurchasePlan.sixMonths => '₹1,500',
-        PurchasePlan.twelveMonths => '₹2,500',
-        PurchasePlan.lifetime => '₹7,500',
-      };
+  String get _amount => selectedPlan.formattedPrice;
 
   @override
   Widget build(BuildContext context) {

@@ -11,6 +11,11 @@ abstract final class AlpBreakpoints {
   static const double laptop = 1024;
   static const double desktop = 1440;
   static const double maxStudioWidth = 1680;
+  static const double desktopSidebar = 1200;
+
+  /// Whether width is large enough for a persistent desktop sidebar (>= 1200px).
+  /// Tablets (< 1200px) use full-width mode for optimal teaching and screen-sharing.
+  static bool showDesktopSidebar(double width) => width >= desktopSidebar;
 
   /// Home menu / card grids: 2 → 3 → 4 columns.
   static int gridColumnCount(double width) {

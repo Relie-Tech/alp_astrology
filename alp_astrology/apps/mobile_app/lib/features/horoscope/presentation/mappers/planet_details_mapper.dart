@@ -62,13 +62,14 @@ class PlanetDetailsMapper {
         ? null
         : Nakshatra.resolveFromMoonLongitude(longitude);
 
+    final isNode = planet.planetName == 'Rahu' || planet.planetName == 'Ketu';
     return PlanetDetailRow(
       planetName: planet.planetName,
       longitude: longitude,
       rasi: planet.signName,
       nakshatra: nakshatra?.name ?? '—',
       pada: nakshatra?.pada,
-      isRetrograde: planet.isRetrograde,
+      isRetrograde: planet.isRetrograde && !isNode,
       sortOrder: _sortIndex(planet.planetName),
     );
   }

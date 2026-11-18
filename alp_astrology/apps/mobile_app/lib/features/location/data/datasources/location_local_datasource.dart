@@ -8,6 +8,9 @@ abstract class LocationLocalDataSource {
   /// Bulk insert location rows.
   Future<void> insertAll(List<LocationCollection> locations);
 
+  /// Inserts or updates a single location record.
+  Future<void> insertLocation(LocationCollection location);
+
   /// Clears all location rows.
   Future<void> clearAll();
 

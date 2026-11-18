@@ -9,6 +9,7 @@ import '../../domain/entities/location_place.dart';
 import '../providers/city_search_provider.dart';
 import '../providers/countries_provider.dart';
 import '../providers/selected_location_provider.dart';
+import 'add_new_location_sheet.dart';
 
 /// Predefined popular cities for instant 1-tap selection without typing.
 const _popularCities = [
@@ -197,6 +198,19 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
     }
   }
 
+  Future<void> _openAddNewLocationSheet({String? initialCity}) async {
+    final place = await AddNewLocationSheet.show(
+      context,
+      isEnglish: _isEnglish,
+      initialCity: initialCity,
+      initialState: ref.read(selectedLocationProvider).stateName,
+      initialCountry: ref.read(selectedLocationProvider).country,
+    );
+    if (place != null && mounted) {
+      setState(() {});
+    }
+  }
+
   Future<void> _pickFromList({
     required String title,
     required List<String> options,
@@ -321,7 +335,25 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
               ],
             ),
           ),
-          _buildFilterToggle(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                onPressed: () => _openAddNewLocationSheet(),
+                icon: const Icon(Icons.add_location_alt_rounded, size: 14, color: Color(0xFFE65100)),
+                label: Text(
+                  _isEnglish ? '+ Add New Location' : '+ புதிய ஊர் சேர்க்க',
+                  style: context.alpFont(const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFE65100),
+                  )),
+                ),
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              ),
+              _buildFilterToggle(),
+            ],
+          ),
           if (_showManualCascade) _buildManualCascade(countriesAsync, statesAsync, selection, fieldGap),
         ],
       );
@@ -420,7 +452,25 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
       mainAxisSize: MainAxisSize.min,
       children: [
         searchCard,
-        _buildFilterToggle(),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            TextButton.icon(
+              onPressed: () => _openAddNewLocationSheet(),
+              icon: const Icon(Icons.add_location_alt_rounded, size: 15, color: Color(0xFFE65100)),
+              label: Text(
+                _isEnglish ? '+ Add New Location' : '+ புதிய ஊர் சேர்க்க',
+                style: context.alpFont(const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFE65100),
+                )),
+              ),
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+            ),
+            _buildFilterToggle(),
+          ],
+        ),
         if (_showManualCascade) _buildManualCascade(countriesAsync, statesAsync, selection, fieldGap),
       ],
     );
@@ -821,6 +871,31 @@ class _GlobalCitySearchSheetState
                       ],
                     ),
                   ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      final added = await AddNewLocationSheet.show(
+                        context,
+                        isEnglish: isEnglish,
+                        initialCity: _searchController.text.trim(),
+                      );
+                      if (added != null && context.mounted) {
+                        Navigator.of(context).pop(added);
+                      }
+                    },
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      foregroundColor: const Color(0xFFE65100),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    ),
+                    icon: const Icon(Icons.add_location_alt_rounded, size: 16),
+                    label: Text(
+                      isEnglish ? '+ Add' : '+ புதிய ஊர்',
+                      style: context.alpFont(const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      )),
+                    ),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 22),
                     color: AlpBrandColors.textSecondary,
@@ -892,6 +967,50 @@ class _GlobalCitySearchSheetState
                 ),
               ),
             ),
+            if (query.length >= 2)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: InkWell(
+                  onTap: () async {
+                    final added = await AddNewLocationSheet.show(
+                      context,
+                      isEnglish: isEnglish,
+                      initialCity: query,
+                    );
+                    if (added != null && context.mounted) {
+                      Navigator.of(context).pop(added);
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.orange.shade200),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add_location_alt_rounded, size: 15, color: Color(0xFFE65100)),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            isEnglish
+                                ? "Can't find '$query'? Tap here to add as new location"
+                                : "'$query' கிடைக்கவில்லையா? புதிய ஊராகச் சேர்க்க தட்டவும்",
+                            style: context.alpFont(const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFE65100),
+                            )),
+                          ),
+                        ),
+                        const Icon(Icons.arrow_forward_ios, size: 11, color: Color(0xFFE65100)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             // Result list or popular cities (Expands into all remaining height directly above keyboard!)
             Expanded(
               child: _buildResultsView(context, query, resultsAsync, isEnglish),
@@ -976,12 +1095,60 @@ class _GlobalCitySearchSheetState
           ],
         ),
       ),
-      error: (_, __) => Center(
-        child: Text(
-          isEnglish ? 'Error loading cities' : 'நகரங்களை ஏற்றுவதில் பிழை',
-          style: context.alpFont(const TextStyle(color: Colors.red)),
-        ),
-      ),
+      error: (err, stack) {
+        debugPrint('[LocationPicker] Error loading cities for "$query": $err\n$stack');
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.refresh_rounded,
+                  size: 36,
+                  color: AlpBrandColors.primary.withValues(alpha: 0.8),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  isEnglish ? 'Searching 33,700+ cities…' : 'நகரங்கள் ஏற்றப்படுகிறது…',
+                  textAlign: TextAlign.center,
+                  style: context.alpFont(const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AlpBrandColors.textPrimary,
+                  )),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  isEnglish
+                      ? 'Tap below to retry search'
+                      : 'தேடலை மீண்டும் தொடங்க பொத்தானை அழுத்தவும்',
+                  textAlign: TextAlign.center,
+                  style: context.alpFont(TextStyle(
+                    fontSize: 12,
+                    color: AlpBrandColors.textSecondary,
+                  )),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    ref.invalidate(globalCitySearchProvider(query));
+                  },
+                  icon: const Icon(Icons.refresh, size: 16),
+                  label: Text(isEnglish ? 'Retry' : 'மீண்டும் முயற்சிக்க'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AlpBrandColors.primary,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
       data: (cities) {
         if (cities.isEmpty) {
           return Center(
@@ -1017,6 +1184,37 @@ class _GlobalCitySearchSheetState
                       fontSize: 12,
                       color: AlpBrandColors.textSecondary,
                     )),
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final added = await AddNewLocationSheet.show(
+                        context,
+                        isEnglish: isEnglish,
+                        initialCity: query,
+                      );
+                      if (added != null && context.mounted) {
+                        Navigator.of(context).pop(added);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE65100),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_location_alt_rounded, size: 18),
+                    label: Text(
+                      isEnglish
+                          ? 'ADD "' + query + '" AS NEW LOCATION'
+                          : '"' + query + '"-ஐ புதிய ஊராகச் சேர்க்க',
+                      style: context.alpFont(const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      )),
+                    ),
                   ),
                 ],
               ),

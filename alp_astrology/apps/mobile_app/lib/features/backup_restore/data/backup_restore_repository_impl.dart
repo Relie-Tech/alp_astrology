@@ -1,13 +1,18 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../client_management/domain/client_management_repository.dart';
-import '../../licensing/presentation/controllers/app_license_controller.dart';
 import '../../settings/presentation/controllers/app_calculation_preferences_controller.dart';
 import '../domain/backup_restore_repository.dart';
 import '../domain/horoscope_backup_payload.dart';
 import 'google_drive_backup_client.dart';
 
-/// Paid-only Google Drive backup/restore of all client horoscope profiles.
+/// Backup and restore of all client horoscope profiles via Google Drive and local JSON export.
 class BackupRestoreRepositoryImpl implements BackupRestoreRepository {
   BackupRestoreRepositoryImpl({
     required this.clientRepository,
@@ -17,15 +22,8 @@ class BackupRestoreRepositoryImpl implements BackupRestoreRepository {
   final ClientManagementRepository clientRepository;
   final GoogleDriveBackupClient _driveClient;
 
-  void _ensurePaid() {
-    if (!isPaidVersionNotifier.value) {
-      throw StateError('Google Drive backup is available in the paid version only.');
-    }
-  }
-
   @override
-  Future<BackupUploadResult> backupToGoogleDrive() async {
-    _ensurePaid();
+  Future<String> exportBackupJson() async {
     final clients = await clientRepository.getClients();
     final payload = HoroscopeBackupPayload(
       version: HoroscopeBackupPayload.currentVersion,
@@ -39,8 +37,55 @@ class BackupRestoreRepositoryImpl implements BackupRestoreRepository {
         'lunarNode': lunarNodeNotifier.value,
       },
     );
+    return const JsonEncoder.withIndent('  ').convert(payload.toJson());
+  }
 
-    final jsonBody = const JsonEncoder.withIndent('  ').convert(payload.toJson());
+  @override
+  Future<int> shareBackupFile({Rect? sharePositionOrigin}) async {
+    final jsonStr = await exportBackupJson();
+    final clients = await clientRepository.getClients();
+    final dir = await getTemporaryDirectory();
+    final nowStr = DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+    final file = File('${dir.path}/ALP_Clients_Backup_$nowStr.json');
+    await file.writeAsString(jsonStr);
+
+    await Share.shareXFiles(
+      [XFile(file.path, mimeType: 'application/json', name: 'ALP_Clients_Backup.json')],
+      subject: 'ALP Astrology Client Backup ($nowStr)',
+      sharePositionOrigin: sharePositionOrigin,
+    );
+    return clients.length;
+  }
+
+  @override
+  Future<BackupRestoreResult> restoreFromJson(String jsonBody) async {
+    final decoded = jsonDecode(jsonBody);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Backup file is not a valid JSON object.');
+    }
+
+    final payload = HoroscopeBackupPayload.fromJson(decoded);
+    if (payload.clients.isEmpty) {
+      throw StateError('Backup file contains no clients.');
+    }
+
+    for (final client in payload.clients) {
+      await clientRepository.upsertClient(client);
+    }
+
+    await _applyPreferences(payload.preferences);
+
+    return BackupRestoreResult(
+      restoredCount: payload.clients.length,
+      createdAt: payload.createdAt,
+      fileName: 'Local Backup File',
+    );
+  }
+
+  @override
+  Future<BackupUploadResult> backupToGoogleDrive() async {
+    final jsonBody = await exportBackupJson();
+    final clients = await clientRepository.getClients();
     final fileId = await _driveClient.uploadJson(jsonBody);
     return BackupUploadResult(
       clientCount: clients.length,
@@ -51,7 +96,6 @@ class BackupRestoreRepositoryImpl implements BackupRestoreRepository {
 
   @override
   Future<BackupRestoreResult> restoreFromGoogleDrive() async {
-    _ensurePaid();
     final downloaded = await _driveClient.downloadJson();
     final decoded = jsonDecode(downloaded.jsonBody);
     if (decoded is! Map<String, dynamic>) {

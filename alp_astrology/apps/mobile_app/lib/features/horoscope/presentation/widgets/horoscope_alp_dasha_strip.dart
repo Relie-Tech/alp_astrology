@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../theme/alp_typography.dart';
+import '../../../licensing/presentation/controllers/app_license_controller.dart';
+import '../../../purchase/presentation/pages/purchase_page.dart';
 import '../../domain/entities/birth_details.dart';
 import '../../domain/entities/horoscope_result.dart';
 import '../mappers/alp_dasha_display_mapper.dart';
@@ -47,16 +49,38 @@ class HoroscopeAlpDashaStrip extends ConsumerWidget {
       birthLagnaLongitude: lagnaLongitude,
     );
     final window = ref.watch(horoscopeAlpBoundaryProvider(query));
+    final isPaid = isPaidVersionNotifier.value;
     final path = AlpDashaDisplayMapper.pathValue(
       window: window,
       eventMoment: eventMoment,
       isEnglish: isEnglish,
+      isPaid: isPaid,
     );
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
+        onTap: isPaid
+            ? onTap
+            : () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      isEnglish
+                          ? 'ALP Dasha deep breakdown is only available in paid version'
+                          : 'ALP தசா விரிவு Paid பதிப்பில் மட்டுமே கிடைக்கும்',
+                    ),
+                    action: SnackBarAction(
+                      label: isEnglish ? 'Upgrade' : 'மேம்படுத்து',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const PurchasePage(),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
         child: Ink(
           decoration: BoxDecoration(
             gradient: _gradient,

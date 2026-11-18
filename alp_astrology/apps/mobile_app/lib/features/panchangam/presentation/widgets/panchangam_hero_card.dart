@@ -51,6 +51,10 @@ class PanchangamHeroCard extends StatelessWidget {
       result.panchaPakshiBird.primary,
       isEnglish: isEnglish,
     );
+    final activity = PanchangamDisplayMapper.activity(
+      result.panchaPakshiActivity.primary,
+      isEnglish: isEnglish,
+    );
     final inRahu = PanchangamTimingUtils.isActiveSlot(
       selectedDate: selectedDate,
       start: result.rahuKalam.start,
@@ -160,6 +164,7 @@ class PanchangamHeroCard extends StatelessWidget {
                   child: _InfoPill(
                     label: isEnglish ? 'Nakshatra' : 'நட்சத்திரம்',
                     value: nakshatra,
+                    subtitle: _formatEndTime(result.nakshatra, isEnglish),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -167,6 +172,7 @@ class PanchangamHeroCard extends StatelessWidget {
                   child: _InfoPill(
                     label: isEnglish ? 'Tithi' : 'திதி',
                     value: tithi,
+                    subtitle: _formatEndTime(result.tithi, isEnglish),
                   ),
                 ),
               ],
@@ -174,13 +180,26 @@ class PanchangamHeroCard extends StatelessWidget {
             const SizedBox(height: 8),
             _InfoPill(
               label: isEnglish ? 'Pancha Pakshi' : 'பஞ்ச பட்சி',
-              value: bird,
+              value: '$bird · $activity',
+              subtitle: _formatEndTime(result.panchaPakshiActivity, isEnglish),
               fullWidth: true,
             ),
           ],
         ),
       ),
     );
+  }
+
+  static String? _formatEndTime(PanchangamValue value, bool isEnglish) {
+    if (value.endAt != null) {
+      final formatted =
+          PanchangamDisplayMapper.formatPanchangaInstant(value.endAt!);
+      return isEnglish ? 'Ends $formatted' : 'முடிவு $formatted';
+    }
+    if (value.secondary != null && value.secondary!.isNotEmpty) {
+      return (isEnglish ? 'Ends ' : 'முடிவு ') + value.secondary!;
+    }
+    return null;
   }
 }
 
@@ -243,11 +262,13 @@ class _InfoPill extends StatelessWidget {
   const _InfoPill({
     required this.label,
     required this.value,
+    this.subtitle,
     this.fullWidth = false,
   });
 
   final String label;
   final String value;
+  final String? subtitle;
   final bool fullWidth;
 
   @override
@@ -283,6 +304,19 @@ class _InfoPill extends StatelessWidget {
               height: 1.2,
             ),
           ),
+          if (subtitle != null && subtitle!.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              subtitle!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.inter(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: AlpBrandColors.textSecondary,
+              ),
+            ),
+          ],
         ],
       ),
     );

@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/services/location_seeder.dart';
 import '../../domain/entities/location_place.dart';
+import '../../domain/location_search_utils.dart';
 import '../../../../app/providers/isar_providers.dart';
 import 'countries_provider.dart';
 
@@ -43,12 +46,22 @@ final citySearchProvider =
       return const [];
     }
 
-    await ref.watch(locationStartupProvider.future);
-    return ref.watch(locationRepositoryProvider).searchCities(
-          country: query.country,
-          state: query.state?.trim().isEmpty == true ? null : query.state?.trim(),
-          keyword: keyword,
-        );
+    try {
+      await ref.watch(locationStartupProvider.future);
+    } catch (e) {
+      debugPrint('[citySearchProvider] locationStartup warning: $e');
+    }
+
+    try {
+      return await ref.watch(locationRepositoryProvider).searchCities(
+            country: query.country,
+            state: query.state?.trim().isEmpty == true ? null : query.state?.trim(),
+            keyword: keyword,
+          );
+    } catch (e, stack) {
+      debugPrint('[citySearchProvider] search error: $e\n$stack');
+      return const [];
+    }
   },
 );
 
@@ -60,12 +73,39 @@ final globalCitySearchProvider =
     if (trimmed.length < 2) {
       return const [];
     }
-    await ref.watch(locationStartupProvider.future);
-    return ref.watch(locationRepositoryProvider).searchCities(
-          country: '',
-          state: null,
-          keyword: trimmed,
-        );
+
+    try {
+      await ref.watch(locationStartupProvider.future);
+    } catch (e) {
+      debugPrint('[globalCitySearchProvider] locationStartup warning: $e');
+    }
+
+    try {
+      final results = await ref.watch(locationRepositoryProvider).searchCities(
+            country: '',
+            state: null,
+            keyword: trimmed,
+          );
+      if (results.isNotEmpty) {
+        return results;
+      }
+    } catch (e, stack) {
+      debugPrint('[globalCitySearchProvider] search error: $e\n$stack');
+    }
+
+    // Direct fallback from in-memory places if available
+    final mem = LocationSeeder.inMemoryPlaces;
+    if (mem != null && mem.isNotEmpty) {
+      final searchKeys = LocationSearchUtils.expandKeywords(trimmed);
+      final matched = mem.where((place) {
+        final norm = LocationSearchUtils.normalizeToken(place.city);
+        return searchKeys.any((k) => norm.startsWith(k));
+      }).take(50).toList();
+      matched.sort((a, b) => a.city.compareTo(b.city));
+      return matched;
+    }
+
+    return const [];
   },
 );
 
@@ -98,10 +138,20 @@ final citiesInStateProvider =
       return const [];
     }
 
-    await ref.watch(locationStartupProvider.future);
-    return ref.watch(locationRepositoryProvider).listCitiesInState(
-          country: query.country,
-          state: query.state,
-        );
+    try {
+      await ref.watch(locationStartupProvider.future);
+    } catch (e) {
+      debugPrint('[citiesInStateProvider] locationStartup warning: $e');
+    }
+
+    try {
+      return await ref.watch(locationRepositoryProvider).listCitiesInState(
+            country: query.country,
+            state: query.state,
+          );
+    } catch (e, stack) {
+      debugPrint('[citiesInStateProvider] error: $e\n$stack');
+      return const [];
+    }
   },
 );

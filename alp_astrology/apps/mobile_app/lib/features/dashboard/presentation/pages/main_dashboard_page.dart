@@ -24,6 +24,7 @@ class MainDashboardPage extends ConsumerStatefulWidget {
 
 class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
   DateTime? _lastBackPressed;
+  bool _isSidebarCollapsed = false;
 
   @override
   void initState() {
@@ -40,7 +41,7 @@ class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= AlpBreakpoints.largeTablet;
+    final isDesktop = AlpBreakpoints.showDesktopSidebar(width);
 
     final isEnglish = appLanguageNotifier.value == 'en';
 
@@ -64,12 +65,38 @@ class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
     );
 
     if (isDesktop) {
+      if (_isSidebarCollapsed) {
+        return Scaffold(
+          backgroundColor: AlpBrandColors.background,
+          body: Stack(
+            children: [
+              bodyContent,
+              Positioned(
+                top: 14,
+                left: 14,
+                child: Material(
+                  elevation: 4,
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: isEnglish ? 'Show Menu' : 'மெனுவைக் காட்டு',
+                    icon: const Icon(Icons.menu_rounded, color: Color(0xFF1E1B4B), size: 20),
+                    onPressed: () => setState(() => _isSidebarCollapsed = false),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
       return Scaffold(
         backgroundColor: AlpBrandColors.background,
         body: Row(
           children: [
-            // Persistent Sidebar
-            const AlpWebSidebar(),
+            // Persistent Sidebar with collapse toggle
+            AlpWebSidebar(
+              onToggleCollapse: () => setState(() => _isSidebarCollapsed = true),
+            ),
             // Main Content Area
             Expanded(
               child: bodyContent,
@@ -119,6 +146,9 @@ class _MainDashboardPageState extends ConsumerState<MainDashboardPage> {
         SystemNavigator.pop();
       },
       child: Scaffold(
+        drawer: const Drawer(
+          child: AlpWebSidebar(),
+        ),
         body: bodyContent,
         bottomNavigationBar: _AlpCenterActionBottomBar(
           selectedIndex: selectedIndex,

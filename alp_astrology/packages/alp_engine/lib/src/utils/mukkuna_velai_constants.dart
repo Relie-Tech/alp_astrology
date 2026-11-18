@@ -8,11 +8,11 @@ abstract final class MukkunaVelaiConstants {
     'thamasam',
   ];
 
-  /// Starting guna index (0 = Sathvikam) for each weekday.
+  /// Starting guna index (0 = Sathvikam, 1 = Rakshasam, 2 = Thamasam) for each weekday.
   static const Map<int, int> startGunaByWeekday = <int, int>{
     DateTime.sunday: 2,
-    DateTime.monday: 1,
-    DateTime.tuesday: 0,
+    DateTime.monday: 0,
+    DateTime.tuesday: 1,
     DateTime.wednesday: 2,
     DateTime.thursday: 0,
     DateTime.friday: 1,

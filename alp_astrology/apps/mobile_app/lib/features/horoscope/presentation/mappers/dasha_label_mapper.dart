@@ -120,8 +120,7 @@ class DashaLabelMapper {
   }
 
   static String _lordSegment(String lord, {required bool useTamil}) {
-    final name = useTamil ? _lordName(lord, useTamil: true) : lord;
-    return '$name-${_lordSuffix(lord)}';
+    return useTamil ? _lordName(lord, useTamil: true) : lord;
   }
 
   static int _lordSuffix(String lord) {

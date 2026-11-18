@@ -1,51 +1,52 @@
 import 'package:flutter/material.dart';
 
 abstract final class AdminTheme {
-  // Rich Royal Obsidian & Deep Midnight Backgrounds
-  static const Color background = Color(0xFF090D16);
-  static const Color surface = Color(0xFF0F172A);
-  static const Color surfaceElevated = Color(0xFF162035);
-  static const Color surfaceCard = Color(0xFF131C2E);
-  static const Color surfaceCardBorder = Color(0xFF22314E);
-  static const Color surfaceGlass = Color(0x0FFFFFFF);
+  // Clean, Executive Light Canvas & Modern Surfaces
+  static const Color background = Color(0xFFF8FAFC); // Crisp slate-50 canvas
+  static const Color surface = Color(0xFFFFFFFF); // Pure white header & surfaces
+  static const Color surfaceElevated = Color(0xFFF1F5F9); // Slate-100 containers/inputs
+  static const Color surfaceCard = Color(0xFFFFFFFF); // Pure white cards with clean borders
+  static const Color surfaceCardBorder = Color(0xFFE2E8F0); // Modern subtle slate-200 border
+  static const Color surfaceGlass = Color(0x08000000);
 
-  // 24K Vedic Celestial Gold (Software & Admin Prestige)
-  static const Color gold = Color(0xFFF59E0B);
-  static const Color goldLight = Color(0xFFFBBF24);
-  static const Color goldDark = Color(0xFFD97706);
-  static const Color goldGlow = Color(0x33F59E0B);
+  // 24K Vedic Celestial Gold (Warm, readable & executive on light bg)
+  static const Color gold = Color(0xFFD97706); // Amber-600
+  static const Color goldLight = Color(0xFFB45309); // Amber-700 (high contrast for text on white)
+  static const Color goldDark = Color(0xFF92400E); // Deep amber
+  static const Color goldGlow = Color(0x29D97706);
 
-  // Royal Cosmic Amethyst (Training Academy 90D)
-  static const Color purple = Color(0xFF8B5CF6);
-  static const Color purpleLight = Color(0xFFA78BFA);
-  static const Color purpleDark = Color(0xFF6D28D9);
-  static const Color purpleGlow = Color(0x338B5CF6);
+  // Subtle ("Shuttle") Elegant Royal Amethyst (Training Academy 90D)
+  // Replaced the eye-piercing neon purple (#8B5CF6 / #A78BFA) with a soft, muted, executive slate-violet
+  static const Color purple = Color(0xFF6B5B95); // Subtle, muted royal amethyst
+  static const Color purpleLight = Color(0xFF53437A); // Deep readable violet for text and icons on light surfaces
+  static const Color purpleDark = Color(0xFF3F3260); // Deep subtle plum-purple
+  static const Color purpleGlow = Color(0x226B5B95);
 
   // Emerald Success & WhatsApp
-  static const Color emerald = Color(0xFF10B981);
-  static const Color emeraldLight = Color(0xFF34D399);
-  static const Color emeraldDark = Color(0xFF059669);
-  static const Color whatsapp = Color(0xFF25D366);
+  static const Color emerald = Color(0xFF059669);
+  static const Color emeraldLight = Color(0xFF10B981);
+  static const Color emeraldDark = Color(0xFF047857);
+  static const Color whatsapp = Color(0xFF16A34A);
 
-  // Typography & Content
-  static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  // Typography & Content (Deep high-contrast Slate for readability)
+  static const Color textPrimary = Color(0xFF0F172A); // Slate-900 (crisp, readable)
+  static const Color textSecondary = Color(0xFF475569); // Slate-600
+  static const Color textMuted = Color(0xFF64748B); // Slate-500
 
   // Error & Status
-  static const Color error = Color(0xFFEF4444);
-  static const Color errorBg = Color(0xFF2D1214);
-  static const Color errorBorder = Color(0xFF7F1D1D);
+  static const Color error = Color(0xFFDC2626);
+  static const Color errorBg = Color(0xFFFEF2F2);
+  static const Color errorBorder = Color(0xFFFECACA);
 
   // Compatibility aliases
   static const Color primary = gold;
   static const Color primaryLight = goldLight;
 
-  static ThemeData darkTheme() {
+  static ThemeData lightTheme() {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: const ColorScheme.dark(
+      brightness: Brightness.light,
+      colorScheme: const ColorScheme.light(
         primary: gold,
         secondary: purple,
         surface: surface,
@@ -80,8 +81,8 @@ abstract final class AdminTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: gold,
-          foregroundColor: const Color(0xFF0F172A),
-          elevation: 4,
+          foregroundColor: Colors.white,
+          elevation: 2,
           padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 0.3),
@@ -90,6 +91,7 @@ abstract final class AdminTheme {
     );
   }
 
-  // Backwards compatibility alias
-  static ThemeData light() => darkTheme();
+  // Backwards compatibility aliases
+  static ThemeData light() => lightTheme();
+  static ThemeData darkTheme() => lightTheme();
 }

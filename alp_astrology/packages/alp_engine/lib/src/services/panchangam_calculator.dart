@@ -32,6 +32,12 @@ class PanchangamCalculator {
     DateTime? karanaEnd,
   }) {
     final day = DateTime(date.year, date.month, date.day);
+    // In Vedic astrology, a new weekday starts at local sunrise.
+    // If calculating before sunrise, the day belongs to the previous day's vaaram.
+    final effectiveVedicDay = date.isBefore(riseSet.sunrise)
+        ? day.subtract(const Duration(days: 1))
+        : day;
+    final vedicWeekday = effectiveVedicDay.weekday;
     final elongation = _normalize(moonLongitude - sunLongitude);
     final isShukla = elongation < 180;
 
@@ -40,20 +46,23 @@ class PanchangamCalculator {
     final yoga = _yogaFromLongitudes(sunLongitude, moonLongitude);
     final karana = _karanaFromElongation(elongation);
 
-    final dayYama = panchaPakshi.rows.firstWhere((row) => row.isDay);
+    final dayYama = panchaPakshi.rows.firstWhere(
+      (row) => date.isAfter(riseSet.sunrise) && date.isBefore(row.endTime),
+      orElse: () => panchaPakshi.rows.firstWhere((row) => row.isDay),
+    );
     final birdIndex = dayYama.activities
-        .indexWhere((activity) => activity == PanchaPakshiActivity.die);
+        .indexWhere((activity) => activity == PanchaPakshiActivity.rule);
     final resolvedBirdIndex = birdIndex >= 0 ? birdIndex : 0;
     final pakshiBird = PanchaPakshiBird.values[resolvedBirdIndex];
     final pakshiActivity = dayYama.activities[resolvedBirdIndex];
 
-    final rahu = _segmentRange(riseSet, day.weekday, PanchangaConstants.rahuKalamPart);
-    final yama = _segmentRange(riseSet, day.weekday, PanchangaConstants.yamagandamPart);
-    final gulikai = _segmentRange(riseSet, day.weekday, PanchangaConstants.gulikaiPart);
+    final rahu = _segmentRange(riseSet, vedicWeekday, PanchangaConstants.rahuKalamPart);
+    final yama = _segmentRange(riseSet, vedicWeekday, PanchangaConstants.yamagandamPart);
+    final gulikai = _segmentRange(riseSet, vedicWeekday, PanchangaConstants.gulikaiPart);
     final brahma = _brahmaMuhurta(riseSet.sunrise);
 
     return PanchangamDayResult(
-      weekday: _weekdayValue(day),
+      weekday: _weekdayValue(effectiveVedicDay),
       nakshatra: PanchangamValue(
         primary: nakshatra.name,
         startAt: nakshatraStart,
@@ -62,18 +71,25 @@ class PanchangamCalculator {
       ),
       tithi: PanchangamValue(
         primary: _tithiLabel(tithi, isShukla),
+        endAt: tithiEnd,
         secondary: _formatEnd(tithiEnd),
       ),
       yoga: PanchangamValue(
         primary: yoga,
+        endAt: yogaEnd,
         secondary: _formatEnd(yogaEnd),
       ),
       karana: PanchangamValue(
         primary: karana,
+        endAt: karanaEnd,
         secondary: _formatEnd(karanaEnd),
       ),
       panchaPakshiBird: PanchangamValue(primary: pakshiBird.name),
-      panchaPakshiActivity: PanchangamValue(primary: pakshiActivity.name),
+      panchaPakshiActivity: PanchangamValue(
+        primary: pakshiActivity.name,
+        endAt: dayYama.endTime,
+        secondary: _formatEnd(dayYama.endTime),
+      ),
       nakshatraSyllables: PanchangamValue(
         primary: _syllablesForNakshatra(nakshatra.name),
       ),
@@ -123,6 +139,9 @@ class PanchangamCalculator {
   }
 
   static String _tithiLabel(String tithi, bool isShukla) {
+    if (!isShukla && tithi == 'Purnima') {
+      return 'Amavasya';
+    }
     final prefix = isShukla ? 'Shukla' : 'Krishna';
     return '$prefix $tithi';
   }

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../controllers/app_calculation_preferences_controller.dart';
 import '../controllers/app_language_controller.dart';
+import '../../../backup_restore/presentation/pages/backup_restore_page.dart';
 import '../../../../shared/layout/alp_responsive.dart';
 import '../../../../shared/widgets/alp_gradient_app_bar.dart';
 import '../../../../shared/widgets/alp_responsive_screen.dart';
@@ -162,6 +163,7 @@ class _PreferencesPageState extends State<PreferencesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isEnglish = appLanguageNotifier.value == 'en';
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FA),
       appBar: const AlpGradientAppBar(
@@ -439,6 +441,47 @@ class _PreferencesPageState extends State<PreferencesPage> {
                         onChanged: (v) async {
                           setState(() => _keepScreenOn = v);
                           await setKeepScreenOn(v);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: _PrefLayout.sectionGap),
+                _SettingsSection(
+                  title: isEnglish ? 'Client Backup & Restore' : 'வாடிக்கையாளர் பேக்கப்',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const CircleAvatar(
+                          backgroundColor: Color(0xFFFFF8E1),
+                          child: Icon(Icons.cloud_sync_outlined, color: AlpBrandColors.homeGold),
+                        ),
+                        title: Text(
+                          isEnglish ? 'Backup & Restore Clients' : 'வாடிக்கையாளர் பேக்கப் & ரீஸ்டோர்',
+                          style: context.alpFont(const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AlpBrandColors.textPrimary,
+                          )),
+                        ),
+                        subtitle: Text(
+                          isEnglish
+                              ? 'Save client records to File (WhatsApp / Drive) or Google Cloud'
+                              : 'ஜாதகங்களை வாட்ஸ்அப், மொபைல் அல்லது கூகுள் டிரைவில் சேமிக்க',
+                          style: context.alpFont(const TextStyle(
+                            fontSize: 12,
+                            color: AlpBrandColors.textSecondary,
+                          )),
+                        ),
+                        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const BackupRestorePage(),
+                            ),
+                          );
                         },
                       ),
                     ],

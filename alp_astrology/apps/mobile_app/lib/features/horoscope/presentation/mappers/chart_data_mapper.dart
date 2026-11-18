@@ -58,6 +58,7 @@ class ChartDataMapper {
     DateTime? eventMoment,
     double? alpLongitude,
     String? centerTitle,
+    bool showSoonya = true,
   }) {
     switch (type) {
       case ChartType.rasi:
@@ -77,7 +78,8 @@ class ChartDataMapper {
             eventMoment: eventMoment,
             alpLongitude: alpLongitude,
           ),
-          soonyaSignNames: _soonyaSignNames(result),
+          soonyaSignNames:
+              showSoonya ? _soonyaSignNames(result) : const <String>{},
         );
       case ChartType.navamsa:
         return fromNavamsaChart(
@@ -179,7 +181,11 @@ class ChartDataMapper {
 
       final planetsInHouse = <ChartPlanet>[
         for (final occupant in occupants)
-          _planetFromOccupant(occupant, degreesByPlanet),
+          _planetFromOccupant(
+            occupant,
+            degreesByPlanet,
+            signName: house.signName,
+          ),
       ];
 
       chartHouses.add(
@@ -326,8 +332,9 @@ class ChartDataMapper {
 
   static ChartPlanet _planetFromOccupant(
     String occupant,
-    Map<String, double?> degreesByPlanet,
-  ) {
+    Map<String, double?> degreesByPlanet, {
+    String? signName,
+  }) {
     final isRetrograde = occupant.contains('(R)');
     final normalized = occupant.replaceAll(' (R)', '').trim();
     final abbrev = _abbreviations[normalized] ?? (en: normalized, ta: normalized);
@@ -339,6 +346,7 @@ class ChartDataMapper {
       isRetrograde: isRetrograde,
       isLagna: normalized == 'Lagna',
       degreeInSign: degreesByPlanet[normalized],
+      signName: signName,
     );
   }
 }

@@ -20,6 +20,7 @@ class DashaRow extends StatelessWidget {
     this.foregroundColor,
     this.isExpandable = false,
     this.isExpanded = false,
+    this.isLocked = false,
     this.isCurrentHighlight = false,
     this.showEndDate = true,
     this.onExpandToggle,
@@ -38,6 +39,7 @@ class DashaRow extends StatelessWidget {
   final Color? foregroundColor;
   final bool isExpandable;
   final bool isExpanded;
+  final bool isLocked;
   final bool isCurrentHighlight;
   final bool showEndDate;
   final VoidCallback? onExpandToggle;
@@ -106,6 +108,7 @@ class DashaRow extends StatelessWidget {
               _ExpandIndicator(
                 isExpandable: isExpandable,
                 isExpanded: isExpanded,
+                isLocked: isLocked,
                 color: fg,
               ),
               const SizedBox(width: 6),
@@ -205,11 +208,13 @@ class _ExpandIndicator extends StatelessWidget {
     required this.isExpandable,
     required this.isExpanded,
     required this.color,
+    this.isLocked = false,
   });
 
   final bool isExpandable;
   final bool isExpanded;
   final Color color;
+  final bool isLocked;
 
   static const double _size = 22;
 
@@ -217,6 +222,18 @@ class _ExpandIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!isExpandable) {
       return const SizedBox(width: _size, height: _size);
+    }
+
+    if (isLocked) {
+      return SizedBox(
+        width: _size,
+        height: _size,
+        child: Icon(
+          Icons.lock_outline,
+          size: 14,
+          color: color.withValues(alpha: 0.65),
+        ),
+      );
     }
 
     return SizedBox(

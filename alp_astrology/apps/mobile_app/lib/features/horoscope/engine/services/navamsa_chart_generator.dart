@@ -49,7 +49,8 @@ class NavamsaChartGenerator {
         continue;
       }
 
-      final isRetrograde = retrogradeByPlanet[position.bodyName] ?? false;
+      final isNode = position.bodyName == 'Rahu' || position.bodyName == 'Ketu';
+      final isRetrograde = (retrogradeByPlanet[position.bodyName] ?? false) && !isNode;
       final label = isRetrograde
           ? '${position.bodyName} (R)'
           : position.bodyName;

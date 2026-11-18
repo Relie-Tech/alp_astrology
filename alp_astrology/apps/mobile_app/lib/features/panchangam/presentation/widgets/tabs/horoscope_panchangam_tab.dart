@@ -44,6 +44,7 @@ class HoroscopePanchangamTab extends ConsumerWidget {
               formula: formula,
               sunriseMethod: sunriseMethod,
               place: place,
+              moment: referenceMoment,
             );
             final dayAsync = ref.watch(panchangamDayProvider(timingsKey));
 

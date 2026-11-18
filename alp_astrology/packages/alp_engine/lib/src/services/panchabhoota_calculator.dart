@@ -37,7 +37,7 @@ class PanchabhootaCalculator {
             elementOffset == PanchabhootaConstants.elementKeys.length - 1;
         final elementIndex =
             (startElement + serial) % PanchabhootaConstants.elementKeys.length;
-        final weight = PanchabhootaConstants.weightParts[elementOffset];
+        final weight = PanchabhootaConstants.weightParts[elementIndex];
         final subDuration = Duration(
           microseconds: mukkunaDuration * weight ~/ 30,
         );

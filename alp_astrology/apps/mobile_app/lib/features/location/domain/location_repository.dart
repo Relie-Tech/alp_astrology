@@ -30,4 +30,10 @@ abstract class LocationRepository {
 
   /// Loads a city by stable [locationId].
   Future<LocationPlace?> getCityDetails(String locationId);
+
+  /// Adds a custom user-defined location to local storage & cache.
+  Future<void> addCustomLocation(LocationPlace place);
+
+  /// Lists all custom places added by the user.
+  Future<List<LocationPlace>> getCustomLocations();
 }

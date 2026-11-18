@@ -108,6 +108,20 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (item.routeId == 'transit') {
+      if (!isPaid) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => PaidFeatureGatePage(
+              titleEnglish: item.titleEnglish,
+              titleTamil: item.titleTamil,
+            ),
+          ),
+        );
+        if (mounted) {
+          setState(() => _selectedMenuId = null);
+        }
+        return;
+      }
       if (widget.onNavigateToTab != null) {
         widget.onNavigateToTab!(4);
       } else {
@@ -397,7 +411,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= AlpBreakpoints.largeTablet;
+    final isDesktop = AlpBreakpoints.showDesktopSidebar(width);
 
     return Scaffold(
       backgroundColor: isDesktop ? Colors.transparent : AlpBrandColors.homeCream,

@@ -44,9 +44,9 @@ class _TrainingActivationDialogState extends State<TrainingActivationDialog> {
   String _generatedKey() {
     final email = _emailController.text.trim();
     if (email.isEmpty) {
-      return '2.4.0::ALP3TBsc3:';
+      return '3.4.0::ALP3TBsc3:';
     }
-    return '2.4.0::ALP3TBsc3:$email';
+    return '3.4.0::ALP3TBsc3:$email';
   }
 
   Future<void> _copyRequestKey() async {

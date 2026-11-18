@@ -13,6 +13,8 @@ import '../../../../shared/widgets/alp_screen_watermark.dart';
 import '../../../../shared/widgets/app_language_builder.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
+import '../../../../shared/widgets/paid_feature_gate_page.dart';
+import '../../../licensing/presentation/controllers/app_license_controller.dart';
 import '../../../horoscope/presentation/mappers/astrology_display_mapper.dart';
 import '../../../panchangam/presentation/mappers/panchangam_transit_mapper.dart';
 import '../../../settings/presentation/controllers/app_language_controller.dart';
@@ -27,6 +29,14 @@ class TransitDataPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isPaid = isPaidVersionNotifier.value;
+    if (!isPaid) {
+      return const PaidFeatureGatePage(
+        titleEnglish: 'Transit Data',
+        titleTamil: 'கோச்சாரம்',
+      );
+    }
+
     final async = ref.watch(planetRasiTransitProvider);
 
     return ValueListenableBuilder<String>(

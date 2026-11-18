@@ -10,9 +10,9 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
-    test('Generates unlock code from student wire key (e.g. 2.4.0::ALP3TBsc3:veettusamayalhub@gmail.com)', () async {
+    test('Generates unlock code from student wire key (e.g. 3.4.0::ALP3TBsc3:veettusamayalhub@gmail.com)', () async {
       final service = await UnlockGeneratorService.open();
-      const requestWireKey = '2.4.0::ALP3TBsc3:veettusamayalhub@gmail.com';
+      const requestWireKey = '3.4.0::ALP3TBsc3:veettusamayalhub@gmail.com';
 
       final result = await service.generateTrainingKey(
         requestOrEmail: requestWireKey,

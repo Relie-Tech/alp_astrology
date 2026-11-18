@@ -12,6 +12,7 @@ abstract final class ChartMetaFooterMapper {
     String? horaLord,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    bool isPaid = true,
   }) {
     final horaLabel = horaLord == null
         ? '—'
@@ -24,6 +25,7 @@ abstract final class ChartMetaFooterMapper {
       dasha: vimshottariDashaPathValue(
             result: result,
             isEnglish: isEnglish,
+            isPaid: isPaid,
           ) ??
           '—',
     );
@@ -36,11 +38,13 @@ abstract final class ChartMetaFooterMapper {
     String? horaLord,
     BirthDetails? birthDetails,
     DateTime? eventMoment,
+    bool isPaid = true,
   }) {
     final horaLabel = horaLord ?? '—';
     final dashaValues = vimshottariDashaPathValue(
       result: result,
       isEnglish: isEnglish,
+      isPaid: isPaid,
     );
     return <String>[
       'Hora: $horaLabel',
@@ -53,9 +57,10 @@ abstract final class ChartMetaFooterMapper {
   static String? vimshottariDashaPathValue({
     required HoroscopeResult result,
     required bool isEnglish,
+    bool isPaid = true,
   }) {
     final dasha = result.dashaResult;
-    final segments = DashaLabelMapper.currentPathSegments(
+    var segments = DashaLabelMapper.currentPathSegments(
       mahadashaLord: dasha.currentMahadasha.lord,
       antardashaLord: dasha.currentAntardasha.lord,
       pratyantardashaLord: dasha.currentPratyantardasha.lord,
@@ -63,6 +68,10 @@ abstract final class ChartMetaFooterMapper {
       pranaLord: dasha.currentPranadasha.lord,
       useTamil: !isEnglish,
     );
+
+    if (!isPaid && segments.length > 3) {
+      segments = segments.sublist(0, 3);
+    }
 
     return segments.isEmpty ? null : segments.join('/');
   }

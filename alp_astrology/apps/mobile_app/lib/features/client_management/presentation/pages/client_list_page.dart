@@ -14,6 +14,7 @@ import '../../../../shared/widgets/app_language_builder.dart';
 import '../../../../theme/alp_brand_colors.dart';
 import '../../../../theme/alp_typography.dart';
 import '../../../backup_restore/presentation/widgets/client_drive_backup_bar.dart';
+import '../../../backup_restore/presentation/pages/backup_restore_page.dart';
 import '../../../settings/presentation/controllers/app_language_controller.dart';
 import '../../domain/entities/client.dart';
 import '../providers/clients_provider.dart';
@@ -68,6 +69,19 @@ class _ClientListPageState extends ConsumerState<ClientListPage> {
           backgroundColor: AlpBrandColors.homeCream,
           appBar: AlpGradientAppBar(
             title: isEnglish ? 'Clients' : 'வாடிக்கையாளர்கள்',
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.cloud_sync_outlined),
+                tooltip: isEnglish ? 'Backup & Restore' : 'பேக்கப் & ரீஸ்டோர்',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const BackupRestorePage(),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
           body: AlpPremiumFormScope(
             child: AlpResponsiveScreen(

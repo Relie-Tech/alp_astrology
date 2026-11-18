@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../panchangam/presentation/mappers/panchangam_transit_mapper.dart';
 import '../../../panchangam/presentation/providers/panchangam_hora_provider.dart';
+import '../../../horoscope/presentation/providers/engine_provider.dart';
 
 /// Snapshot used by Transit Data page + per-planet prev/next navigation.
 class PlanetRasiTransitSnapshot {
@@ -18,7 +19,14 @@ class PlanetRasiTransitSnapshot {
 }
 
 final planetRasiTransitServiceProvider = Provider<PlanetRasiTransitService>(
-  (ref) => PlanetRasiTransitService(ref.watch(swissEphemerisServiceProvider)),
+  (ref) {
+    final ayanamsaService = ref.watch(ayanamsaPreferenceServiceProvider);
+    return PlanetRasiTransitService(
+      ref.watch(swissEphemerisServiceProvider),
+      siderealMode: ayanamsaService.selectedSiderealMode,
+      useTrueNode: ayanamsaService.useTrueLunarNode,
+    );
+  },
 );
 
 /// Current Sun→Rahu rasi transit windows at local now (Chennai reference).

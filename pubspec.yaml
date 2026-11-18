@@ -2,7 +2,7 @@ name: alp
 description: "ALP Astrology"
 publish_to: 'none'
 
-version: 1.0.14+16
+version: 1.0.19+20
 
 environment:
   sdk: ^3.9.2
@@ -43,6 +43,7 @@ flutter:
     - alp_astrology/apps/mobile_app/assets/images/alp_logo.png
     - alp_astrology/apps/mobile_app/assets/images/founder.JPG
     - alp_astrology/apps/mobile_app/assets/locations/locations_seed.jsonl
+    - alp_astrology/apps/mobile_app/assets/locations/location_index_v1.json
     - alp_astrology/apps/mobile_app/assets/data/calendar/festivals_tn.json
     - alp_astrology/apps/mobile_app/assets/data/calendar/holidays_india.json
     - alp_astrology/apps/mobile_app/assets/data/calendar/muhurtham_days.json
