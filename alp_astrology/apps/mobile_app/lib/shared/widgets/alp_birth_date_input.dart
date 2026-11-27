@@ -389,8 +389,6 @@ class _BirthDateSegment extends StatelessWidget {
               horizontal: dense ? 4 : 8,
               vertical: dense ? 6 : 10,
             ),
-              vertical: 14,
-            ),
             border: OutlineInputBorder(
               borderRadius:
                   BorderRadius.circular(AlpFormLayout.fieldRadius),
