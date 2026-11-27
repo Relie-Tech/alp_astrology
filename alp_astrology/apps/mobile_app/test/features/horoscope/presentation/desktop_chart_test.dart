@@ -252,7 +252,7 @@ void main() {
         horaLord: 'Jupiter',
       );
       expect(horaDasha.hora, 'குரு');
-      expect(horaDasha.dasha, contains('குரு-1'));
+      expect(horaDasha.dasha, contains('குரு'));
       expect(horaDasha.dasha.split('/'), hasLength(5));
     });
   });

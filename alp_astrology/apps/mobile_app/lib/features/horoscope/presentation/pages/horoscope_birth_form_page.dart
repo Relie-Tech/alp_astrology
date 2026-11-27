@@ -176,8 +176,8 @@ class _HoroscopeBirthFormPageState
     );
     if (tob == null) {
       return _isEnglish
-          ? 'Enter valid time (HH:MM:SS) and select AM/PM'
-          : 'சரியான நேரத்தை உள்ளிடவும் (மணி:நிமி:வினா) மற்றும் AM/PM தேர்வு செய்யவும்';
+          ? 'Enter valid time (HH:MM) and select AM/PM'
+          : 'சரியான நேரத்தை உள்ளிடவும் (மணி:நிமி) மற்றும் AM/PM தேர்வு செய்யவும்';
     }
 
     final location = ref.read(selectedLocationProvider);
@@ -326,7 +326,7 @@ class _HoroscopeBirthFormPageState
                           const SizedBox(height: 16),
                           AlpFormTimeOfBirthInput(
                             compact: true,
-                            label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
+                            label: isEnglish ? 'Time of Birth (Sec optional)' : 'பிறந்த நேரம் (விநாடி விருப்பம்)',
                             hourController: _hourController,
                             minuteController: _minuteController,
                             secondController: _secondController,
@@ -496,7 +496,7 @@ class _HoroscopeBirthFormPageState
                               const SizedBox(height: HoroscopeFormLayout.fieldGap),
                               AlpFormTimeOfBirthInput(
                                 compact: true,
-                                label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
+                                label: isEnglish ? 'Time of Birth (Sec optional)' : 'பிறந்த நேரம் (விநாடி விருப்பம்)',
                                 hourController: _hourController,
                                 minuteController: _minuteController,
                                 secondController: _secondController,

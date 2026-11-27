@@ -84,6 +84,18 @@ void main() {
       expect(time?.second, 45);
     });
 
+    test('parses time when seconds is empty or omitted', () {
+      final time = parseBirthTime(
+        hourText: '06',
+        minuteText: '30',
+        secondText: '',
+        isPm: false,
+      );
+      expect(time?.hour, 6);
+      expect(time?.minute, 30);
+      expect(time?.second, 0);
+    });
+
     test('parses 12 PM as noon', () {
       final time = parseBirthTime(
         hourText: '12',

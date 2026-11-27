@@ -8,14 +8,14 @@ import '../utils/birth_datetime_input.dart';
 
 /// Shared form layout tokens (preferences / horoscope forms).
 abstract final class AlpFormLayout {
-  static const double pageH = 20;
-  static const double sectionGap = 20;
-  static const double fieldGap = 16;
-  static const double cardPad = 16;
-  static const double cardRadius = 16;
-  static const double fieldRadius = 12;
-  static const double fieldMinH = 52;
-  static const double iconSize = 22;
+  static const double pageH = 16;
+  static const double sectionGap = 12;
+  static const double fieldGap = 8;
+  static const double cardPad = 12;
+  static const double cardRadius = 14;
+  static const double fieldRadius = 10;
+  static const double fieldMinH = 40;
+  static const double iconSize = 20;
 }
 
 class AlpFormSection extends StatelessWidget {
@@ -72,7 +72,7 @@ class AlpFormLabel extends StatelessWidget {
     return Text(
       text,
       style: context.alpFont(TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w600,
         color: AlpPremiumFormScope.labelColor(context),
       )),
@@ -114,13 +114,14 @@ class AlpFormTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final verticalPad = dense ? 11.0 : 14.0;
+    final verticalPad = dense ? 7.0 : 12.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AlpFormLabel(text: label),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Container(
+          constraints: BoxConstraints(minHeight: dense ? 38.0 : AlpFormLayout.fieldMinH),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AlpFormLayout.fieldRadius),
             boxShadow: [
@@ -141,13 +142,15 @@ class AlpFormTextField extends StatelessWidget {
             textAlign: textAlign,
             readOnly: readOnly,
             style: context.alpFont(TextStyle(
-              fontSize: 14,
+              fontSize: dense ? 13.5 : 14.0,
               fontWeight: FontWeight.w600,
               color: AlpBrandColors.textPrimary,
             )),
             decoration: InputDecoration(
+              isDense: dense,
               hintText: hint,
               hintStyle: context.alpFont(TextStyle(
+                fontSize: dense ? 13 : 14,
                 color: AlpBrandColors.textSecondary.withValues(alpha: 0.55),
                 fontWeight: FontWeight.w500,
               )),
@@ -441,11 +444,11 @@ class _AlpFormTimeOfBirthInputState extends State<AlpFormTimeOfBirthInput> {
           ),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: widget.compact ? 4 : 6),
+          padding: EdgeInsets.symmetric(horizontal: widget.compact ? 3 : 5),
           child: Text(
             ':',
             style: context.alpFont(TextStyle(
-              fontSize: widget.compact ? 16 : 18,
+              fontSize: widget.compact ? 14 : 16,
               fontWeight: FontWeight.w700,
               color: AlpBrandColors.textSecondary,
             )),
@@ -465,11 +468,11 @@ class _AlpFormTimeOfBirthInputState extends State<AlpFormTimeOfBirthInput> {
           ),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: widget.compact ? 4 : 6),
+          padding: EdgeInsets.symmetric(horizontal: widget.compact ? 3 : 5),
           child: Text(
             ':',
             style: context.alpFont(TextStyle(
-              fontSize: widget.compact ? 16 : 18,
+              fontSize: widget.compact ? 14 : 16,
               fontWeight: FontWeight.w700,
               color: AlpBrandColors.textSecondary,
             )),
@@ -575,7 +578,7 @@ class _AlpFormTimeSegment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: dense ? 44.0 : AlpFormLayout.fieldMinH,
+      height: dense ? 38.0 : AlpFormLayout.fieldMinH,
       child: Focus(
         onKeyEvent: (node, event) {
           if (event is! KeyDownEvent) {
@@ -671,13 +674,13 @@ class AlpFormSegmentChip extends StatelessWidget {
         child: Ink(
           padding: EdgeInsets.symmetric(
             horizontal: 8,
-            vertical: dense ? 8 : 11,
+            vertical: dense ? 6 : 9,
           ),
           decoration: BoxDecoration(
             color: selected
                 ? accent.withValues(alpha: 0.08)
                 : Colors.white,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: selected
                   ? accent
@@ -692,7 +695,7 @@ class AlpFormSegmentChip extends StatelessWidget {
               label,
               textAlign: TextAlign.center,
               style: context.alpFont(TextStyle(
-                fontSize: 13,
+                fontSize: dense ? 12 : 13,
                 fontWeight: FontWeight.w600,
                 color: selected
                     ? accent

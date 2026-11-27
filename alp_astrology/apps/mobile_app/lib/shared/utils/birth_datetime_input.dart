@@ -356,22 +356,25 @@ class BirthYearFormatter extends TextInputFormatter {
   }
 }
 
-/// Parses 12-hour `HH`, `MM`, `SS` with [isPm] into a time-only [DateTime].
+/// Parses 12-hour `HH`, `MM`, and optional `SS` with [isPm] into a time-only [DateTime].
 DateTime? parseBirthTime({
   required String hourText,
   required String minuteText,
-  required String secondText,
+  String secondText = '',
   required bool isPm,
 }) {
-  if (hourText.length != 2 ||
-      minuteText.length != 2 ||
-      secondText.length != 2) {
+  if (hourText.length != 2 || minuteText.length != 2) {
+    return null;
+  }
+
+  final trimmedSecond = secondText.trim();
+  if (trimmedSecond.length > 2) {
     return null;
   }
 
   final hour12 = int.tryParse(hourText);
   final minute = int.tryParse(minuteText);
-  final second = int.tryParse(secondText);
+  final second = trimmedSecond.isEmpty ? 0 : int.tryParse(trimmedSecond);
   if (hour12 == null || minute == null || second == null) {
     return null;
   }

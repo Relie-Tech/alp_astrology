@@ -143,14 +143,14 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.only(top: widget.compact ? 10 : 14),
+              padding: EdgeInsets.only(top: widget.compact ? 8 : 12),
               child: Icon(
                 Icons.calendar_month_outlined,
-                size: AlpFormLayout.iconSize,
+                size: widget.compact ? 18 : AlpFormLayout.iconSize,
                 color: AlpPremiumFormScope.iconColor(context),
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: widget.compact ? 8 : 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,9 +169,10 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
                           onChanged: _advanceFromDay,
                           borderColor: borderColor,
                           focusedBorderColor: focusedBorderColor,
+                          dense: widget.compact,
                         ),
                       ),
-                      _DateSeparator(),
+                      _DateSeparator(compact: widget.compact),
                       Expanded(
                         flex: 2,
                         child: _BirthDateSegment(
@@ -185,9 +186,10 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
                           onChanged: _advanceFromMonth,
                           borderColor: borderColor,
                           focusedBorderColor: focusedBorderColor,
+                          dense: widget.compact,
                         ),
                       ),
-                      _DateSeparator(),
+                      _DateSeparator(compact: widget.compact),
                       Expanded(
                         flex: 3,
                         child: _BirthDateSegment(
@@ -200,6 +202,7 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
                           onChanged: _advanceFromYear,
                           borderColor: borderColor,
                           focusedBorderColor: focusedBorderColor,
+                          dense: widget.compact,
                         ),
                       ),
                     ],
@@ -266,14 +269,18 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
 }
 
 class _DateSeparator extends StatelessWidget {
+  const _DateSeparator({this.compact = false});
+
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 4),
       child: Text(
         '/',
         style: context.alpFont(TextStyle(
-          fontSize: 18,
+          fontSize: compact ? 14 : 18,
           fontWeight: FontWeight.w700,
           color: AlpBrandColors.textSecondary,
         )),
@@ -313,6 +320,7 @@ class _BirthDateSegment extends StatelessWidget {
     required this.focusedBorderColor,
     this.previousFocusNode,
     this.nextFocusNode,
+    this.dense = false,
   });
 
   final String hint;
@@ -325,11 +333,12 @@ class _BirthDateSegment extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final Color borderColor;
   final Color focusedBorderColor;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AlpFormLayout.fieldMinH,
+      height: dense ? 38.0 : AlpFormLayout.fieldMinH,
       child: Focus(
         onKeyEvent: (node, event) {
           if (event is! KeyDownEvent) {
@@ -362,8 +371,8 @@ class _BirthDateSegment extends StatelessWidget {
           textInputAction:
               nextFocusNode == null ? TextInputAction.done : TextInputAction.next,
           onFieldSubmitted: (_) => nextFocusNode?.requestFocus(),
-          style: context.alpFont(const TextStyle(
-            fontSize: 16,
+          style: context.alpFont(TextStyle(
+            fontSize: dense ? 14 : 16,
             fontWeight: FontWeight.w600,
           )),
           decoration: InputDecoration(
@@ -372,12 +381,14 @@ class _BirthDateSegment extends StatelessWidget {
             hintStyle: context.alpFont(TextStyle(
               color: AlpBrandColors.textSecondary.withValues(alpha: 0.5),
               fontWeight: FontWeight.w500,
-              fontSize: 14,
+              fontSize: dense ? 12.5 : 14,
             )),
             filled: true,
             fillColor: AlpPremiumFormScope.fieldFill(context),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 8,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: dense ? 4 : 8,
+              vertical: dense ? 6 : 10,
+            ),
               vertical: 14,
             ),
             border: OutlineInputBorder(
