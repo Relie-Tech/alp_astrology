@@ -1,7 +1,7 @@
 # ALP Astrology - Project Status Report
 
 ## Current Status
-**Deployment:** Live on Firebase Hosting (Updated: November 01, 2026 - v1.0.13+15)  
+**Deployment:** Live on Firebase Hosting (Updated: November 26, 2026 - v1.0.20+21)  
 **URL:** [https://alp-astrology-46027.web.app](https://alp-astrology-46027.web.app)  
 **App Type:** Flutter Web PWA (Progressive Web App)
 

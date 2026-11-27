@@ -73,6 +73,15 @@ void main() {
       expect(degrees, closeTo(17 + 44 / 60 + 25 / 3600, 0.2));
     });
 
+    test('late November — AB ~27°45′ on 25-NOV-2026', () {
+      final event = DateTime(2026, 11, 25, 23, 7, 3);
+      final ab = abAt(event);
+
+      expect(ab.activeRashiIndex, 6); // Thula (Libra)
+      final degrees = dmsInSign(ab.abLongitude);
+      expect(degrees, closeTo(27 + 45 / 60 + 50 / 3600, 0.2));
+    });
+
     test('Mithuna slot end near 16-JUL-2026', () {
       final event = DateTime(2026, 6, 12, 9, 19, 30);
       final ab = abAt(event);

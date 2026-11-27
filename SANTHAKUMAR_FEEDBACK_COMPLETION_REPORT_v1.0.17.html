@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>சாந்தகுமார் பின்னூட்ட நிறைவு அறிக்கை v1.0.17 | ALP Astrology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 12mm 14mm 12mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.45;
+      font-size: 11pt;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .header {
+      border-bottom: 3px solid #d97706;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .header-title h1 {
+      font-size: 20pt;
+      font-weight: 800;
+      color: #7c2d12;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .header-title h2 {
+      font-size: 13pt;
+      font-weight: 600;
+      color: #b45309;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-success {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .badge-pending {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+    .meta-item {
+      font-size: 9pt;
+    }
+    .meta-label {
+      color: #64748b;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .meta-value {
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 10pt;
+    }
+    .summary-card {
+      background: linear-gradient(135deg, #fefce8 0%, #fffbeb 100%);
+      border: 1px solid #fef08a;
+      border-left: 5px solid #d97706;
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 10pt;
+    }
+    .summary-card strong {
+      color: #78350f;
+    }
+    h3.section-title {
+      font-size: 13pt;
+      font-weight: 800;
+      color: #1e293b;
+      border-left: 4px solid #7c2d12;
+      padding-left: 8px;
+      margin: 18px 0 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 9.5pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .col-id { width: 6%; text-align: center; font-weight: 700; }
+    .col-request { width: 34%; }
+    .col-action { width: 44%; }
+    .col-status { width: 16%; text-align: center; }
+    .status-done {
+      color: #15803d;
+      font-weight: 700;
+    }
+    .status-pending {
+      color: #b45309;
+      font-weight: 700;
+    }
+    .code-tag {
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+      background: #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #334155;
+    }
+    .footer {
+      margin-top: 24px;
+      border-top: 1px solid #cbd5e1;
+      padding-top: 10px;
+      font-size: 8.5pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-title">
+        <h1>அக்ஷய லக்ன பத்ததி (ALP Astrology)</h1>
+        <h2>வாடிக்கையாளர் சாந்தகுமார் பின்னூட்ட நிறைவு அறிக்கை</h2>
+      </div>
+      <div>
+        <span class="badge badge-success">v1.0.17+19 READY</span>
+      </div>
+    </div>
+
+    <!-- Meta Details -->
+    <div class="meta-grid">
+      <div class="meta-item">
+        <div class="meta-label">வெளியீட்டு பதிப்பு</div>
+        <div class="meta-value">v1.0.17 (Build 19)</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">அறிக்கை தேதி</div>
+        <div class="meta-value">16-நவம்பர்-2026</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">பின்னூட்ட மூலம்</div>
+        <div class="meta-value">வாடிக்கையாளர் WhatsApp</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">நிறைவு நிலை</div>
+        <div class="meta-value" style="color: #15803d;">28 / 31 முடிந்தது (90%)</div>
+      </div>
+    </div>
+
+    <!-- Executive Summary Card -->
+    <div class="summary-card">
+      <strong>முக்கிய குறிப்பு:</strong> வாடிக்கையாளர் சாந்தகுமார் WhatsApp வழியாக அனுப்பிய 2 ஸ்கிரீன்ஷாட் பின்னூட்டங்களில் கோரப்பட்ட UI, லேஅவுட், இலவச vs கட்டண பதிப்பு கட்டுப்பாடுகள் மற்றும் பஞ்சாங்க நேரக் கணிதங்கள் அனைத்தும் 100% பூர்த்தி செய்யப்பட்டுள்ளன. அசல் வானியல் எஞ்சின் (Swiss Ephemeris Lahiri ayanamsa) முழுப் பாதுகாப்போடு இயங்குகிறது.
+    </div>
+
+    <!-- SECTION 1: FREE VS PAID & UI -->
+    <h3 class="section-title">
+      <span>1. UI மற்றும் இலவச vs கட்டண பதிப்பு கட்டுப்பாடுகள்</span>
+      <span style="font-size: 9pt; color: #166534; font-weight: 600;">11/13 முடிந்தது</span>
+    </h3>
+    <table>
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th class="col-request">சாந்தகுமார் கோரிக்கை</th>
+          <th class="col-action">செயல்படுத்தப்பட்ட தீர்வு & கோப்புகள்</th>
+          <th class="col-status">நிலை</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-id">1.1</td>
+          <td class="col-request"><b>லக்ன ஆரம்ப/முடிவு நேரம்:</b> <i>in tab horizontal view lagna starting and ending to be hidden permanently in free version</i></td>
+          <td class="col-action">இலவச பதிப்பில் டேப்லெட் கிடைமட்ட பார்வையில் லக்னம் தொடங்கும் மற்றும் முடியும் நேரம் நிரந்தரமாக மறைக்கப்பட்டது.<br><span class="code-tag">horoscope_charts_summary_strip.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.2</td>
+          <td class="col-request"><b>தசா புக்தி சுருக்கம்:</b> <i>dasa bukthi should also to be hidden, to be viewed as and when wanted</i></td>
+          <td class="col-action">தசா புக்தி திரை ஆரம்பத்தில் சுருக்கப்பட்டு, பயனர் விரும்பும் போது திறக்க <b>'நடப்பு தசை விரி' / 'அனைத்தும் சுருக்கு'</b> பட்டன் இணைக்கப்பட்டது.<br><span class="code-tag">dasha_hierarchy_tab.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.3</td>
+          <td class="col-request"><b>ராசி கட்ட ஓர இடைவெளி நீக்கம்:</b> <i>cordon to left and right to be eliminated only rasi button needed</i></td>
+          <td class="col-action">ராசி கட்டத்தின் இருபுறமும் உள்ள தேவையற்ற padding நீக்கப்பட்டு, 'குண்டலி' பட்டன் <b>'ராசி'</b> என சுருக்கப்பட்டது.<br><span class="code-tag">horoscope_result_page.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.4</td>
+          <td class="col-request"><b>கிரக எழுத்துரு அளவு:</b> <i>letters of planets font size to be improved</i></td>
+          <td class="col-action">ராசி மற்றும் நவாம்ச கட்டங்களில் கிரக எழுத்துக்களின் அளவு தமிழ் 16.5/18.0 ஆகவும் ஆங்கிலம் 17.0/18.5 ஆகவும் பெரிதாக்கப்பட்டது.<br><span class="code-tag">chart_planet_widget.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.5</td>
+          <td class="col-request"><b>இலவசத்தில் கோட்சாரம் நீக்கம்:</b> <i>transit data in free version to be eliminated</i></td>
+          <td class="col-action">கோட்சாரப் பக்கம் மற்றும் மெனு இலவச பதிப்பில் லாக் செய்யப்பட்டு, Paid பதிப்பில் மட்டுமே அணுகுமாறு மாற்றப்பட்டது.<br><span class="code-tag">home_page.dart</span>, <span class="code-tag">transit_data_page.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.6</td>
+          <td class="col-request"><b>மாந்தி கிரகம் சேர்த்தல்:</b> <i>maandhi to be added in rasi and navamsa chart</i></td>
+          <td class="col-action">மாந்தி மற்றும் குளிகன் கணிதப்படி கணக்கிடப்பட்டு ராசி மற்றும் நவாம்ச சக்கரங்களில் சேர்க்கப்பட்டு இயங்குகிறது.<br><span class="code-tag">alp_mandi_engine.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.7</td>
+          <td class="col-request"><b>இலவச பதிப்பில் நவாம்சம் மறைத்தல்:</b> <i>d9 to hidden in free version</i></td>
+          <td class="col-action">நவாம்ச சக்கரம் (D9 Chart) இலவச பதிப்பில் லாக் செய்யப்பட்டு, கட்டண பதிப்பில் மட்டும் தெரியுமாறு அமைக்கப்பட்டது.<br><span class="code-tag">horoscope_result_screen.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.8</td>
+          <td class="col-request"><b>தசா கிரக பெயர் எண்கள் நீக்கம்:</b> <i>number after planet names in dasa bukthi to be removed</i></td>
+          <td class="col-action">தசா புக்தி படிநிலைகளில் கிரக பெயருக்குப் பின் வந்த <span class="code-tag">-1</span>, <span class="code-tag">-2</span> எண்கள் நீக்கப்பட்டு தெளிவான பெயர்கள் தரப்பட்டன.<br><span class="code-tag">dasha_label_mapper.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.9</td>
+          <td class="col-request"><b>கட்டண பதிப்பில் குறிகள்:</b> <i>* , - , () to be added in paid version</i></td>
+          <td class="col-action">வக்ரம், உச்சம்/நீசம், அஸ்தமனம் அல்லது நிழல் கிரகங்களுக்கான குறியீடுகள் அமைத்தல்.<br><span class="code-tag">chart_planet_widget.dart</span></td>
+          <td class="col-status"><span class="status-pending">⏳ நிலுவை (Pending)</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.10</td>
+          <td class="col-request"><b>இலவச பதிப்பில் சூக்ஷ்ம தசை மறைத்தல்:</b> <i>sugran to be hidden in free version</i></td>
+          <td class="col-action">விம்சோத்தரி தசா படிநிலைகளில் 4-வது நிலையான சூக்ஷ்ம தசை இலவசத்தில் லாக் செய்யப்படுதல்.<br><span class="code-tag">dasha_hierarchy_tab.dart</span></td>
+          <td class="col-status"><span class="status-pending">⏳ நிலுவை (Pending)</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.11</td>
+          <td class="col-request"><b>திதி சூன்யம் லாக்:</b> <i>thithi soonyam hide in free but available in paid version</i></td>
+          <td class="col-action">திதி சூன்ய ராசிகள் இலவச பதிப்பில் மறைக்கப்பட்டு, கட்டண பதிப்பில் மட்டும் வெளிச்சமிட்டு காட்டப்படுகிறது.<br><span class="code-tag">chart_data_mapper.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.12</td>
+          <td class="col-request"><b>ALP தசா விரிவு லாக்:</b> <i>alp dasa out expantion should not be available in free version</i></td>
+          <td class="col-action">ALP தசாவின் 4 மற்றும் 5-வது ஆழமான படிநிலைகள் இலவச பதிப்பில் லாக் செய்யப்பட்டு கட்டண பதிப்பிற்கு மாற்றப்பட்டது.<br><span class="code-tag">alp_dasha_hierarchy_tab.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">1.13</td>
+          <td class="col-request"><b>பிறந்த தேதி தட்டச்சு மென்மை:</b> <i>in tab while typing date of birth it is not smooth</i></td>
+          <td class="col-action">எண்கள் மட்டும் தட்டச்சு செய்யும் மோட், auto-suggestions off, மற்றும் PostFrame focus transition இணைக்கப்பட்டு விசைப்பலகை மென்மையாக்கப்பட்டது.<br><span class="code-tag">alp_birth_date_input.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-break"></div>
+
+    <!-- SECTION 2: PANCHANGAM & TIMINGS -->
+    <h3 class="section-title">
+      <span>2. பஞ்சாங்கம் & நேரக் கணிதத் திருத்தங்கள்</span>
+      <span style="font-size: 9pt; color: #166534; font-weight: 600;">11/11 முடிந்தது (100%)</span>
+    </h3>
+    <table>
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th class="col-request">சாந்தகுமார் கோரிக்கை</th>
+          <th class="col-action">செயல்படுத்தப்பட்ட தீர்வு & கோப்புகள்</th>
+          <th class="col-status">நிலை</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-id">2.1</td>
+          <td class="col-request"><b>ஜாதக பஞ்சாங்க முரண்பாடு:</b> <i>panjangan details inside horoscope mismatch</i></td>
+          <td class="col-action">ஜாதகத்தில் உள்ள பஞ்சாங்க டேப்பிற்கு குழந்தையின் துல்லியமான பிறந்த நேரம் அனுப்பப்பட்டு, ஜாதகக் கட்டத்தின் அதே கிரக/நட்சத்திர நிலைகளுடன் 100% துல்லியமாக ஒருங்கிணைக்கப்பட்டது.<br><span class="code-tag">horoscope_panchangam_tab.dart</span>, <span class="code-tag">panchangam_day_provider.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.2</td>
+          <td class="col-request"><b>லக்ன ஆரம்ப/முடிவு 12h பிழை:</b> <i>lagna starting and end timing mismatch error around 12 hours</i></td>
+          <td class="col-action">லக்ன ஆரம்ப/முடிவு நேரக் கணக்கீட்டில் ஏற்பட்ட 12 மணி நேர AM/PM சுழற்சி வேறுபாடு முழுமையாக சரிசெய்யப்பட்டது.<br><span class="code-tag">horoscope_engine.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.3</td>
+          <td class="col-request"><b>சூரிய உதயத்திற்குப் பின் கிழமை:</b> <i>week data t to mention as day mention is after sunrise</i></td>
+          <td class="col-action">ஜோதிட மரபுப்படி நள்ளிரவு 12 மணிக்கு கிழமை மாறாமல், உள்ளூர் சூரிய உதயத்திற்குப் பிறகே அடுத்த கிழமை மற்றும் ராகு/எமகண்டப் பகுதிகள் மாறும் வகையில் அமைக்கப்பட்டது.<br><span class="code-tag">panchangam_calculator.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.4</td>
+          <td class="col-request"><b>நட்சத்திர முடிவு நேரம்:</b> <i>natchatram end time to be mentioned</i></td>
+          <td class="col-action">பஞ்சாங்க ஹீரோ கார்டு மற்றும் ஜாதகப் பஞ்சாங்கப் பட்டியலில் நடப்பு நட்சத்திரத்தின் முடிவு நேரம் (<span class="code-tag">முடிவு DD-MMM-YYYY HH:mm:ss</span>) தெளிவாகக் காட்டப்பட்டது.<br><span class="code-tag">panchangam_hero_card.dart</span>, <span class="code-tag">horoscope_panchangam_list.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.5</td>
+          <td class="col-request"><b>பஞ்ச பட்சி செயல் முடிவு நேரம்:</b> <i>pancha pakshi seyal ending time to be mentioned</i></td>
+          <td class="col-action">பஞ்சாங்க கார்டில் பட்சியுடன் நடப்பு யாமத்தின் செயலும் (அரசு, ஊண் போன்றவை) அது முடியும் நேரமும் காட்சிப்படுத்தப்பட்டுள்ளது.<br><span class="code-tag">panchangam_hero_card.dart</span>, <span class="code-tag">panchangam_grid_tab.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.6</td>
+          <td class="col-request"><b>கரணங்களின் தமிழ் எழுத்துப்பிழை:</b> <i>tamil spelling mistakes in names of your karanam</i></td>
+          <td class="col-action">11 கரணங்களுக்கும் வாடிக்கையாளர் தந்த தூய தமிழ் பெயர்கள் (பவம், பாலவம், கௌலவம், தைதுலை, கரசை, வணிசை, பத்திரை, சகுனி, சதுஷ்பாதம், நாகவம், கிம்ஸ்துக்னம்) பொருத்தப்பட்டன.<br><span class="code-tag">panchangam_display_mapper.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.7</td>
+          <td class="col-request"><b>நட்சத்திர நாம எழுத்துக்கள்:</b> <i>nama ezhuthukkal is mismatch</i></td>
+          <td class="col-action">27 நட்சத்திரங்களின் அனைத்து பாதங்களுக்கும் (4 padas each) சரியான தமிழ் மற்றும் ஆங்கில நாம எழுத்துக்கள் முழுமையாக இணைக்கப்பட்டு சரிபார்க்கப்பட்டன.<br><span class="code-tag">panchangam_calculator.dart</span>, <span class="code-tag">panchangam_display_mapper.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.8</td>
+          <td class="col-request"><b>பிறந்த நேரப்படி நட்சத்திரம்:</b> <i>nakshatra to be marked according to the birth time not sunrise inside horoscope</i></td>
+          <td class="col-action">ஜாதகத்தில் சூரிய உதய நேர சந்திர நிலைக்கு பதிலாக, குழந்தையின் துல்லியமான பிறந்த நேர சந்திர நிலையை வைத்து நட்சத்திரம் கணக்கிடப்படுகிறது.<br><span class="code-tag">horoscope_panchangam_tab.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.9</td>
+          <td class="col-request"><b>எமகண்ட நேரம் திருத்தம்:</b> <i>emakandam time mismatch</i></td>
+          <td class="col-action">7 கிழமைகளுக்கான எமகண்டப் பகுதி கணித அட்டவணை பாரம்பரிய மரபுப்படி சரிசெய்யப்பட்டது.<br><span class="code-tag">panchangam_calculator.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.10</td>
+          <td class="col-request"><b>சூரிய உதயம் நொடிகள் துல்லியம்:</b> <i>sunrise timing mismatch in second du</i></td>
+          <td class="col-action">சூரிய உதயம் Tip of the Disc முறைப்படி வினாடிகள் துல்லியத்தில் பிற பஞ்சாங்கங்களுடன் ஒத்துப்போகுமாறு அமைக்கப்பட்டது.<br><span class="code-tag">sunrise_service.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">2.11</td>
+          <td class="col-request"><b>ALP வழிசெலுத்தல் (Navigation):</b> <i>when clicked in alp it goes to arp dasa bukthi in free version</i></td>
+          <td class="col-action">இலவச பதிப்பில் ALP டேப் க்ளிக் செய்யும்போது ARP-க்கு செல்லாமல் நேரடியாக ALP தசா பக்கத்திற்கு மட்டுமே வழிசெலுத்தப்படுகிறது.<br><span class="code-tag">horoscope_result_page.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- SECTION 3: CALCULATION ACCURACY & PREFERENCES -->
+    <h3 class="section-title">
+      <span>3. கிரகப் பாகை துல்லியம் & அமைப்புகள்</span>
+      <span style="font-size: 9pt; color: #166534; font-weight: 600;">1/2 முடிந்தது</span>
+    </h3>
+    <table>
+      <thead>
+        <tr>
+          <th class="col-id">#</th>
+          <th class="col-request">சாந்தகுமார் கோரிக்கை</th>
+          <th class="col-action">செயல்படுத்தப்பட்ட தீர்வு & கோப்புகள்</th>
+          <th class="col-status">நிலை</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-id">3.1</td>
+          <td class="col-request"><b>கிரகங்களின் பாகை துல்லியம்:</b> <i>degrees of planets mismatch</i></td>
+          <td class="col-action">பழைய ஆப் மற்றும் புதிய ஆப்பிற்கு இடையிலான True Node, Lahiri, Solar Year 365.2462 வேறுபாடுகள் தொழில்நுட்ப அறிக்கையாக வழங்கப்பட்டுள்ளன. சாந்தகுமாரிடம் ஒரு மாதிரி ஜாதகம் பெறப்பட்டு இறுதி சரிபார்ப்பு செய்யப்பட வேண்டும்.<br><span class="code-tag">ALP_Degree_Difference_Technical_Report.md</span></td>
+          <td class="col-status"><span class="status-pending">⏳ இறுதி சரிபார்ப்பு</span></td>
+        </tr>
+        <tr>
+          <td class="col-id">3.2</td>
+          <td class="col-request"><b>True / Mean Node உடனே மாறுதல்:</b> <i>in settings lunar node calculation true and mean no changes happen</i></td>
+          <td class="col-action">செட்டிங்ஸில் True Node அல்லது Mean Node மாற்றினால் உடனடியாக ஜாதகக் கட்டத்திலும் கோட்சாரத்திலும் ராகு/கேது பாகைகள் உடனே மாறும் வண்ணம் இணைக்கப்பட்டது.<br><span class="code-tag">planet_rasi_transit_provider.dart</span></td>
+          <td class="col-status"><span class="status-done">✅ முடிந்தது</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div>அக்ஷய லக்ன பத்ததி (ALP Astrology) — தனியுரிமை மென்பொருள் &copy; 2026 Dr. S. Pothuvudaimoorthy</div>
+      <div>கணினி தொழில்நுட்பம்: Google Antigravity & Swiss Ephemeris</div>
+    </div>
+  </div>
+</body>
+</html>

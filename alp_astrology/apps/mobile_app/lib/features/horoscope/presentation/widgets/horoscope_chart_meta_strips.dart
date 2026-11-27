@@ -41,7 +41,7 @@ class HoroscopeChartMetaStrips extends ConsumerWidget {
     final bodyFont = AlpTypography.forLanguage(isEnglish: isEnglish);
     final horaQuery = HoroscopeHoraQuery(
       birthDetails: birthDetails,
-      eventMoment: eventMoment,
+      eventMoment: birthDetails.dateTimeOfBirth,
       horaFormula: horaFormulaNotifier.value,
       sunriseMethod: sunriseMethodNotifier.value,
     );

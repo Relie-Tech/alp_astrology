@@ -26,8 +26,8 @@ abstract final class VimshottariRules {
 
   static const double totalCycleYears = 120;
 
-  /// Default Julian year duration in days (legacy ephemeris baseline).
-  static const double daysPerYear = 365.25;
+  /// Default Solar year duration in days (legacy ALP baseline: 365.2462 days/year).
+  static const double daysPerYear = 365.2462;
 
   /// Exact Solar Tropical year duration (365.24219 days/year) matching Ayya's golden baseline.
   static const double solarTropicalYearDays = 365.24219;

@@ -23,7 +23,17 @@ class AlpAbEngine {
     required DateTime eventLocalDateTime,
   }) {
     final cycleStart = alpWindow.startTime;
-    final cycleEnd = _addSeconds(cycleStart, AlpAbConstants.cycleDurationSeconds);
+    final measuredCycleDuration = alpWindow.endTime
+        .difference(cycleStart)
+        .inMicroseconds
+        .toDouble() / 1e6;
+    final cycleDurationSeconds = measuredCycleDuration > 0
+        ? measuredCycleDuration
+        : AlpAbConstants.cycleDurationSeconds;
+    final cycleEnd = alpWindow.endTime.isAfter(cycleStart)
+        ? alpWindow.endTime
+        : _addSeconds(cycleStart, cycleDurationSeconds);
+    final slotDurationSeconds = cycleDurationSeconds / AlpAbConstants.slotsPerCycle;
 
     final anchorRashiIndex = _rashiIndex(
       AlpProgressionService.alpLongitudeAt(
@@ -36,28 +46,28 @@ class AlpAbEngine {
     final elapsedSeconds = eventLocalDateTime
         .difference(cycleStart)
         .inMicroseconds
-        .clamp(0, _secondsToMicros(AlpAbConstants.cycleDurationSeconds))
+        .clamp(0, _secondsToMicros(cycleDurationSeconds))
         .toDouble() / 1e6;
 
-    final slotIndex = (elapsedSeconds / AlpAbConstants.slotDurationSeconds)
+    final slotIndex = (elapsedSeconds / slotDurationSeconds)
         .floor()
         .clamp(0, AlpAbConstants.slotsPerCycle - 1);
 
     final slotStart = _addSeconds(
       cycleStart,
-      slotIndex * AlpAbConstants.slotDurationSeconds,
+      slotIndex * slotDurationSeconds,
     );
     final slotEnd = _addSeconds(
       cycleStart,
-      (slotIndex + 1) * AlpAbConstants.slotDurationSeconds,
+      (slotIndex + 1) * slotDurationSeconds,
     );
 
     final secondsIntoSlot = eventLocalDateTime
         .difference(slotStart)
         .inMicroseconds
-        .clamp(0, _secondsToMicros(AlpAbConstants.slotDurationSeconds))
+        .clamp(0, _secondsToMicros(slotDurationSeconds))
         .toDouble() / 1e6;
-    final progress = secondsIntoSlot / AlpAbConstants.slotDurationSeconds;
+    final progress = secondsIntoSlot / slotDurationSeconds;
     final activeRashiIndex = (anchorRashiIndex + slotIndex) % 12;
     final degreeInSign = progress * AlpAbConstants.degreesPerSlot;
     final abLongitude = AngleUtils.normalizeLongitude(

@@ -60,6 +60,8 @@ key.properties
 *.aab
 *.apk
 *.dll
+*.mp4
+*_frame_*.jpg
 
 # Dependencies
 node_modules/

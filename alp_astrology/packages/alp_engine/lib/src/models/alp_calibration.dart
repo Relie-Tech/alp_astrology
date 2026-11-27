@@ -42,7 +42,7 @@ class AlpProgressionCalibration {
   /// Creates [AlpProgressionCalibration].
   const AlpProgressionCalibration({
     this.baseSecondsPerVikalai = 2880,
-    this.tropicalYearDays = 365.25,
+    this.tropicalYearDays = 365.2462,
     this.meanGregorianYearDays = 365 + 97 / 400,
     this.zodiacCycleYears = 120,
     this.vikalaiPerYear = 10800,
