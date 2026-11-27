@@ -9,11 +9,11 @@ import '../../../location/presentation/widgets/location_picker_section.dart';
 
 /// Compact layout tokens for the horoscope birth form (fits one screen).
 abstract final class HoroscopeFormLayout {
-  static const double fieldGap = 8;
-  static const double sectionGap = 8;
+  static const double fieldGap = 10;
+  static const double sectionGap = 12;
   static const double cardRadius = 16;
-  static const double cardPadding = 12;
-  static const double fieldMinH = 38;
+  static const double cardPadding = 14;
+  static const double fieldMinH = 40;
 }
 
 /// Premium single-card shell — matches home cream + gold styling.
@@ -191,7 +191,8 @@ class HoroscopeGenderField extends StatelessWidget {
           children: [
             Expanded(
               child: AlpFormSegmentChip(
-                label: isEnglish ? '♂ Male' : '♂ ஆண்',
+                label: isEnglish ? 'Male' : 'ஆண்',
+                icon: Icons.male_rounded,
                 selected: value == ClientGender.male,
                 dense: true,
                 onTap: () => onChanged(ClientGender.male),
@@ -200,7 +201,8 @@ class HoroscopeGenderField extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: AlpFormSegmentChip(
-                label: isEnglish ? '♀ Female' : '♀ பெண்',
+                label: isEnglish ? 'Female' : 'பெண்',
+                icon: Icons.female_rounded,
                 selected: value == ClientGender.female,
                 dense: true,
                 onTap: () => onChanged(ClientGender.female),

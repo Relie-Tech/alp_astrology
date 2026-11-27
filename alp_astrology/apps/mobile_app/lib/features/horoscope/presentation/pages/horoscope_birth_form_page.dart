@@ -326,7 +326,7 @@ class _HoroscopeBirthFormPageState
                           const SizedBox(height: 16),
                           AlpFormTimeOfBirthInput(
                             compact: true,
-                            label: isEnglish ? 'Time of Birth (Sec optional)' : 'பிறந்த நேரம் (விநாடி விருப்பம்)',
+                            label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
                             hourController: _hourController,
                             minuteController: _minuteController,
                             secondController: _secondController,
@@ -496,7 +496,7 @@ class _HoroscopeBirthFormPageState
                               const SizedBox(height: HoroscopeFormLayout.fieldGap),
                               AlpFormTimeOfBirthInput(
                                 compact: true,
-                                label: isEnglish ? 'Time of Birth (Sec optional)' : 'பிறந்த நேரம் (விநாடி விருப்பம்)',
+                                label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
                                 hourController: _hourController,
                                 minuteController: _minuteController,
                                 secondController: _secondController,

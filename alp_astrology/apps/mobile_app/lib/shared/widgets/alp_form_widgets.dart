@@ -652,6 +652,7 @@ class AlpFormSegmentChip extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.icon,
     this.dense = false,
     super.key,
   });
@@ -659,6 +660,7 @@ class AlpFormSegmentChip extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final IconData? icon;
   final bool dense;
 
   @override
@@ -674,7 +676,7 @@ class AlpFormSegmentChip extends StatelessWidget {
         child: Ink(
           padding: EdgeInsets.symmetric(
             horizontal: 8,
-            vertical: dense ? 6 : 9,
+            vertical: dense ? 7 : 10,
           ),
           decoration: BoxDecoration(
             color: selected
@@ -691,16 +693,30 @@ class AlpFormSegmentChip extends StatelessWidget {
             ),
           ),
           child: Center(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: context.alpFont(TextStyle(
-                fontSize: dense ? 12 : 13,
-                fontWeight: FontWeight.w600,
-                color: selected
-                    ? accent
-                    : AlpBrandColors.textPrimary,
-              )),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: dense ? 16 : 18,
+                    color: selected ? accent : AlpBrandColors.textSecondary,
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: context.alpFont(TextStyle(
+                    fontSize: dense ? 12.5 : 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: selected
+                        ? accent
+                        : AlpBrandColors.textPrimary,
+                  )),
+                ),
+              ],
             ),
           ),
         ),

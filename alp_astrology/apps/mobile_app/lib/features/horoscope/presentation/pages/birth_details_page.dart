@@ -283,7 +283,7 @@ class _BirthDetailsPageState extends ConsumerState<BirthDetailsPage> {
                           const SizedBox(height: AlpFormLayout.fieldGap),
                           AlpFormTimeOfBirthInput(
                             compact: true,
-                            label: isEnglish ? 'Time of Birth (Sec optional)' : 'பிறந்த நேரம் (விநாடி விருப்பம்)',
+                            label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
                             hourController: _hourController,
                             minuteController: _minuteController,
                             secondController: _secondController,
