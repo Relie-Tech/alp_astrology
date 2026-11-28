@@ -2,7 +2,7 @@ name: alp
 description: "ALP Astrology"
 publish_to: 'none'
 
-version: 1.0.19+20
+version: 1.0.19+23
 
 environment:
   sdk: ^3.9.2
@@ -21,6 +21,9 @@ dependencies:
   alp_mobile_app:
     path: alp_astrology/apps/mobile_app
   device_info_plus: ^12.4.0
+
+dependency_overrides:
+  archive: 4.6.0
 
 dev_dependencies:
   flutter_test:
