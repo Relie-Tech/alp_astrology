@@ -1,11 +1,11 @@
-# 🗺️ ALP AI Prediction Engine — Master Execution Roadmap & Tracker
+# 🗺️ ALP ASTRA AI — Master Execution Roadmap & Tracker
 **Relietech (Krithika) x Antigravity Master Action Plan**
 
-> **திட்டத்தின் பெயர்:** ALP AI Prediction Engine & Student Funnel  
+> **திட்டத்தின் அதிகாரப்பூர்வ பெயர்:** **ALP ASTRA AI** (அல்ப் அஸ்த்ரா AI)  
 > **உரிமையாளர்:** Krithika, Relietech  
 > **தொழில்நுட்ப வழிகாட்டி & ஆர்க்கிடெக்ட்:** Antigravity AI  
-> **கிளைன்ட்:** Dr. S. பொதுவுடைமூர்த்தி அய்யா (ALP Astrology)  
-> **கடைசி புதுப்பிப்பு:** 27 நவம்பர் 2026  
+> **நிறுவனர் & ஆசான்:** Dr. S. பொதுவுடைமூர்த்தி அய்யா (ALP Astrology)  
+> **கடைசி புதுப்பிப்பு:** 28 நவம்பர் 2026  
 > **ஆவண நோக்கம்:** நாம் இருவரும் எந்தவித குழப்பமும் பயமும் இன்றி, திட்டமிட்டபடி படிபடியாக (Step-by-Step) இந்த திட்டத்தை வெற்றிகரமாக முடிப்பதற்கான வழிகாட்டி ஆவணம்.
 
 ---
@@ -65,8 +65,8 @@
   - பாலினம் தேர்வில் இருந்த எமோஜிகள் நீக்கப்பட்டு, வெக்டர் ஐகான்கள் (`male_rounded`, `female_rounded`) பொருத்தப்பட்டன.
 - [x] **1.2 Apple Developer 2FA Authentication:** ஐயாவின் ஆப்பிள் கணக்கில் வெற்றிகரமாக லாகின் செய்யப்பட்டது.
 - [x] **1.3 iOS Archive & App Store Connect Push:** App Store Connect-ல் புது பில்ட் பதிவேற்றப்பட்டு **Waiting for Review** நிலைக்குச் சென்றுள்ளது.
-- [ ] **1.4 அய்யாவிடம் AI திட்டப் பெயரை உறுதி செய்தல்:**
-  - அய்யா விரும்பும் பெயர்: `_________________` (உதா: *ALP ஞானக்கண் AI*, *ALP AstroGuru*).
+- [x] **1.4 அய்யாவிடம் AI திட்டப் பெயரை உறுதி செய்தல்:**
+  - அய்யா தேர்ந்தெடுத்த கம்பீரமான அதிகாரப்பூர்வ பெயர்: **ALP ASTRA AI** (அல்ப் அஸ்த்ரா AI).
 
 ---
 
