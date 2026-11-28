@@ -1,6 +1,7 @@
 /// Public exports for astrology engine architecture.
 library;
 
+export 'src/alp_astra/alp_astra.dart';
 export 'src/arp_dasha/arp_dasha.dart';
 export 'src/contracts/contracts.dart';
 export 'src/engine/astrology_calculation_pipeline.dart';
