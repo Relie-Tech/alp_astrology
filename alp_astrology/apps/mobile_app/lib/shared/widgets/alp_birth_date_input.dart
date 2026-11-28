@@ -134,146 +134,150 @@ class _AlpBirthDateInputState extends State<AlpBirthDateInput> {
         ? Colors.red.shade400
         : AlpPremiumFormScope.focusColor(context);
 
+    final dateSegments = Row(
+      children: [
+        Expanded(
+          flex: 2,
+          child: _BirthDateSegment(
+            hint: 'DD',
+            controller: widget.dayController,
+            focusNode: _dayFocus,
+            nextFocusNode: _monthFocus,
+            maxLength: 2,
+            inputFormatters: const [BirthDayFormatter()],
+            onChanged: _advanceFromDay,
+            borderColor: borderColor,
+            focusedBorderColor: focusedBorderColor,
+            dense: widget.compact,
+          ),
+        ),
+        _DateSeparator(compact: widget.compact),
+        Expanded(
+          flex: 2,
+          child: _BirthDateSegment(
+            hint: 'MM',
+            controller: widget.monthController,
+            focusNode: _monthFocus,
+            previousFocusNode: _dayFocus,
+            nextFocusNode: _yearFocus,
+            maxLength: 2,
+            inputFormatters: const [BirthMonthFormatter()],
+            onChanged: _advanceFromMonth,
+            borderColor: borderColor,
+            focusedBorderColor: focusedBorderColor,
+            dense: widget.compact,
+          ),
+        ),
+        _DateSeparator(compact: widget.compact),
+        Expanded(
+          flex: 3,
+          child: _BirthDateSegment(
+            hint: 'YYYY',
+            controller: widget.yearController,
+            focusNode: _yearFocus,
+            previousFocusNode: _monthFocus,
+            maxLength: 4,
+            inputFormatters: const [BirthYearFormatter()],
+            onChanged: _advanceFromYear,
+            borderColor: borderColor,
+            focusedBorderColor: focusedBorderColor,
+            dense: widget.compact,
+          ),
+        ),
+      ],
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AlpFormLabel(text: widget.label),
-        const SizedBox(height: 6),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.only(top: widget.compact ? 10 : 14),
-              child: Icon(
-                Icons.calendar_month_outlined,
-                size: AlpFormLayout.iconSize,
-                color: AlpPremiumFormScope.iconColor(context),
+        const SizedBox(height: 5),
+        if (widget.compact)
+          dateSegments
+        else
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Icon(
+                  Icons.calendar_month_outlined,
+                  size: AlpFormLayout.iconSize,
+                  color: AlpPremiumFormScope.iconColor(context),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: _BirthDateSegment(
-                          hint: 'DD',
-                          controller: widget.dayController,
-                          focusNode: _dayFocus,
-                          nextFocusNode: _monthFocus,
-                          maxLength: 2,
-                          inputFormatters: const [BirthDayFormatter()],
-                          onChanged: _advanceFromDay,
-                          borderColor: borderColor,
-                          focusedBorderColor: focusedBorderColor,
-                        ),
-                      ),
-                      _DateSeparator(),
-                      Expanded(
-                        flex: 2,
-                        child: _BirthDateSegment(
-                          hint: 'MM',
-                          controller: widget.monthController,
-                          focusNode: _monthFocus,
-                          previousFocusNode: _dayFocus,
-                          nextFocusNode: _yearFocus,
-                          maxLength: 2,
-                          inputFormatters: const [BirthMonthFormatter()],
-                          onChanged: _advanceFromMonth,
-                          borderColor: borderColor,
-                          focusedBorderColor: focusedBorderColor,
-                        ),
-                      ),
-                      _DateSeparator(),
-                      Expanded(
-                        flex: 3,
-                        child: _BirthDateSegment(
-                          hint: 'YYYY',
-                          controller: widget.yearController,
-                          focusNode: _yearFocus,
-                          previousFocusNode: _monthFocus,
-                          maxLength: 4,
-                          inputFormatters: const [BirthYearFormatter()],
-                          onChanged: _advanceFromYear,
-                          borderColor: borderColor,
-                          focusedBorderColor: focusedBorderColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (!widget.compact) ...[
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          flex: 2,
-                          child: _SegmentCaption(
-                            text: widget.isEnglish ? 'Day' : 'நாள்',
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          flex: 2,
-                          child: _SegmentCaption(
-                            text: widget.isEnglish ? 'Month' : 'மாதம்',
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          flex: 3,
-                          child: _SegmentCaption(
-                            text: widget.isEnglish ? 'Year' : 'வருடம்',
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      widget.isEnglish
-                          ? 'Tip: type 9 for 09 — wait for 2 digits on 1, 2, 3'
-                          : 'உதா: 9 என்றால் 09 ஆகும் — 1, 2, 3-க்கு 2 இலக்கம் காத்திருக்கவும்',
-                      style: context.alpFont(TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color:
-                            AlpBrandColors.textSecondary.withValues(alpha: 0.85),
-                        height: 1.3,
-                      )),
-                    ),
-                  ],
-                  if (hasError) ...[
-                    SizedBox(height: widget.compact ? 4 : 6),
-                    Text(
-                      widget.errorText!,
-                      style: context.alpFont(TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.red.shade700,
-                      )),
-                    ),
-                  ],
-                ],
+              const SizedBox(width: 10),
+              Expanded(child: dateSegments),
+            ],
+          ),
+        if (!widget.compact) ...[
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: _SegmentCaption(
+                  text: widget.isEnglish ? 'Day' : 'நாள்',
+                ),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 14),
+              Expanded(
+                flex: 2,
+                child: _SegmentCaption(
+                  text: widget.isEnglish ? 'Month' : 'மாதம்',
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                flex: 3,
+                child: _SegmentCaption(
+                  text: widget.isEnglish ? 'Year' : 'வருடம்',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            widget.isEnglish
+                ? 'Tip: type 9 for 09 — wait for 2 digits on 1, 2, 3'
+                : 'உதா: 9 என்றால் 09 ஆகும் — 1, 2, 3-க்கு 2 இலக்கம் காத்திருக்கவும்',
+            style: context.alpFont(TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: AlpBrandColors.textSecondary.withValues(alpha: 0.85),
+              height: 1.3,
+            )),
+          ),
+        ],
+        if (hasError) ...[
+          const SizedBox(height: 4),
+          Text(
+            widget.errorText!,
+            style: context.alpFont(TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              color: Colors.red.shade700,
+            )),
+          ),
+        ],
       ],
     );
   }
 }
 
 class _DateSeparator extends StatelessWidget {
+  const _DateSeparator({this.compact = false});
+
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 2 : 4),
       child: Text(
         '/',
         style: context.alpFont(TextStyle(
-          fontSize: 18,
+          fontSize: compact ? 14 : 18,
           fontWeight: FontWeight.w700,
           color: AlpBrandColors.textSecondary,
         )),
@@ -313,6 +317,7 @@ class _BirthDateSegment extends StatelessWidget {
     required this.focusedBorderColor,
     this.previousFocusNode,
     this.nextFocusNode,
+    this.dense = false,
   });
 
   final String hint;
@@ -325,11 +330,12 @@ class _BirthDateSegment extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final Color borderColor;
   final Color focusedBorderColor;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AlpFormLayout.fieldMinH,
+      height: dense ? 38.0 : AlpFormLayout.fieldMinH,
       child: Focus(
         onKeyEvent: (node, event) {
           if (event is! KeyDownEvent) {
@@ -362,8 +368,8 @@ class _BirthDateSegment extends StatelessWidget {
           textInputAction:
               nextFocusNode == null ? TextInputAction.done : TextInputAction.next,
           onFieldSubmitted: (_) => nextFocusNode?.requestFocus(),
-          style: context.alpFont(const TextStyle(
-            fontSize: 16,
+          style: context.alpFont(TextStyle(
+            fontSize: dense ? 14 : 16,
             fontWeight: FontWeight.w600,
           )),
           decoration: InputDecoration(
@@ -372,13 +378,13 @@ class _BirthDateSegment extends StatelessWidget {
             hintStyle: context.alpFont(TextStyle(
               color: AlpBrandColors.textSecondary.withValues(alpha: 0.5),
               fontWeight: FontWeight.w500,
-              fontSize: 14,
+              fontSize: dense ? 12.5 : 14,
             )),
             filled: true,
             fillColor: AlpPremiumFormScope.fieldFill(context),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 8,
-              vertical: 14,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: dense ? 4 : 8,
+              vertical: dense ? 6 : 10,
             ),
             border: OutlineInputBorder(
               borderRadius:

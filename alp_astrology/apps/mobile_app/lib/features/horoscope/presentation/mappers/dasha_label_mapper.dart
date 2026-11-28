@@ -14,20 +14,7 @@ class DashaLabelMapper {
     'Ketu': 'கேது',
   };
 
-  /// Fixed display suffix per graha (not Vimshottari sequence order).
-  static const Map<String, int> _lordSuffixByLord = <String, int>{
-    'Jupiter': 1,
-    'Moon': 2,
-    'Venus': 2,
-    'Sun': 3,
-    'Mars': 3,
-    'Mercury': 4,
-    'Ketu': 4,
-    'Rahu': 5,
-    'Saturn': 5,
-  };
-
-  /// Single graha segment such as `Moon-2` or `சந்-2` (no parent path).
+  /// Single graha segment such as `Moon` or `சந்` (no parent path).
   static String segmentLabel({
     required String lord,
     required bool useTamil,
@@ -121,10 +108,6 @@ class DashaLabelMapper {
 
   static String _lordSegment(String lord, {required bool useTamil}) {
     return useTamil ? _lordName(lord, useTamil: true) : lord;
-  }
-
-  static int _lordSuffix(String lord) {
-    return _lordSuffixByLord[lord] ?? 1;
   }
 
   static String _lordName(String lord, {required bool useTamil}) {

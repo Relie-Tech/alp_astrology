@@ -146,8 +146,8 @@ class _BirthDetailsPageState extends ConsumerState<BirthDetailsPage> {
         ) ==
         null) {
       return _isEnglish
-          ? 'Enter valid time (HH:MM:SS) and select AM/PM'
-          : 'சரியான நேரத்தை உள்ளிடவும்';
+          ? 'Enter valid time (HH:MM) and select AM/PM'
+          : 'சரியான நேரத்தை உள்ளிடவும் (மணி:நிமி) மற்றும் AM/PM தேர்வு செய்யவும்';
     }
     final locationState = ref.read(selectedLocationProvider);
     if (locationState.country == null || locationState.country!.trim().isEmpty) {
@@ -282,6 +282,7 @@ class _BirthDetailsPageState extends ConsumerState<BirthDetailsPage> {
                           ),
                           const SizedBox(height: AlpFormLayout.fieldGap),
                           AlpFormTimeOfBirthInput(
+                            compact: true,
                             label: isEnglish ? 'Time of Birth' : 'பிறந்த நேரம்',
                             hourController: _hourController,
                             minuteController: _minuteController,

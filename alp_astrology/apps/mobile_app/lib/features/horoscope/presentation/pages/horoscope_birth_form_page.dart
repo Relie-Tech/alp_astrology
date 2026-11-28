@@ -176,8 +176,8 @@ class _HoroscopeBirthFormPageState
     );
     if (tob == null) {
       return _isEnglish
-          ? 'Enter valid time (HH:MM:SS) and select AM/PM'
-          : 'சரியான நேரத்தை உள்ளிடவும் (மணி:நிமி:வினா) மற்றும் AM/PM தேர்வு செய்யவும்';
+          ? 'Enter valid time (HH:MM) and select AM/PM'
+          : 'சரியான நேரத்தை உள்ளிடவும் (மணி:நிமி) மற்றும் AM/PM தேர்வு செய்யவும்';
     }
 
     final location = ref.read(selectedLocationProvider);

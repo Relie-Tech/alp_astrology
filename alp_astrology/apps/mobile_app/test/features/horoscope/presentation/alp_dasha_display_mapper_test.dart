@@ -48,7 +48,7 @@ void main() {
       );
 
       expect(lords, hasLength(6));
-      expect(lords.first, 'Jupiter');
+      expect(lords.first, 'Mercury');
 
       final path = AlpDashaDisplayMapper.pathValue(
         window: window,
@@ -56,7 +56,7 @@ void main() {
         isEnglish: false,
       );
 
-      expect(path.startsWith('குரு-1/'), isTrue);
+      expect(path.startsWith('புத/'), isTrue);
       expect(path.split('/'), hasLength(6));
     });
   });

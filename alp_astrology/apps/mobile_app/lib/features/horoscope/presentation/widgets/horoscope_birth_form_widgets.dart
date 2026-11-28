@@ -11,9 +11,9 @@ import '../../../location/presentation/widgets/location_picker_section.dart';
 abstract final class HoroscopeFormLayout {
   static const double fieldGap = 10;
   static const double sectionGap = 12;
-  static const double cardRadius = 20;
+  static const double cardRadius = 16;
   static const double cardPadding = 14;
-  static const double fieldMinH = 44;
+  static const double fieldMinH = 40;
 }
 
 /// Premium single-card shell — matches home cream + gold styling.
@@ -56,7 +56,7 @@ class HoroscopePremiumFormShell extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   HoroscopeFormLayout.cardPadding,
-                  12,
+                  10,
                   HoroscopeFormLayout.cardPadding,
                   HoroscopeFormLayout.cardPadding,
                 ),
@@ -67,23 +67,23 @@ class HoroscopePremiumFormShell extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          width: 40,
-                          height: 40,
+                          width: 32,
+                          height: 32,
                           decoration: BoxDecoration(
                             color: AlpBrandColors.homeCream,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: AlpBrandColors.homeGoldBorder,
-                              width: 1.2,
+                              width: 1.1,
                             ),
                           ),
                           child: const Icon(
                             Icons.auto_awesome,
                             color: AlpBrandColors.homeGold,
-                            size: 20,
+                            size: 16,
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             isEnglish
@@ -92,7 +92,7 @@ class HoroscopePremiumFormShell extends StatelessWidget {
                             style: AlpTypography.forLanguage(
                               isEnglish: isEnglish,
                               textStyle: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: AlpBrandColors.homeGold,
                                 height: 1.2,
@@ -129,7 +129,7 @@ class HoroscopeFormSectionDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: HoroscopeFormLayout.fieldGap),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Expanded(
@@ -186,12 +186,13 @@ class HoroscopeGenderField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AlpFormLabel(text: label),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         Row(
           children: [
             Expanded(
               child: AlpFormSegmentChip(
                 label: isEnglish ? 'Male' : 'ஆண்',
+                icon: Icons.male_rounded,
                 selected: value == ClientGender.male,
                 dense: true,
                 onTap: () => onChanged(ClientGender.male),
@@ -201,6 +202,7 @@ class HoroscopeGenderField extends StatelessWidget {
             Expanded(
               child: AlpFormSegmentChip(
                 label: isEnglish ? 'Female' : 'பெண்',
+                icon: Icons.female_rounded,
                 selected: value == ClientGender.female,
                 dense: true,
                 onTap: () => onChanged(ClientGender.female),

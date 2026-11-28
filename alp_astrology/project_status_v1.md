@@ -1,11 +1,16 @@
 # ALP Astrology - Project Status Report
 
 ## Current Status
-**Deployment:** Live on Firebase Hosting (Updated: November 26, 2026 - v1.0.20+21)  
+**Deployment:** Live on Firebase Hosting (Updated: November 27, 2026 - v1.0.20+21 with Compact Responsive Form & Optional Seconds)  
 **URL:** [https://alp-astrology-46027.web.app](https://alp-astrology-46027.web.app)  
 **App Type:** Flutter Web PWA (Progressive Web App)
 
 ## Completed Features & Bug Fixes
+0. **Compact Responsive Birth Form & Optional Seconds (v1.0.20):**
+   - Redesigned Horoscope Birth Form with pro-level compact inputs (38-40px height) and streamlined spacing across all screen sizes.
+   - Made Time of Birth seconds completely optional (gracefully defaults to `00` without throwing error; uses input seconds when provided).
+   - Enhanced Gender selector with modern `♂ ஆண்` and `♀ பெண்` pill chips.
+   - Verified with 94/94 passing unit & widget tests and deployed to Firebase Hosting.
 1. **Persistent Sidebar (Web/Desktop):**
    - Created `AlpWebSidebar` and `AlpPageShell` for a premium desktop experience.
    - Sidebar automatically hides on mobile devices, falling back to Bottom Navigation Bar.

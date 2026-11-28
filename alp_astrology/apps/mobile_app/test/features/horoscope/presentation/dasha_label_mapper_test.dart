@@ -10,7 +10,7 @@ void main() {
           lord: 'Moon',
           useTamil: true,
         ),
-        'சந்-2',
+        'சந்',
       );
       expect(
         DashaLabelMapper.currentPathSegments(
@@ -21,14 +21,14 @@ void main() {
           pranaLord: 'Jupiter',
           useTamil: true,
         ),
-        <String>['குரு-1', 'சந்-2', 'சுக்-2', 'ராகு-5', 'குரு-1'],
+        <String>['குரு', 'சந்', 'சுக்', 'ராகு', 'குரு'],
       );
       expect(
         DashaLabelMapper.mahadashaLabel(
           lord: 'Jupiter',
           useTamil: true,
         ),
-        'குரு-1',
+        'குரு',
       );
       expect(
         DashaLabelMapper.antardashaLabel(
@@ -36,7 +36,7 @@ void main() {
           antardashaLord: 'Moon',
           useTamil: true,
         ),
-        'குரு-1/சந்-2',
+        'குரு/சந்',
       );
       expect(
         DashaLabelMapper.pratyantardashaLabel(
@@ -45,7 +45,7 @@ void main() {
           pratyantardashaLord: 'Rahu',
           useTamil: true,
         ),
-        'குரு-1/சந்-2/ராகு-5',
+        'குரு/சந்/ராகு',
       );
       expect(
         DashaLabelMapper.sookshmadashaLabel(
@@ -55,7 +55,7 @@ void main() {
           sookshmaLord: 'Venus',
           useTamil: true,
         ),
-        'குரு-1/சந்-2/சுக்-2/சுக்-2',
+        'குரு/சந்/சுக்/சுக்',
       );
       expect(
         DashaLabelMapper.pranadashaLabel(
@@ -66,7 +66,7 @@ void main() {
           pranaLord: 'Jupiter',
           useTamil: true,
         ),
-        'குரு-1/சந்-2/சுக்-2/ராகு-5/குரு-1',
+        'குரு/சந்/சுக்/ராகு/குரு',
       );
     });
   });
