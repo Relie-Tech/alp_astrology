@@ -31,9 +31,9 @@
 ```
 [Phase 0: Foundation] ➔ 100% DONE ✅
       │
-[Phase 1: iOS & Name Finalization] ➔ IN PROGRESS 🟡
+[Phase 1: iOS & Web Release v1.0.21] ➔ 100% DONE (Waiting for Apple Review) ✅
       │
-[Phase 2: AI Core Prototype Demo] ➔ PENDING ⚪
+[Phase 2: AI Core Prototype Demo] ➔ NEXT IN LINE 🎯
       │
 [Phase 3: Fast Web Landing Page] ➔ PENDING ⚪
       │
@@ -48,33 +48,29 @@
 - [x] **0.1 AB Dynamic Slot Calculation:** 12 ஸ்லாட் கணிதம் பழைய ஆப்புடன் 0.016 arcseconds துல்லியத்துடன் ஒப்பிட்டு சரி செய்யப்பட்டது (`alp_ab_engine_test.dart` 5/5 passed).
 - [x] **0.2 Vimshottari Solar Year:** 365.2462 நாட்களாக நிலைநிறுத்தப்பட்டது.
 - [x] **0.3 Janma Hora Calculation:** பிறந்த நேரத்தின் அடிப்படையில் ஹோரை லேபிள் சரி செய்யப்பட்டது (`சூரி`).
-- [x] **0.4 Version 1.0.20+21 Builds:** Production `app-release.aab` (76.2 MB) மற்றும் `app-release.apk` (78.2 MB) தயார் செய்யப்பட்டு ரூட் டைரக்டரியில் வைக்கப்பட்டது.
-- [x] **0.5 Firebase Web Hosting:** நேரலையில் பதிவேற்றப்பட்டது (`https://alp-astrology-46027.web.app`).
-- [x] **0.6 Git Sync:** அனைத்து மாற்றங்களும் `main` பிராஞ்சில் GitHub-ல் push செய்யப்பட்டது (`1cb6b1d`).
+- [x] **0.4 Version 1.0.20+21 & 1.0.21+22 Builds:** Production `app-release-v1.0.21.aab` (76.2 MB) தயார் செய்யப்பட்டு ரூட் டைரக்டரியில் வைக்கப்பட்டது.
+- [x] **0.5 Firebase Web Hosting:** நேரலையில் பதிவேற்றப்பட்டது (`https://alpastrology.info` & `https://alp-astrology-46027.web.app`).
+- [x] **0.6 Git Sync:** அனைத்து மாற்றங்களும் `main` பிராஞ்சில் GitHub-ல் push செய்யப்பட்டது (`1882818`).
 - [x] **0.7 Client Proposals:** அய்யாவுக்கான முழு வரைவுத் திட்டம் மற்றும் கட்டண விவரங்கள் (Tanglish & Tamil PDF) தயார் செய்யப்பட்டு சமர்ப்பிக்கப்பட்டது.
 
 ---
 
-### 🟡 Phase 1: iOS Mac பதிவேற்றம் & பெயர் உறுதிப்படுத்தல் (IN PROGRESS ⏳)
-*இலக்கு: ஆப் ஸ்டோர் டெஸ்டிங் மற்றும் அய்யாவுடன் ஆலோசித்து திட்டப் பெயரை முடித்தல்.*
+### 🟢 Phase 1: iOS App Store பதிவேற்றம் & படிவ அழகுபடுத்துதல் (COMPLETED - Waiting in Review ✅)
+*இலக்கு: ஆப் ஸ்டோர் டெஸ்டிங், பார்ம் UI சரிசெய்தல் மற்றும் அப்ரூவலுக்காக சமர்ப்பித்தல்.*
 
-- [ ] **1.1 அய்யாவிடம் பெயரைக் கேட்டல்:**
-  - அய்யா விரும்பும் பிராண்ட் பெயரைப் பெறுதல் (உதா: *ALP ஞானக்கண் AI*, *ALP AstroGuru*, முதலியன).
-  - அய்யா உறுதி செய்த பெயரை இந்த ஃபைலில் பதிவு செய்தல்: `Name: _________________`
-- [ ] **1.2 Mac-ல் கோப்புகளைப் பெறுதல்:**
-  - Mac டெர்மினலில்: `git pull origin main`
-- [ ] **1.3 iOS Dependencies & Pods:**
-  - `cd alp_astrology/apps/mobile_app && flutter pub get`
-  - `cd ios && pod install && cd ..`
-- [ ] **1.4 TestFlight Build & Upload:**
-  - `flutter build ipa --release` அல்லது Xcode மூலமாக Archive செய்து App Store Connect-ல் பதிவேற்றுதல்.
-  - TestFlight Internal/External குழுவில் அய்யா மற்றும் சோதனையாளர்களை இணைத்தல் (100 பயனர்கள் உடனடி டெஸ்டிங்).
-- [ ] **1.5 Apple Unlisted App Submission:**
-  - ஆப்பிள் டெவலப்பர் போர்ட்டலில் Unlisted App கோரிக்கைப் படிவத்தை சமர்ப்பித்தல்.
+- [x] **1.1 Birth Form UI Polish:**
+  - லேபிளில் இருந்த `(விநாடி விருப்பம்)` நீக்கப்பட்டது.
+  - Seconds optional ஆக்கப்பட்டது (வெற்று மதிப்பாக விட்டாலும் `00` என்று தானாக எடுத்துக்கொள்ளும்).
+  - Floating calendar icon நீக்கப்பட்டு, இடதுபுற அலைன்மென்ட் சீராக்கப்பட்டது.
+  - பாலினம் தேர்வில் இருந்த எமோஜிகள் நீக்கப்பட்டு, வெக்டர் ஐகான்கள் (`male_rounded`, `female_rounded`) பொருத்தப்பட்டன.
+- [x] **1.2 Apple Developer 2FA Authentication:** ஐயாவின் ஆப்பிள் கணக்கில் வெற்றிகரமாக லாகின் செய்யப்பட்டது.
+- [x] **1.3 iOS Archive & App Store Connect Push:** App Store Connect-ல் புது பில்ட் பதிவேற்றப்பட்டு **Waiting for Review** நிலைக்குச் சென்றுள்ளது.
+- [ ] **1.4 அய்யாவிடம் AI திட்டப் பெயரை உறுதி செய்தல்:**
+  - அய்யா விரும்பும் பெயர்: `_________________` (உதா: *ALP ஞானக்கண் AI*, *ALP AstroGuru*).
 
 ---
 
-### ⚪ Phase 2: AI Core கணித என்ஜின் புரோட்டோடைப் (UPCOMING 🎯)
+### 🎯 Phase 2: AI Core கணித என்ஜின் புரோட்டோடைப் (STARTING NOW 🚀)
 *இலக்கு: ஒரு பைசா செலவின்றி, நமது கணினியில் ஒரு ஜாதகத்திற்கு AI எப்படி அக்ஷய லக்ன பலன் சொல்கிறது என்பதை நேரடி சோதனையில் பார்ப்பது.*
 
 - [ ] **2.1 Cloud Serverless Function Environment:**
