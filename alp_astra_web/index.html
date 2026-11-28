@@ -156,19 +156,6 @@
           <input type="text" id="city" required placeholder="எ.கா: சென்னை, திருவாரூர், மதுரை..." value="திருவாரூர்" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-tamil">
         </div>
 
-        <!-- Optional Gemini API Key -->
-        <div class="pt-2">
-          <details class="text-xs text-amber-200/70">
-            <summary class="cursor-pointer hover:text-brand-gold select-none flex items-center gap-1">
-              <span>⚙️ கூடுதல் வசதி: Google Gemini API Key (விருப்பப்பட்டால் உள்ளிடலாம்)</span>
-            </summary>
-            <div class="mt-2 p-3 rounded-lg bg-black/40 border border-brand-gold/20 space-y-1">
-              <input type="password" id="apiKey" placeholder="AIzaSy... (API Key உள்ளிடாவிட்டாலும் உள்ளமைந்த என்ஜின் இயங்கும்)" class="w-full rounded-lg px-3 py-1.5 gold-input text-xs font-mono">
-              <p class="text-[11px] text-amber-300/60">API Key இல்லாவிட்டாலும், உள்ளமைக்கப்பட்ட துல்லியமான அக்ஷய லக்ன விதி என்ஜின் உடனடி பலன் தரும்.</p>
-            </div>
-          </details>
-        </div>
-
         <!-- Submit Button -->
         <div class="pt-3">
           <button type="submit" id="btnSubmit" class="w-full py-3.5 px-6 rounded-xl font-bold text-base transition-all duration-300 bg-gradient-to-r from-brand-gold via-amber-400 to-brand-goldDark text-brand-maroonDark hover:brightness-110 shadow-lg shadow-amber-900/40 flex items-center justify-center gap-2 font-tamil">
@@ -294,7 +281,7 @@
       const dobStr = document.getElementById('dob').value;
       const tobStr = document.getElementById('tob').value;
       const city = document.getElementById('city').value.trim();
-      const apiKey = document.getElementById('apiKey').value.trim();
+      const apiKey = '';
 
       if (!dobStr || !tobStr) {
         alert('பிறந்த தேதி மற்றும் நேரத்தை உள்ளிடவும்.');
