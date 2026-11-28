@@ -118,7 +118,7 @@
           <!-- Name -->
           <div>
             <label class="block text-xs font-medium text-amber-200/90 mb-1.5 font-tamil">ஜாதகர் பெயர் (Name) *</label>
-            <input type="text" id="clientName" required placeholder="எ.கா: கார்த்திக்" value="கார்த்திக்" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm">
+            <input type="text" id="clientName" required placeholder="பெயரை உள்ளிடவும்" value="" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-tamil">
           </div>
 
           <!-- Gender -->
@@ -140,20 +140,20 @@
           <!-- Date of Birth -->
           <div>
             <label class="block text-xs font-medium text-amber-200/90 mb-1.5 font-tamil">பிறந்த தேதி (Date of Birth) *</label>
-            <input type="date" id="dob" required value="1994-05-15" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-sans">
+            <input type="date" id="dob" required value="" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-sans">
           </div>
 
           <!-- Time of Birth -->
           <div>
             <label class="block text-xs font-medium text-amber-200/90 mb-1.5 font-tamil">பிறந்த நேரம் (Time of Birth) *</label>
-            <input type="time" id="tob" step="1" required value="06:15:00" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-sans">
+            <input type="time" id="tob" step="1" required value="" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-sans">
           </div>
         </div>
 
         <!-- Place of Birth -->
         <div>
           <label class="block text-xs font-medium text-amber-200/90 mb-1.5 font-tamil">பிறந்த ஊர் (City / Place of Birth) *</label>
-          <input type="text" id="city" required placeholder="எ.கா: சென்னை, திருவாரூர், மதுரை..." value="திருவாரூர்" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-tamil">
+          <input type="text" id="city" required placeholder="பிறந்த ஊர் (எ.கா: திருவாரூர், சென்னை, மதுரை...)" value="" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-tamil">
         </div>
 
         <!-- Submit Button -->
@@ -275,6 +275,106 @@
       };
     }
 
+    const nakshatraNames = [
+      'அஸ்வினி', 'பரணி', 'கார்த்திகை', 'ரோகிணி', 'மிருகசீரிஷம்', 'திருவாதிரை',
+      'புனர்பூசம்', 'பூசம்', 'ஆயில்யம்', 'மகம்', 'பூரம்', 'உத்திரம்',
+      'அஸ்தம்', 'சித்திரை', 'சுவாதி', 'விசாகம்', 'அனுஷம்', 'கேட்டை',
+      'மூலம்', 'பூராடம்', 'உத்திராடம்', 'திருவோணம்', 'அவிட்டம்', 'சதயம்',
+      'பூரட்டாதி', 'உத்திரட்டாதி', 'ரேவதி'
+    ];
+
+    const cityGeo = {
+      'arantangi': { lat: 10.16, lon: 78.99 },
+      'அறந்தாங்கி': { lat: 10.16, lon: 78.99 },
+      'chennai': { lat: 13.08, lon: 80.27 },
+      'சென்னை': { lat: 13.08, lon: 80.27 },
+      'thiruvarur': { lat: 10.77, lon: 79.63 },
+      'திருவாரூர்': { lat: 10.77, lon: 79.63 },
+      'madurai': { lat: 9.92, lon: 78.12 },
+      'மதுரை': { lat: 9.92, lon: 78.12 },
+      'coimbatore': { lat: 11.01, lon: 76.95 },
+      'கோவை': { lat: 11.01, lon: 76.95 },
+      'trichy': { lat: 10.79, lon: 78.70 },
+      'திருச்சி': { lat: 10.79, lon: 78.70 },
+      'salem': { lat: 11.66, lon: 78.14 },
+      'சேலம்': { lat: 11.66, lon: 78.14 },
+      'thanjavur': { lat: 10.78, lon: 79.13 },
+      'தஞ்சாவூர்': { lat: 10.78, lon: 79.13 },
+      'pudukkottai': { lat: 10.38, lon: 78.82 },
+      'புதுக்கோட்டை': { lat: 10.38, lon: 78.82 },
+      'kumbakonam': { lat: 10.96, lon: 79.38 },
+      'கும்பகோணம்': { lat: 10.96, lon: 79.38 },
+      'tirunelveli': { lat: 8.71, lon: 77.75 },
+      'திருநெல்வேலி': { lat: 8.71, lon: 77.75 }
+    };
+
+    function resolveCityCoords(cityName) {
+      const key = cityName.toLowerCase().trim();
+      return cityGeo[key] || { lat: 10.8, lon: 79.0 }; // Tamil Nadu central default
+    }
+
+    function calculateNirayanaLagna(birthDate, lat, lon) {
+      const year = birthDate.getFullYear();
+      const month = birthDate.getMonth() + 1;
+      const day = birthDate.getDate();
+      const hour = birthDate.getHours();
+      const minute = birthDate.getMinutes();
+      const second = birthDate.getSeconds();
+
+      const utHours = hour + minute / 60.0 + second / 3600.0 - 5.5; // IST = UTC + 5:30
+      let y = year, m = month;
+      if (m <= 2) { y -= 1; m += 12; }
+      const a = Math.floor(y / 100);
+      const b = 2 - a + Math.floor(a / 4);
+      const jd = Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + utHours / 24.0 + b - 1524.5;
+      const t = (jd - 2451545.0) / 36525.0;
+      let gmst = 280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * t * t;
+      gmst = (gmst % 360 + 360) % 360;
+      const lst = (gmst + lon) % 360;
+      const eps = 23.4392911 - 0.0130042 * t;
+      const epsRad = eps * Math.PI / 180.0;
+      const lstRad = lst * Math.PI / 180.0;
+      const latRad = lat * Math.PI / 180.0;
+      const yAsc = Math.cos(lstRad);
+      const xAsc = -Math.sin(lstRad) * Math.cos(epsRad) - Math.tan(latRad) * Math.sin(epsRad);
+      let sayanaLagna = Math.atan2(yAsc, xAsc) * 180.0 / Math.PI;
+      sayanaLagna = (sayanaLagna % 360 + 360) % 360;
+
+      // Lahiri Ayanamsa
+      const ayanamsa = 23.85 + (year - 2000) * (50.29 / 3600.0);
+      let nirayanaLagna = (sayanaLagna - ayanamsa + 360) % 360;
+      return nirayanaLagna;
+    }
+
+    function calculateAlpProgression(janmaLagnaLon, birthDate, eventDate) {
+      // 365.2462 days per year (Ayya's calibrated solar year)
+      const diffMs = eventDate.getTime() - birthDate.getTime();
+      const elapsedYears = diffMs / (365.2462 * 24 * 60 * 60 * 1000);
+
+      // ALP progression speed = 30° per 10 years = 3.0° per year
+      const progressionDegrees = elapsedYears * 3.0;
+      const alpLongitude = (janmaLagnaLon + progressionDegrees) % 360.0;
+
+      const rasiIndex = Math.floor(alpLongitude / 30.0) % 12;
+      const degInSign = alpLongitude % 30.0;
+
+      const span = 360.0 / 27.0; // 13.333333°
+      const padaSpan = span / 4.0; // 3.333333°
+      const nakIndex = Math.floor(alpLongitude / span) % 27;
+      const offsetInNak = alpLongitude - (nakIndex * span);
+      const pada = Math.floor(offsetInNak / padaSpan) + 1;
+
+      return {
+        alpLongitude,
+        rasiIndex,
+        degInSign,
+        rasiName: rasiNames[rasiIndex],
+        nakIndex,
+        nakName: nakshatraNames[nakIndex],
+        pada
+      };
+    }
+
     async function generatePrediction() {
       const name = document.getElementById('clientName').value.trim();
       const gender = document.getElementById('gender').value;
@@ -300,41 +400,30 @@
       if (now.getDate() < birthDate.getDate()) ageMonths--;
       if (ageMonths < 0) { ageYears--; ageMonths += 12; }
 
-      // 100% Automatic Janma Lagna determination
-      const janmaLagnaIdx = calculateAutoJanmaLagna(birthDate);
-
-      // ALP Progression (10 years per sign)
-      const signsToAdvance = Math.floor(ageYears / 10);
-      const alpLagnaIdx = (janmaLagnaIdx + signsToAdvance) % 12;
-      const alpLagnaName = rasiNames[alpLagnaIdx];
-      const alpLagnaLord = rasiLords[alpLagnaIdx];
+      // Exact Astronomical Janma Lagna Calculation
+      const coords = resolveCityCoords(city);
+      const janmaLagnaLon = calculateNirayanaLagna(birthDate, coords.lat, coords.lon);
+      const janmaLagnaIdx = Math.floor(janmaLagnaLon / 30.0) % 12;
       const janmaLagnaName = rasiNames[janmaLagnaIdx];
+
+      // Exact ALP Progression Calculation
+      const alp = calculateAlpProgression(janmaLagnaLon, birthDate, now);
+      const alpLagnaName = alp.rasiName;
+      const alpLagnaLord = rasiLords[alp.rasiIndex];
 
       // Show loading
       document.getElementById('loadingBox').classList.remove('hidden');
       document.getElementById('resultCard').classList.add('hidden');
 
-      // Update Summary Grid
-      document.getElementById('outName').innerText = `${name} (${gender})`;
+      // Update Summary Grid (NO 'ஆட்சி', NO 'உச்சம்')
+      document.getElementById('outName').innerText = `${name || 'ஜாதகர்'} (${gender})`;
       document.getElementById('outAge').innerText = `${ageYears} வயது ${ageMonths} மாதம்`;
       document.getElementById('outJanmaLagna').innerText = janmaLagnaName;
-      document.getElementById('outAlpLagna').innerText = `${alpLagnaName} (${alpLagnaLord} ஆட்சி)`;
+      document.getElementById('outAlpLagna').innerText = `${alpLagnaName} (${alp.nakName} - ${alp.pada})`;
 
-      let reportHtml = '';
-
-      // Check if user provided Gemini API Key
-      if (apiKey && apiKey.startsWith('AIzaSy')) {
-        try {
-          reportHtml = await fetchGeminiPrediction(apiKey, name, gender, ageYears, janmaLagnaName, alpLagnaName, alpLagnaLord, city);
-        } catch (err) {
-          console.warn('Gemini API call failed, falling back to rule engine:', err);
-          reportHtml = generateRuleBasedPrediction(name, gender, ageYears, janmaLagnaName, alpLagnaName, alpLagnaLord);
-        }
-      } else {
-        // Built-in Instant ALP Engine
-        await new Promise(r => setTimeout(r, 600)); // Natural smooth delay
-        reportHtml = generateRuleBasedPrediction(name, gender, ageYears, janmaLagnaName, alpLagnaName, alpLagnaLord);
-      }
+      // Built-in Instant ALP Engine
+      await new Promise(r => setTimeout(r, 400));
+      const reportHtml = generateRuleBasedPrediction(name || 'ஜாதகர்', gender, ageYears, janmaLagnaName, alpLagnaName, alpLagnaLord, alp.nakName, alp.pada);
 
       document.getElementById('predictionContent').innerHTML = reportHtml;
       document.getElementById('loadingBox').classList.add('hidden');
@@ -344,25 +433,7 @@
       document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function calculateAutoJanmaLagna(birthDate) {
-      // 1. Approximate Sidereal Sun sign (Sun enters Mesha ~ April 14, day 104)
-      const startOfYear = new Date(birthDate.getFullYear(), 0, 1);
-      const dayOfYear = Math.floor((birthDate - startOfYear) / (24 * 60 * 60 * 1000));
-      let daysPastMesha = dayOfYear - 104;
-      if (daysPastMesha < 0) daysPastMesha += 365;
-      const sunSignIndex = Math.floor(daysPastMesha / 30.4375) % 12;
-
-      // 2. Elapsed hours past sunrise (~6:00 AM)
-      const hours = birthDate.getHours() + (birthDate.getMinutes() / 60);
-      let hoursPastSunrise = hours - 6.0;
-      if (hoursPastSunrise < 0) hoursPastSunrise += 24.0;
-
-      // 3. Lagna advances 1 sign every ~2 hours
-      const signsOffset = Math.floor(hoursPastSunrise / 2.0);
-      return (sunSignIndex + signsOffset) % 12;
-    }
-
-    function generateRuleBasedPrediction(name, gender, age, janmaLagna, alpLagna, alpLord) {
+    function generateRuleBasedPrediction(name, gender, age, janmaLagna, alpLagna, alpLord, alpNak, alpPada) {
       // Planetary specific traits in Ayya's authentic ALP philosophy
       const traitsByLord = {
         'சூரியன்': {
@@ -418,7 +489,7 @@
           </h4>
           <p>
             வணக்கம் <strong>${name}</strong>, உங்கள் ஜெனன ஜாதகத்தில் <strong>${janmaLagna}</strong> லக்னத்தில் பிறந்திருந்தாலும், 
-            அக்ஷய லக்ன பத்ததி முறைப்படி தற்போது உங்கள் ${age}-வது வயதில் உங்களது வாழ்வை வழிநடத்துவது <strong>"${alpLagna} அக்ஷய லக்னம்"</strong> ஆகும்.
+            அக்ஷய லக்ன பத்ததி முறைப்படி தற்போது உங்கள் ${age}-வது வயதில் உங்களது வாழ்வை வழிநடத்துவது <strong>"${alpLagna} அக்ஷய லக்னம்"</strong> (${alpNak} நட்சத்திரம், ${alpPada}-ம் பாதம்) ஆகும்.
           </p>
           <p>
             ${alpLagna} லக்னத்தின் அதிபதியான <strong>${alpLord}</strong> தொடர்பு பெறுவதால், இது உங்களின் வாழ்வில் புதிய திருப்பங்களையும், 
