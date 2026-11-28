@@ -150,33 +150,10 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Place of Birth -->
-          <div>
-            <label class="block text-xs font-medium text-amber-200/90 mb-1.5 font-tamil">பிறந்த ஊர் (City/Place) *</label>
-            <input type="text" id="city" required placeholder="எ.கா: சென்னை, மதுரை, திருச்சி..." value="சென்னை" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-tamil">
-          </div>
-
-          <!-- Janma Lagna Hint -->
-          <div>
-            <label class="block text-xs font-medium text-amber-200/90 mb-1.5 font-tamil">ஜென்ம லக்னம் (Birth Lagna)</label>
-            <select id="janmaLagna" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-tamil">
-              <option value="auto" selected>✨ தானாகக் கணக்கிடு (Auto-Calculate from Time)</option>
-              <option value="0">மேஷம் (Aries)</option>
-              <option value="1">ரிஷபம் (Taurus)</option>
-              <option value="2">மிதுனம் (Gemini)</option>
-              <option value="3">கடகம் (Cancer)</option>
-              <option value="4">சிம்மம் (Leo)</option>
-              <option value="5">கன்னி (Virgo)</option>
-              <option value="6">துலாம் (Libra)</option>
-              <option value="7">விருச்சிகம் (Scorpio)</option>
-              <option value="8">தனுசு (Sagittarius)</option>
-              <option value="9">மகரம் (Capricorn)</option>
-              <option value="10">கும்பம் (Aquarius)</option>
-              <option value="11">மீனம் (Pisces)</option>
-            </select>
-            <p class="text-[11px] text-amber-300/60 mt-1">தெரியவில்லை என்றால் விட்டுவிடலாம்; பிறந்த நேரத்தை வைத்து தானாகவே கணக்கிடும்.</p>
-          </div>
+        <!-- Place of Birth -->
+        <div>
+          <label class="block text-xs font-medium text-amber-200/90 mb-1.5 font-tamil">பிறந்த ஊர் (City / Place of Birth) *</label>
+          <input type="text" id="city" required placeholder="எ.கா: சென்னை, திருவாரூர், மதுரை..." value="திருவாரூர்" class="w-full rounded-xl px-3.5 py-2.5 gold-input text-sm font-tamil">
         </div>
 
         <!-- Optional Gemini API Key -->
@@ -289,13 +266,34 @@
       }
     }
 
+    function parseDate(dobStr) {
+      if (!dobStr) return new Date();
+      if (dobStr.includes('-')) {
+        const parts = dobStr.split('-');
+        if (parts[0].length === 4) {
+          return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+        } else if (parts[2].length === 4) {
+          return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+        }
+      }
+      return new Date(dobStr);
+    }
+
+    function parseTime(tobStr) {
+      if (!tobStr) return { hours: 6, minutes: 0 };
+      const parts = tobStr.split(':');
+      return {
+        hours: parseInt(parts[0]) || 0,
+        minutes: parseInt(parts[1]) || 0
+      };
+    }
+
     async function generatePrediction() {
       const name = document.getElementById('clientName').value.trim();
       const gender = document.getElementById('gender').value;
       const dobStr = document.getElementById('dob').value;
       const tobStr = document.getElementById('tob').value;
       const city = document.getElementById('city').value.trim();
-      const janmaLagnaIdx = parseInt(document.getElementById('janmaLagna').value);
       const apiKey = document.getElementById('apiKey').value.trim();
 
       if (!dobStr || !tobStr) {
@@ -303,22 +301,20 @@
         return;
       }
 
+      // Robust Date and Time parsing
+      const d = parseDate(dobStr);
+      const t = parseTime(tobStr);
+      const birthDate = new Date(d.getFullYear(), d.getMonth(), d.getDate(), t.hours, t.minutes);
+
       // Age calculation
-      const birthDate = new Date(`${dobStr}T${tobStr}`);
       const now = new Date();
       let ageYears = now.getFullYear() - birthDate.getFullYear();
       let ageMonths = now.getMonth() - birthDate.getMonth();
       if (now.getDate() < birthDate.getDate()) ageMonths--;
       if (ageMonths < 0) { ageYears--; ageMonths += 12; }
 
-      // Janma Lagna determination (Auto or Manual)
-      let janmaLagnaIdx;
-      const lagnaVal = document.getElementById('janmaLagna').value;
-      if (lagnaVal === 'auto') {
-        janmaLagnaIdx = calculateAutoJanmaLagna(birthDate);
-      } else {
-        janmaLagnaIdx = parseInt(lagnaVal);
-      }
+      // 100% Automatic Janma Lagna determination
+      const janmaLagnaIdx = calculateAutoJanmaLagna(birthDate);
 
       // ALP Progression (10 years per sign)
       const signsToAdvance = Math.floor(ageYears / 10);
