@@ -47,9 +47,13 @@ class IsarDatabaseImpl implements IsarDatabase {
       debugPrint('[IsarDatabaseImpl] Initial open failed ($e). Attempting auto-recovery...');
       if (!kIsWeb && dirPath.isNotEmpty) {
         try {
-          final existingInstance = Isar.getInstance('alp_astrology');
-          if (existingInstance != null) {
-            await existingInstance.close(deleteFromDisk: true);
+          try {
+            final existingInstance = Isar.getInstance('alp_astrology');
+            if (existingInstance != null) {
+              await existingInstance.close(deleteFromDisk: true);
+            }
+          } catch (closeError) {
+            debugPrint('[IsarDatabaseImpl] Auto-recovery close warning: $closeError');
           }
 
           final isarFile = File('$dirPath/alp_astrology.isar');

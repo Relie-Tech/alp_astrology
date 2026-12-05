@@ -75,9 +75,9 @@ class AlpHomeHeader extends StatelessWidget {
                       constraints.maxWidth * AlpHomeLayout.logoWidthFraction;
                   final byHeight =
                       constraints.maxHeight * AlpHomeLayout.logoHeightFraction;
-                  final logoSize = (byWidth < byHeight ? byWidth : byHeight).clamp(
+                  final logoSize = ((byWidth < byHeight ? byWidth : byHeight) * 1.15).clamp(
                     AlpHomeLayout.logoMinSize,
-                    AlpHomeLayout.logoMaxSize,
+                    AlpHomeLayout.logoMaxSize + 18,
                   );
 
                   return Center(
@@ -125,13 +125,16 @@ class AlpHomeHeader extends StatelessWidget {
                               ],
                             ),
                             child: Padding(
-                              padding: EdgeInsets.all(
-                                logoSize * AlpHomeLayout.logoDiscPaddingFraction,
-                              ),
-                              child: AlpLogoImage(
-                                width: logoSize,
-                                height: logoSize,
-                                errorIconSize: logoSize * 0.48,
+                              padding: EdgeInsets.all(logoSize * 0.02),
+                              child: ClipOval(
+                                child: Transform.scale(
+                                  scale: 1.42,
+                                  child: AlpLogoImage(
+                                    width: logoSize,
+                                    height: logoSize,
+                                    errorIconSize: logoSize * 0.48,
+                                  ),
+                                ),
                               ),
                             ),
                           ),

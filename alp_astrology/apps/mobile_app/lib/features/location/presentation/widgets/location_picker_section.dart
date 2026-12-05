@@ -452,8 +452,10 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
       mainAxisSize: MainAxisSize.min,
       children: [
         searchCard,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 4,
           children: [
             TextButton.icon(
               onPressed: () => _openAddNewLocationSheet(),
@@ -479,6 +481,7 @@ class _LocationPickerSectionState extends ConsumerState<LocationPickerSection> {
   Widget _buildFilterToggle() {
     return Align(
       alignment: Alignment.centerRight,
+      widthFactor: 1.0,
       child: TextButton.icon(
         onPressed: () => setState(() => _showManualCascade = !_showManualCascade),
         icon: Icon(

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:alp_database/alp_database.dart';
 import 'package:isar/isar.dart';
@@ -34,15 +35,27 @@ class CloudSyncService {
     return CloudSyncService(db, clientDataSource: clientDataSource);
   }
 
+  bool get _isFirebaseReady => _auth != null || Firebase.apps.isNotEmpty;
+
   /// Current Firebase user, if signed in.
-  User? get currentUser => auth.currentUser;
+  User? get currentUser {
+    if (!_isFirebaseReady) return null;
+    try {
+      return auth.currentUser;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Whether user is signed in with a real account (Google or Email), not anonymous.
-  bool get isAuthenticated => auth.currentUser != null && !auth.currentUser!.isAnonymous;
+  bool get isAuthenticated {
+    final user = currentUser;
+    return user != null && !user.isAnonymous;
+  }
 
   /// User display identifier (Email, Display Name, or Anonymous ID).
   String get userIdentifier {
-    final user = auth.currentUser;
+    final user = currentUser;
     if (user == null) return 'Not signed in';
     if (user.displayName != null && user.displayName!.isNotEmpty) {
       return user.displayName!;

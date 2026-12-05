@@ -16,7 +16,7 @@ extension GetHoroscopeCollectionCollection on Isar {
 
 const HoroscopeCollectionSchema = CollectionSchema(
   name: r'HoroscopeCollection',
-  id: 1,
+  id: 2618843125194316401,
   properties: {
     r'calculationType': PropertySchema(
       id: 0,

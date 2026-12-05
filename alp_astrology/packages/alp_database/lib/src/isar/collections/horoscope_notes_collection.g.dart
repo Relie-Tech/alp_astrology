@@ -16,7 +16,7 @@ extension GetHoroscopeNotesCollectionCollection on Isar {
 
 const HoroscopeNotesCollectionSchema = CollectionSchema(
   name: r'HoroscopeNotesCollection',
-  id: 18,
+  id: 6337268110629738744,
   properties: {
     r'clientId': PropertySchema(
       id: 0,
@@ -41,7 +41,7 @@ const HoroscopeNotesCollectionSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'clientId': IndexSchema(
-      id: 19,
+      id: 2639372232964765565,
       name: r'clientId',
       unique: true,
       replace: true,

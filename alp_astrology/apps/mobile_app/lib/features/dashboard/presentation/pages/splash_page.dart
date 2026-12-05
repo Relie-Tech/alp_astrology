@@ -51,7 +51,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   @override
   Widget build(BuildContext context) {
     final logoSize =
-        (MediaQuery.sizeOf(context).width * 0.44).clamp(140.0, 188.0);
+        (MediaQuery.sizeOf(context).width * 0.50).clamp(160.0, 210.0);
 
     return Scaffold(
       backgroundColor: AlpBrandColors.homeCream,
@@ -82,11 +82,16 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                     ),
                   ],
                 ),
-                padding: EdgeInsets.all(logoSize * 0.07),
-                child: AlpLogoImage(
-                  width: logoSize,
-                  height: logoSize,
-                  errorIconSize: logoSize * 0.48,
+                padding: EdgeInsets.all(logoSize * 0.02),
+                child: ClipOval(
+                  child: Transform.scale(
+                    scale: 1.42,
+                    child: AlpLogoImage(
+                      width: logoSize,
+                      height: logoSize,
+                      errorIconSize: logoSize * 0.48,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 28),

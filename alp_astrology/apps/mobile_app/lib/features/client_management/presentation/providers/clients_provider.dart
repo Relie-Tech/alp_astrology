@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/isar_providers.dart';
@@ -29,12 +30,16 @@ class ClientsNotifier extends Notifier<ClientsState> {
   /// Loads all clients from local Isar storage.
   Future<void> loadClients() async {
     final generation = ++_loadGeneration;
-    final repository = ref.read(clientRepositoryLocalProvider);
-    final clients = await repository.getClients();
-    if (generation != _loadGeneration) {
-      return;
+    try {
+      final repository = ref.read(clientRepositoryLocalProvider);
+      final clients = await repository.getClients();
+      if (generation != _loadGeneration) {
+        return;
+      }
+      state = state.copyWith(clients: clients);
+    } catch (e, stack) {
+      debugPrint('[ClientsNotifier] loadClients warning: $e\n$stack');
     }
-    state = state.copyWith(clients: clients);
   }
 
   /// Updates the search query shown on the client list screen.

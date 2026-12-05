@@ -15,7 +15,7 @@ extension GetReportCollectionCollection on Isar {
 
 const ReportCollectionSchema = CollectionSchema(
   name: r'ReportCollection',
-  id: 10,
+  id: 8738112808998542124,
   properties: {
     r'clientId': PropertySchema(
       id: 0,
