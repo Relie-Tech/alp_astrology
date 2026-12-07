@@ -5,7 +5,7 @@
 > **உரிமையாளர்:** Krithika, Relietech  
 > **தொழில்நுட்ப வழிகாட்டி & ஆர்க்கிடெக்ட்:** Antigravity AI  
 > **நிறுவனர் & ஆசான்:** Dr. S. பொதுவுடைமூர்த்தி அய்யா (ALP Astrology)  
-> **கடைசி புதுப்பிப்பு:** 28 நவம்பர் 2026  
+> **கடைசி புதுப்பிப்பு:** 03 டிசம்பர் 2026  
 > **ஆவண நோக்கம்:** நாம் இருவரும் எந்தவித குழப்பமும் பயமும் இன்றி, திட்டமிட்டபடி படிபடியாக (Step-by-Step) இந்த திட்டத்தை வெற்றிகரமாக முடிப்பதற்கான வழிகாட்டி ஆவணம்.
 
 ---
@@ -33,11 +33,11 @@
       │
 [Phase 1: iOS & Web Release v1.0.21] ➔ 100% DONE (Waiting for Apple Review) ✅
       │
-[Phase 2: AI Core Prototype Demo] ➔ NEXT IN LINE 🎯
+[Phase 2: AI Core Engine + Rule Bank] ➔ IN PROGRESS (7/9 Planets Ready) 🎯
       │
-[Phase 3: Fast Web Landing Page] ➔ PENDING ⚪
+[Phase 3: Interactive Chat Web App] ➔ PENDING ⚪
       │
-[Phase 4: Payment & Instant PDF] ➔ PENDING ⚪
+[Phase 4: UPI Chat Pass & Class/Consult Funnel] ➔ PENDING ⚪
       │
 [Phase 5: App Integration & Launch] ➔ PENDING ⚪
 ```
@@ -81,35 +81,40 @@
   - அச்சுறுத்தும் வார்த்தைகள் இன்றி, பக்குவமான தமிழ் நடையில் பலன் எழுத பாதுகாப்பு வரம்புகள் (Zero Formula Leakage) வகுக்கப்பட்டன.
 - [x] **2.3 Engine Orchestration & Unit Test Verification (`alp_astra_engine_test.dart`):**
   - மாதிரி ஜாதகத்திற்கு அக்ஷய லக்னம் நகர்வு மற்றும் கிரக பாவகங்களை 100% துல்லியமாக கணக்கிட்டு, யூனிட் டெஸ்ட் பாஸ் செய்யப்பட்டது (`All tests passed!`).
-- [ ] **2.4 Cloud Endpoint / Web Playground 연결:**
-  - அடுத்த கட்டமாக, இணையப் பக்கத்தில் உள்ளீடு செய்து நேரடி பலன் வாங்கும் எளிய Web Interface / API அமைத்தல்.
+- [x] **2.4 Private ALP Rule Bank (7/9 கிரகங்கள் தயார் ✅):**
+  - சூரியன் (`Su1`–`Su12`), சந்திரன் (`Mo1`–`Mo12`), புதன் (`Me1`–`Me12`), குரு (`J1`–`J12`), சுக்கிரன் (`V1`–`V12`), சனி (`Sa1`–`Sa12`), செவ்வாய் (`Ma1`–`Ma12`) ஆகிய **84 பாவகப் பலன் தொகுப்புகள்** `alp_astra_rules/` கோப்புறையில் சேமிக்கப்பட்டுள்ளன.
+  - [ ] ராகு (`Ra1`–`Ra12`) மற்றும் கேது (`Ke1`–`Ke12`) விதிகளைச் சேர்த்தல் (வந்தவுடன் இணைக்கப்படும்).
+- [ ] **2.5 Server-Side Rule Engine + Chat Prototype Demo:**
+  - `alp_astra_rules/` JSON Rule Bank + Private Cloud Endpoint + AstroTalk போல Interactive Chat UI Demo.
 
 ---
 
-### ⚪ Phase 3: மின்னல் வேக Web Landing Page (`ai.alpastrology.com`)
-*இலக்கு: விளம்பரங்களிலிருந்து மக்கள் ஆப் ஏற்றாமல் உடனே மொபைல் பிரவுசரிலேயே ஜாதகம் பார்க்க ஒரு தளம்.*
+### ⚪ Phase 3: மின்னல் வேக Interactive Chat Web App (`ai.alpastrology.com` / `alpastrology.info/alp_astra_ai`)
+*இலக்கு: விளம்பரங்களிலிருந்து மக்கள் ஆப் ஏற்றாமல் உடனே மொபைல் பிரவுசரிலேயே Chat மூலம் ALP பலன் கேட்கும் தளம்.*
 
-- [ ] **3.1 Mobile-First Web App:**
-  - அதிவேகமாக லோடாகும் சிங்கிள் பேஜ் வெப் ஆப் (Next.js / Flutter Web / HTML5).
+- [ ] **3.1 Mobile-First Chat Web App:**
+  - அதிவேகமாக லோடாகும் சிங்கிள் பேஜ் வெப் ஆப் (AstroTalk போல Interactive Chat UI).
   - அய்யாவின் புகைப்படத்துடன் கம்பீரமான தெய்வீக & மார்டன் தோற்றம்.
 - [ ] **3.2 Input Form:**
   - பெயர், பிறந்த தேதி, பிறந்த நேரம், பிறந்த ஊர் (Auto-complete) உள்ளீட்டுப் படிவம்.
-- [ ] **3.3 Free 45-Day Teaser:**
-  - பிறந்த விவரம் போட்ட 2 விநாடிகளில் இலவசமாக 3 வரி நடப்பு பலனைக் காட்டி ஆவலைத் தூண்டுதல்.
-- [ ] **3.4 Instant Call to Action:**
-  - "அடுத்த 1 ஆண்டிற்கான முழு பலன் மற்றும் பரிகாரங்களைப் பெற ₹29 மட்டும்" பட்டன்.
+- [ ] **3.3 Free Hook & Interactive Q&A (₹0):**
+  - பிறந்த விவரம் போட்ட 2 விநாடிகளில் இலவசமாக நடப்பு ALP லக்னம் + **1–2 இலவசக் கேள்விகளுக்கு (தொழில் / திருமணம் / நிதி)** AI பதில் கொடுத்து ஆவலைத் தூண்டுதல்.
+- [ ] **3.4 Instant Chat Pass Call-to-Action:**
+  - ஆழமான கேள்விகள் மற்றும் அடுத்த 1 ஆண்டிற்கான வழிகாட்டுதலுக்கு **"₹29 / ₹49 Chat Pass"** பட்டன்.
 
 ---
 
-### ⚪ Phase 4: பேமண்ட் கேட்வே & உடனடி 4-பக்க PDF அறிக்கை
-*இலக்கு: மக்கள் UPI மூலம் ₹29 செலுத்தியதும் தானாகவே வாட்ஸ்அப் / திரையில் PDF அறிக்கை கிடைப்பது.*
+### ⚪ Phase 4: பேமண்ட் கேட்வே, Paid Chat Pass & Class/Consultation Funnel
+*இலக்கு: மக்கள் UPI மூலம் ₹29/₹49 செலுத்தியதும் Chat-லேயே ஆழமான பலன்களைப் பெற்று, இயல்பாக அய்யாவின் வகுப்பு மற்றும் நேரடி ஆலோசனைக்கு மாறுவது.*
 
 - [ ] **4.1 Payment Gateway Integration:**
   - Razorpay அல்லது Cashfree மூலம் UPI (GPay, PhonePe, Paytm) ஆட்டோமேஷன்.
-- [ ] **4.2 Automated 4-Page PDF Generator:**
-  - அய்யாவின் படம், கையொப்பம், ஜாதகக் கட்டம், ALP லக்ன நகர்வு, தொழில்/திருமணம்/நிதி/ஆரோக்கிய பலன்கள் அடங்கிய கலர் PDF.
-- [ ] **4.3 Student Lead Generation Form (வகுப்பு சேர்க்கை):**
-  - அறிக்கையின் முடிவில்: *"அய்யா அவர்களின் பயிற்சி வகுப்பில் சேர்ந்து நீங்களே ஜோதிடம் கற்க விருப்பமா?"* என்ற வாட்ஸ்அப் பட்டன் மற்றும் கூகுள் பார்ம் இணைப்பு.
+- [ ] **4.2 Paid Chat Pass + Summary Card (No Full 4-Page PDF Giveaway):**
+  - 4-பக்க PDF-ல் எல்லாவற்றையும் கொடுத்துவிடாமல், Chat-ல் 10 கேள்விகள் / 24-மணி நேர ஆழமான Q&A + சுருக்கமான **1-பக்க Summary Card** மட்டும் வழங்குதல்.
+- [ ] **4.3 Class Lead & Paid Consultation Conversion:**
+  - Chat-ல் துல்லியத்தைப் பார்த்து வியக்கும் பயனர்களுக்கு இயல்பாகவே:
+    - *"Dr. S. பொதுவுடைமூர்த்தி அய்யாவின் ALP பயிற்சி வகுப்பில் இணையுங்கள்"* (WhatsApp / Form link).
+    - *"ஆழமான தனிப்பட்ட ஆலோசனைக்கு (₹500–₹2000) முதன்மை ALP ஜோதிடரிடம் முன்பதிவு செய்யுங்கள்"* CTA.
 
 ---
 
@@ -131,6 +136,16 @@
   - அய்யாவின் மாணவர்களிடம் கொடுத்து ஃபீட்பேக் பெறுதல்.
 - [ ] **6.2 Meta (Instagram/FB) & YouTube Shorts Launch:**
   - ₹29 மைக்ரோ பேமண்ட் விளம்பரங்களை இயக்கி தினசரி வருமானம் மற்றும் வகுப்பு சேர்க்கை லீட்களைத் தொடங்குதல்.
+
+---
+
+## 🛡️ பாதுகாப்பு & ரிலீஸ் பில்ட் முடிவுகள் (Security & Build Decisions — 01 டிசம்பர் 2026)
+
+1. **Release Build Obfuscation (உடனடி & 100% Safe):**
+   * Android / iOS release builds போடும்போது `--obfuscate --split-debug-info=build/debug-info` கட்டாயம் பயன்படுத்த வேண்டும்.
+   * **தாக்கம்:** App Functionality, Speed, மற்றும் Performance-ல் **0% பாதிப்பு**; ஏற்கனவே உள்ள Unlock Codes அனைத்தும் 100% தொடர்ந்து வேலை செய்யும். `debug-info` (symbols) கோப்புறையை crash analysis-க்காகப் பத்திரமாக சேமித்து வைக்க வேண்டும்.
+2. **Unlock Signing Key Hardening (அடுத்த பெரிய கட்டம்):**
+   * `alp_license_signing.dart`-ல் உள்ள Signing Key-ஐ மாற்றுவது **Phase 2+ / ALP ASTRA AI Server Integration** உடன் சேர்த்து, Admin App + Mobile App + Web + iOS அனைத்திலும் ஒரே நேரத்தில் (பழைய வாடிக்கையாளர்களின் Unlock Codes தொடர்ந்து வேலை செய்யும்படி Legacy Fallback-உடன்) செயல்படுத்தப்படும்.
 
 ---
 

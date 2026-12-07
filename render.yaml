@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: alp-astra-ai
+    runtime: node
+    plan: free
+    rootDir: alp_astra_web
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
