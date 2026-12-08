@@ -164,10 +164,10 @@ function computeGrahaPlacements(birthIso, alpRasiIdx, janmaLagnaIdx) {
     const houseFromAlp = ((rasiIdx - alpRasiIdx + 12) % 12) + 1;
     const houseFromJanma = ((rasiIdx - janmaLagnaIdx + 12) % 12) + 1;
 
-    let dignity = 'சமம்';
-    if (EXALTED_RASI[p.code] === rasiIdx) dignity = 'உச்சம்';
-    else if (DEBILITATED_RASI[p.code] === rasiIdx) dignity = 'நீசம்';
-    else if (OWN_RASI[p.code]?.includes(rasiIdx)) dignity = 'ஆட்சி';
+    let dignity = 'neutral';
+    if (EXALTED_RASI[p.code] === rasiIdx) dignity = 'exalted';
+    else if (DEBILITATED_RASI[p.code] === rasiIdx) dignity = 'debilitated';
+    else if (OWN_RASI[p.code]?.includes(rasiIdx)) dignity = 'own';
 
     return {
       ...p,
@@ -215,7 +215,7 @@ function computeGrahaPlacements(birthIso, alpRasiIdx, janmaLagnaIdx) {
       degInSign: (node.lon % 30).toFixed(1),
       houseFromAlp,
       houseFromJanma: ((rasiIdx - janmaLagnaIdx + 12) % 12) + 1,
-      dignity: 'சமம்',
+      dignity: 'neutral',
       isCombust: false,
       inDusthana: [6, 8, 12].includes(houseFromAlp),
     });
@@ -260,9 +260,10 @@ function buildDeepRuleContext(profile, topic, grahas) {
 
   function describePlanet(g) {
     const tags = [];
-    if (g.dignity === 'உச்சம்' || g.dignity === 'ஆட்சி' || g.dignity === 'நீசம்') tags.push(g.dignity);
-    if (g.isCombust) tags.push('அஸ்தங்கம்');
-    if (g.inDusthana) tags.push('மறைவு ஸ்தானம்');
+    if (g.dignity === 'exalted' || g.dignity === 'own') tags.push('சாதகமான ராசி நிலை');
+    else if (g.dignity === 'debilitated') tags.push('சவாலான ராசி நிலை');
+    if (g.isCombust) tags.push('சூரியனுடன் நெருக்கமான நிலை');
+    if (g.inDusthana) tags.push('சவால் தரும் பாவ அமைப்பு');
     return tags.length > 0 ? ` [${tags.join(', ')}]` : '';
   }
 
@@ -272,8 +273,11 @@ function buildDeepRuleContext(profile, topic, grahas) {
       const inHouse = grahas.filter((g) => g.houseFromAlp === house);
       for (const g of inHouse) {
         chartProofs.push(`${house}-ஆம் பாவத்தில் ${g.tamil} (${g.rasiName}${describePlanet(g)})`);
-        if (g.dignity === 'நீசம்' || g.isCombust) {
-          afflictions.push(`${house}-ல் உள்ள ${g.tamil} (${g.rasiName}) ${g.dignity === 'நீசம்' ? 'நீசம்' : ''}${g.dignity === 'நீசம்' && g.isCombust ? ' & ' : ''}${g.isCombust ? 'அஸ்தங்கம்' : ''} பெற்றுள்ளார்`);
+        if (g.dignity === 'debilitated' || g.isCombust) {
+          const reasons = [];
+          if (g.dignity === 'debilitated') reasons.push('சவாலான ராசி நிலையில்');
+          if (g.isCombust) reasons.push('சூரியனுடன் மிக நெருக்கமான நிலையில்');
+          afflictions.push(`ALP ${house}-ஆம் பாவத்தில் உள்ள ${g.tamil} (${g.rasiName}) ${reasons.join(' மற்றும் ')} உள்ளார்`);
         }
         const pts = pickPoints(`${g.code}${house}`, topic.ruleFilter, 3, strictFilter);
         if (pts.length > 0) {
@@ -307,9 +311,9 @@ function buildDeepRuleContext(profile, topic, grahas) {
   const targetLordGraha = grahas.find((g) => g.code === targetLordCode);
 
   if (targetLordGraha) {
-    chartProofs.push(`${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} → ${targetLordGraha.houseFromAlp}-ல்${describePlanet(targetLordGraha)}`);
-    if (targetLordGraha.inDusthana || targetLordGraha.dignity === 'நீசம்' || targetLordGraha.isCombust) {
-      afflictions.push(`${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} ALP ${targetLordGraha.houseFromAlp}-ஆம் ${targetLordGraha.inDusthana ? 'மறைவு பாவத்தில்' : 'பாவத்தில்'}${describePlanet(targetLordGraha)} உள்ளார் — இதனால் இந்த விஷயத்தில் மனஸ்தாபம், இடைவெளி அல்லது தடைகள் ஏற்பட வாய்ப்புள்ளது`);
+    chartProofs.push(`${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} → ${targetLordGraha.houseFromAlp}-ஆம் பாவத்தில்${describePlanet(targetLordGraha)}`);
+    if (targetLordGraha.inDusthana || targetLordGraha.dignity === 'debilitated' || targetLordGraha.isCombust) {
+      afflictions.push(`${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} ALP ${targetLordGraha.houseFromAlp}-ஆம் பாவத்தில்${describePlanet(targetLordGraha)} உள்ளார் — இதனால் இந்த விஷயத்தில் மனஸ்தாபம், இடைவெளி அல்லது தடைகள் ஏற்பட வாய்ப்புள்ளது`);
     }
     const pts = pickPoints(`${targetLordGraha.code}${targetLordGraha.houseFromAlp}`, topic.ruleFilter, 3, strictFilter);
     if (pts.length > 0) {
@@ -322,8 +326,8 @@ function buildDeepRuleContext(profile, topic, grahas) {
 
   if (topic.karaka) {
     const karakaGraha = grahas.find((g) => g.code === topic.karaka);
-    if (karakaGraha && (karakaGraha.dignity === 'நீசம்' || karakaGraha.isCombust || karakaGraha.inDusthana)) {
-      afflictions.push(`இதற்கான காரகன் ${karakaGraha.tamil} (${karakaGraha.rasiName}, ALP ${karakaGraha.houseFromAlp}-ல்)${describePlanet(karakaGraha)} பலவீனமாக உள்ளார்`);
+    if (karakaGraha && (karakaGraha.dignity === 'debilitated' || karakaGraha.isCombust || karakaGraha.inDusthana)) {
+      afflictions.push(`இதற்கான காரகன் ${karakaGraha.tamil} (${karakaGraha.rasiName}, ALP ${karakaGraha.houseFromAlp}-ஆம் பாவத்தில்)${describePlanet(karakaGraha)} சவாலான அமைப்பில் உள்ளார்`);
     }
   }
 
@@ -396,9 +400,10 @@ async function callGeminiIfAvailable(profile, question, topic, ctx, grahas, fall
 
   const grahaSummary = grahas.map((g) => {
     const flags = [];
-    if (g.dignity !== 'சமம்') flags.push(g.dignity);
-    if (g.isCombust) flags.push('அஸ்தங்கம்');
-    if (g.inDusthana) flags.push('மறைவு 6/8/12');
+    if (g.dignity === 'exalted' || g.dignity === 'own') flags.push('சாதகமான ராசி நிலை');
+    else if (g.dignity === 'debilitated') flags.push('சவாலான ராசி நிலை');
+    if (g.isCombust) flags.push('சூரியனுடன் மிக நெருக்கமான நிலை');
+    if (g.inDusthana) flags.push(`ALP ${g.houseFromAlp}-ஆம் பாவம் (சவால் தரும் பாவ அமைப்பு)`);
     const flagStr = flags.length ? ` [${flags.join(', ')}]` : '';
     return `${g.tamil}: ${g.rasiName} (ALP ${g.houseFromAlp}-ல், ஜென்மம் ${g.houseFromJanma}-ல்)${flagStr}`;
   }).join('\n');
@@ -409,10 +414,11 @@ async function callGeminiIfAvailable(profile, question, topic, ctx, grahas, fall
 
   const systemPrompt = `You are ALP ASTRA AI, an expert Akshaya Lagna Paddati (ALP) astrologer trained by Dr. S. Pothuvudaimoorthy Ayya.
 Rules:
-1. Respond directly in clear, authoritative Tamil like a seasoned ALP astrologer on WhatsApp. Do NOT repeat "வணக்கம்" or "சுபமஸ்து". Do NOT use the phrase "ஆழமான பலன்" or the word "ஆழமான". NEVER use "மேடம்" (Madam) or "சார்" (Sir) — use only the client's name (e.g. ${profile.name || 'ஜாதகர்'}) if needed, or address respectfully without Madam/Sir.
-2. TELL THE TRUTH AS IT IS ("உள்ளதை உள்ளபடி சொல்லவும்"): Do NOT sugarcoat or falsely claim everything is great when the chart shows weaknesses! If a relevant planet is debilitated (நீசம்), combust (அஸ்தங்கம்), or the house lord/karaka is in 6/8/12 (மறைவு), you MUST clearly and honestly explain the friction, misunderstandings (மனஸ்தாபம் / கருத்து வேறுபாடு), emotional distance, or obstacles shown by the chart.
-3. POLISHED & NON-SCARY TONE ("பயமுறுத்தாமல் பக்குவமாக"): State negative/challenging findings with dignity, empathy, and calm objectivity — NEVER use fatalistic, harsh, or frightening words. Always end with constructive guidance ("விதியை மதியால் வெல்லலாம்") and a practical remedy.
-4. Always cite 1-2 specific planetary placements (including their strength/weakness like நீசம்/அஸ்தங்கம்/மறைவு/உச்சம்) from the user's real ALP chart below. Keep it concise (under 220 words).`;
+1. Respond directly in clear, natural, error-free Tamil (no typos or broken characters) like a seasoned ALP astrologer on WhatsApp. Do NOT repeat "வணக்கம்" or "சுபமஸ்து". Do NOT use the phrase "ஆழமான பலன்" or the word "ஆழமான". NEVER use "மேடம்" (Madam) or "சார்" (Sir) — use only the client's name (e.g. ${profile.name || 'ஜாதகர்'}) if needed, or address respectfully without Madam/Sir.
+2. STRICTLY PURE ALP TERMINOLOGY: NEVER use traditional astrology terms: "உச்சம்", "நீசம்", "ஆட்சி", "அஸ்தங்கம்", "மறைவு", or "பலமாக". Express planetary influences purely using ALP house positions and plain Tamil (e.g. "ALP 12-ஆம் பாவத்தில் சனி", "விருச்சிக ராசியில் சந்திரன் சூரியனுடன் நெருக்கமாக இருப்பதால்", "சவாலான ராசி நிலை").
+3. TELL THE TRUTH AS IT IS ("உள்ளதை உள்ளபடி சொல்லவும்"): Do NOT sugarcoat or falsely claim everything is great when the chart shows challenges! If a relevant planet has a challenging placement (such as being in a challenging sign, close to the Sun, or a house lord/karaka in ALP 6/8/12), you MUST clearly and honestly explain the friction, misunderstandings (மனஸ்தாபம் / கருத்து வேறுபாடு), emotional distance, or obstacles shown by the chart.
+4. POLISHED & NON-SCARY TONE ("பயமுறுத்தாமல் பக்குவமாக"): State negative/challenging findings with dignity, empathy, and calm objectivity — NEVER use fatalistic, harsh, or frightening words. Always end with constructive guidance ("விதியை மதியால் வெல்லலாம்") and a practical remedy.
+5. Always cite 1-2 specific ALP planetary placements from the user's real chart below. Keep it concise (under 220 words).`;
 
   const userPrompt = `Client: ${profile.name} (${profile.gender}, Age ${profile.ageYears}y)
 Janma Lagna: ${profile.janmaLagnaName}
