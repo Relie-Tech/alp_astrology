@@ -333,7 +333,7 @@
       const span = 360.0 / 27.0, padaSpan = span / 4.0;
       const nakIndex = Math.floor(alpLongitude / span) % 27;
       const pada = Math.floor((alpLongitude - nakIndex * span) / padaSpan) + 1;
-      return { rasiIndex, rasiName: rasiNames[rasiIndex], nakName: nakshatraNames[nakIndex], pada };
+      return { rasiIndex, rasiName: rasiNames[rasiIndex], nakName: nakshatraNames[nakIndex], pada, alpLongitude };
     }
 
     function getTimeStr() {
@@ -389,9 +389,10 @@
       window.currentAlpProfile = {
         name, gender, ageYears, ageMonths,
         birthIso: birthDate.toISOString(),
-        janmaLagnaIdx, janmaLagnaName,
+        janmaLagnaIdx, janmaLagnaName, janmaLagnaLon,
         alpRasiIdx: alp.rasiIndex, alpRasiName: alpLagnaName,
-        alpLord: alpLagnaLord, alpNakName: alp.nakName, alpPada: alp.pada
+        alpLord: alpLagnaLord, alpNakName: alp.nakName, alpPada: alp.pada,
+        alpLongitude: alp.alpLongitude
       };
       window.chatState = { freeCount: 0, isUnlocked: true };
 

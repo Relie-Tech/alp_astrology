@@ -25,6 +25,7 @@ try {
 }
 
 const RASI_NAMES = ['மேஷம்', 'ரிஷபம்', 'மிதுனம்', 'கடகம்', 'சிம்மம்', 'கன்னி', 'துலாம்', 'விருச்சிகம்', 'தனுசு', 'மகரம்', 'கும்பம்', 'மீனம்'];
+const TAMIL_MONTHS = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
 const RASI_LORDS = [
   'செவ்வாய்', 'சுக்கிரன்', 'புதன்', 'சந்திரன்', 'சூரியன்', 'புதன்',
   'சுக்கிரன்', 'செவ்வாய்', 'குரு', 'சனி', 'சனி', 'குரு'
@@ -260,10 +261,7 @@ function buildDeepRuleContext(profile, topic, grahas) {
 
   function describePlanet(g) {
     const tags = [];
-    if (g.dignity === 'exalted' || g.dignity === 'own') tags.push('சாதகமான ராசி நிலை');
-    else if (g.dignity === 'debilitated') tags.push('சவாலான ராசி நிலை');
     if (g.isCombust) tags.push('சூரியனுடன் நெருக்கமான நிலை');
-    if (g.inDusthana) tags.push('சவால் தரும் பாவ அமைப்பு');
     return tags.length > 0 ? ` [${tags.join(', ')}]` : '';
   }
 
@@ -275,7 +273,7 @@ function buildDeepRuleContext(profile, topic, grahas) {
         chartProofs.push(`${house}-ஆம் பாவத்தில் ${g.tamil} (${g.rasiName}${describePlanet(g)})`);
         if (g.dignity === 'debilitated' || g.isCombust) {
           const reasons = [];
-          if (g.dignity === 'debilitated') reasons.push('சவாலான ராசி நிலையில்');
+          if (g.dignity === 'debilitated') reasons.push('உணர்வுரீதியான அழுத்தம் தரும் நிலையில்');
           if (g.isCombust) reasons.push('சூரியனுடன் மிக நெருக்கமான நிலையில்');
           afflictions.push(`ALP ${house}-ஆம் பாவத்தில் உள்ள ${g.tamil} (${g.rasiName}) ${reasons.join(' மற்றும் ')} உள்ளார்`);
         }
@@ -327,7 +325,7 @@ function buildDeepRuleContext(profile, topic, grahas) {
   if (topic.karaka) {
     const karakaGraha = grahas.find((g) => g.code === topic.karaka);
     if (karakaGraha && (karakaGraha.dignity === 'debilitated' || karakaGraha.isCombust || karakaGraha.inDusthana)) {
-      afflictions.push(`இதற்கான காரகன் ${karakaGraha.tamil} (${karakaGraha.rasiName}, ALP ${karakaGraha.houseFromAlp}-ஆம் பாவத்தில்)${describePlanet(karakaGraha)} சவாலான அமைப்பில் உள்ளார்`);
+      afflictions.push(`இதற்கான காரகன் ${karakaGraha.tamil} (${karakaGraha.rasiName}, ALP ${karakaGraha.houseFromAlp}-ஆம் பாவத்தில்)${describePlanet(karakaGraha)} சற்று அழுத்தம் தரும் அமைப்பில் உள்ளார்`);
     }
   }
 
@@ -353,6 +351,62 @@ function buildDeepRuleContext(profile, topic, grahas) {
   }
 
   return { alpLordName, chartProofs: [...new Set(chartProofs)], afflictions: [...new Set(afflictions)], sections };
+}
+
+function formatMonthYearTamil(date) {
+  return `${TAMIL_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+}
+
+function computeAlpTimingContext(profile) {
+  const now = new Date();
+  const padaSpan = 360.0 / 108.0; // 3.3333 deg per pada (13.33 months)
+  let alpLon = typeof profile.alpLongitude === 'number' ? profile.alpLongitude : null;
+  if (alpLon === null && typeof profile.alpRasiIdx === 'number') {
+    const pada = Number(profile.alpPada || 1);
+    alpLon = (profile.alpRasiIdx * 30.0 + ((pada - 0.5) * padaSpan)) % 360.0;
+  }
+
+  const lines = [];
+  let shortSummary = '';
+  if (alpLon !== null) {
+    const degToNextPada = padaSpan - (alpLon % padaSpan);
+    const monthsToNextPada = Math.max(1, Math.round((degToNextPada / 3.0) * 12));
+    const nextPadaDate = new Date(now.getFullYear(), now.getMonth() + monthsToNextPada, 15);
+
+    const degToNextRasi = 30.0 - (alpLon % 30.0);
+    const monthsToNextRasi = Math.max(1, Math.round((degToNextRasi / 3.0) * 12));
+    const nextRasiDate = new Date(now.getFullYear(), now.getMonth() + monthsToNextRasi, 15);
+    const nextRasiName = RASI_NAMES[(Math.floor(alpLon / 30.0) + 1) % 12];
+
+    shortSummary = `${formatMonthYearTamil(nextPadaDate)} வாக்கில் அடுத்த ALP பாத மாற்றம்`;
+    lines.push(`Next ALP Nakshatra Pada Shift (குறுகிய கால மாற்றம்): ~${formatMonthYearTamil(nextPadaDate)} (${monthsToNextPada} மாதங்களில்)`);
+    lines.push(`Next ALP Lagna Rasi Shift (${nextRasiName} லக்ன மாற்றம்): ~${formatMonthYearTamil(nextRasiDate)}`);
+  }
+
+  // Find next Jupiter (Guru) Rasi transit within next 15 months
+  try {
+    const yearNow = now.getUTCFullYear();
+    const ayanamsa = 23.85 + (yearNow - 2000) * (50.29 / 3600.0);
+    const getJuRasi = (dt) => {
+      const vec = Astronomy.GeoVector('Jupiter', dt, true);
+      const ecl = Astronomy.Ecliptic(vec);
+      const sid = ((ecl.elon - ayanamsa) % 360 + 360) % 360;
+      return Math.floor(sid / 30.0) % 12;
+    };
+    const curJuRasi = getJuRasi(now);
+    for (let m = 1; m <= 15; m++) {
+      const probe = new Date(now.getFullYear(), now.getMonth() + m, 15);
+      const r = getJuRasi(probe);
+      if (r !== curJuRasi) {
+        const juMsg = `குரு பெயர்ச்சி (${RASI_NAMES[r]}): ~${formatMonthYearTamil(probe)}`;
+        lines.push(`Next Jupiter (Guru) Transit: ${juMsg}`);
+        if (!shortSummary) shortSummary = juMsg;
+        break;
+      }
+    }
+  } catch (_) {}
+
+  return { lines, shortSummary };
 }
 
 function formatDeepChatReply(profile, topic, ctx) {
@@ -382,6 +436,9 @@ function formatDeepChatReply(profile, topic, ctx) {
   }
 
   const remedy = REMEDY_BY_LORD[ctx.alpLordName] || REMEDY_BY_LORD['குரு'];
+  if (ctx.timing?.shortSummary) {
+    reply += `\n🗓️ **மாற்றம் ஏற்படும் காலம் (தோராயமாக):** ${ctx.timing.shortSummary} வாக்கில் சூழ்நிலைகளில் மாற்றம் தெரியத் தொடங்கும்.\n`;
+  }
   reply += `\n🪔 **வழிபாடு & தீர்வு:** ${remedy}\n`;
 
   if (topic.ctaType === 'class') {
@@ -400,25 +457,29 @@ async function callGeminiIfAvailable(profile, question, topic, ctx, grahas, fall
 
   const grahaSummary = grahas.map((g) => {
     const flags = [];
-    if (g.dignity === 'exalted' || g.dignity === 'own') flags.push('சாதகமான ராசி நிலை');
-    else if (g.dignity === 'debilitated') flags.push('சவாலான ராசி நிலை');
+    if (g.dignity === 'exalted' || g.dignity === 'own') flags.push('நல்ல பலம் தரும் ராசி நிலை');
+    else if (g.dignity === 'debilitated') flags.push('உணர்வுரீதியான அழுத்தம் தரும் ராசி நிலை');
     if (g.isCombust) flags.push('சூரியனுடன் மிக நெருக்கமான நிலை');
-    if (g.inDusthana) flags.push(`ALP ${g.houseFromAlp}-ஆம் பாவம் (சவால் தரும் பாவ அமைப்பு)`);
+    if (g.inDusthana) flags.push(`ALP ${g.houseFromAlp}-ஆம் பாவ அமைப்பு (தாமதம் அல்லது மாற்றம் தரும் பாவம்)`);
     const flagStr = flags.length ? ` [${flags.join(', ')}]` : '';
     return `${g.tamil}: ${g.rasiName} (ALP ${g.houseFromAlp}-ல், ஜென்மம் ${g.houseFromJanma}-ல்)${flagStr}`;
   }).join('\n');
   const afflictionText = ctx.afflictions && ctx.afflictions.length > 0
-    ? `\nKey Chart Challenges / Afflictions (MUST BE STATED HONESTLY):\n- ${ctx.afflictions.join('\n- ')}\n`
+    ? `\nKey Chart Friction Points (MUST BE STATED HONESTLY):\n- ${ctx.afflictions.join('\n- ')}\n`
+    : '';
+  const timingText = ctx.timing?.lines?.length
+    ? `\nCalculated Approximate Timing Milestones (for mentioning when changes occur):\n- ${ctx.timing.lines.join('\n- ')}\n`
     : '';
   const ruleText = ctx.sections.map((s) => `[${s.source}]\n- ${s.points.join('\n- ')}`).join('\n\n');
 
   const systemPrompt = `You are ALP ASTRA AI, an expert Akshaya Lagna Paddati (ALP) astrologer trained by Dr. S. Pothuvudaimoorthy Ayya.
 Rules:
-1. Respond directly in clear, natural, error-free Tamil (no typos or broken characters) like a seasoned ALP astrologer on WhatsApp. Do NOT repeat "வணக்கம்" or "சுபமஸ்து". Do NOT use the phrase "ஆழமான பலன்" or the word "ஆழமான". NEVER use "மேடம்" (Madam) or "சார்" (Sir) — use only the client's name (e.g. ${profile.name || 'ஜாதகர்'}) if needed, or address respectfully without Madam/Sir.
-2. STRICTLY PURE ALP TERMINOLOGY: NEVER use traditional astrology terms: "உச்சம்", "நீசம்", "ஆட்சி", "அஸ்தங்கம்", "மறைவு", or "பலமாக". Express planetary influences purely using ALP house positions and plain Tamil (e.g. "ALP 12-ஆம் பாவத்தில் சனி", "விருச்சிக ராசியில் சந்திரன் சூரியனுடன் நெருக்கமாக இருப்பதால்", "சவாலான ராசி நிலை").
-3. TELL THE TRUTH AS IT IS ("உள்ளதை உள்ளபடி சொல்லவும்"): Do NOT sugarcoat or falsely claim everything is great when the chart shows challenges! If a relevant planet has a challenging placement (such as being in a challenging sign, close to the Sun, or a house lord/karaka in ALP 6/8/12), you MUST clearly and honestly explain the friction, misunderstandings (மனஸ்தாபம் / கருத்து வேறுபாடு), emotional distance, or obstacles shown by the chart.
-4. POLISHED & NON-SCARY TONE ("பயமுறுத்தாமல் பக்குவமாக"): State negative/challenging findings with dignity, empathy, and calm objectivity — NEVER use fatalistic, harsh, or frightening words. Always end with constructive guidance ("விதியை மதியால் வெல்லலாம்") and a practical remedy.
-5. Always cite 1-2 specific ALP planetary placements from the user's real chart below. Keep it concise (under 220 words).`;
+1. Respond directly in clear, natural, error-free Tamil (no typos or Malayalam/mixed characters) like a seasoned ALP astrologer on WhatsApp. Do NOT repeat "வணக்கம்" or "சுபமஸ்து". Do NOT use the phrase "ஆழமான பலன்" or the word "ஆழமான". NEVER use "மேடம்" (Madam) or "சார்" (Sir) — use only the client's name (e.g. ${profile.name || 'ஜாதகர்'}) if needed, or address respectfully without Madam/Sir.
+2. STRICTLY PURE ALP TERMINOLOGY: NEVER use traditional astrology terms: "உச்சம்", "நீசம்", "ஆட்சி", "அஸ்தங்கம்", "மறைவு", "பலமாக", and NEVER use the phrases "சவால் தரும் பாவ அமைப்பு", "சவாலான ராசி நிலை", or the words "சவால்" / "சவாலான". Express planetary influences naturally using ALP house positions and plain Tamil (e.g. "ALP 12-ஆம் பாவத்தில் சனி", "விருச்சிக ராசியில் சந்திரன் சூரியனுடன் மிக நெருக்கமாக இருப்பதால்").
+3. TELL THE TRUTH AS IT IS ("உள்ளதை உள்ளபடி சொல்லவும்"): Do NOT sugarcoat or falsely claim everything is great when the chart shows friction! If a relevant planet is in a sensitive/pressured placement (e.g., close to the Sun, or a house lord/karaka in ALP 6/8/12), you MUST clearly and honestly explain the friction, misunderstandings (மனஸ்தாபம் / கருத்து வேறுபாடு), emotional distance, or delays shown by the chart.
+4. POLISHED & NON-SCARY TONE ("பயமுறுத்தாமல் பக்குவமாக"): State negative/difficult findings with dignity, empathy, and calm objectivity — NEVER use fatalistic, harsh, or frightening words. Always end with constructive guidance ("விதியை மதியால் வெல்லலாம்") and a practical remedy.
+5. APPROXIMATE TIMING (MONTH/YEAR): Whenever your prediction mentions an upcoming change, improvement, or shift in circumstances, ALWAYS state an approximate timeframe (month and year in Tamil, e.g., "2027 மே மாத வாக்கில்") using the Calculated Approximate Timing Milestones below.
+6. Always cite 1-2 specific ALP planetary placements from the user's real chart below. Keep it concise (under 230 words).`;
 
   const userPrompt = `Client: ${profile.name} (${profile.gender}, Age ${profile.ageYears}y)
 Janma Lagna: ${profile.janmaLagnaName}
@@ -426,7 +487,7 @@ Current ALP Lagna: ${profile.alpRasiName} (${profile.alpNakName} Pada ${profile.
 
 Real 9-Planet Positions (Lahiri Sidereal):
 ${grahaSummary}
-${afflictionText}
+${afflictionText}${timingText}
 Question (${topic.label}): ${question}
 
 Authentic ALP Rules for this chart:
@@ -509,6 +570,7 @@ const server = http.createServer(async (req, res) => {
       const grahas = computeGrahaPlacements(profile.birthIso, alpIdx, janmaIdx);
       const topic = detectTopic(question);
       const ctx = buildDeepRuleContext(profile, topic, grahas);
+      ctx.timing = computeAlpTimingContext(profile);
       const fallbackReply = formatDeepChatReply(profile, topic, ctx);
       const result = await callGeminiIfAvailable(profile, question, topic, ctx, grahas, fallbackReply);
 
