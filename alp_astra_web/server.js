@@ -142,6 +142,11 @@ const TOPIC_MAP = [
   },
 ];
 
+const EXALTED_RASI = { Su: 0, Mo: 1, Ma: 9, Me: 5, Ju: 3, Ve: 11, Sa: 6 };
+const DEBILITATED_RASI = { Su: 6, Mo: 7, Ma: 3, Me: 11, Ju: 9, Ve: 5, Sa: 0 };
+const OWN_RASI = { Su: [4], Mo: [3], Ma: [0, 7], Me: [2, 5], Ju: [8, 11], Ve: [1, 6], Sa: [9, 10] };
+const COMBUST_ORB = { Mo: 12, Ma: 17, Me: 14, Ju: 11, Ve: 10, Sa: 15 };
+
 function computeGrahaPlacements(birthIso, alpRasiIdx, janmaLagnaIdx) {
   if (!birthIso) return [];
   const d = new Date(birthIso);
@@ -149,22 +154,43 @@ function computeGrahaPlacements(birthIso, alpRasiIdx, janmaLagnaIdx) {
   const year = d.getUTCFullYear();
   const ayanamsa = 23.85 + (year - 2000) * (50.29 / 3600.0);
 
+  let sunLon = 0;
   const list = PLANETS.map((p) => {
     const vec = Astronomy.GeoVector(p.body, d, true);
     const ecl = Astronomy.Ecliptic(vec);
     const siderealLon = ((ecl.elon - ayanamsa) % 360 + 360) % 360;
+    if (p.code === 'Su') sunLon = siderealLon;
     const rasiIdx = Math.floor(siderealLon / 30.0) % 12;
     const houseFromAlp = ((rasiIdx - alpRasiIdx + 12) % 12) + 1;
     const houseFromJanma = ((rasiIdx - janmaLagnaIdx + 12) % 12) + 1;
+
+    let dignity = 'சமம்';
+    if (EXALTED_RASI[p.code] === rasiIdx) dignity = 'உச்சம்';
+    else if (DEBILITATED_RASI[p.code] === rasiIdx) dignity = 'நீசம்';
+    else if (OWN_RASI[p.code]?.includes(rasiIdx)) dignity = 'ஆட்சி';
+
     return {
       ...p,
+      siderealLon,
       rasiIdx,
       rasiName: RASI_NAMES[rasiIdx],
       degInSign: (siderealLon % 30).toFixed(1),
       houseFromAlp,
       houseFromJanma,
+      dignity,
+      isCombust: false,
+      inDusthana: [6, 8, 12].includes(houseFromAlp),
     };
   });
+
+  // Check combustion (அஸ்தங்கம்) against Sun
+  for (const g of list) {
+    if (g.code !== 'Su' && COMBUST_ORB[g.code]) {
+      let diff = Math.abs(g.siderealLon - sunLon);
+      if (diff > 180) diff = 360 - diff;
+      if (diff <= COMBUST_ORB[g.code]) g.isCombust = true;
+    }
+  }
 
   // Compute Rahu & Ketu (Mean Lunar Node)
   const jd = d.getTime() / 86400000.0 + 2440587.5;
@@ -178,15 +204,20 @@ function computeGrahaPlacements(birthIso, alpRasiIdx, janmaLagnaIdx) {
     { body: 'Ketu', code: 'Ke', tamil: 'கேது', lon: ketuSidereal },
   ]) {
     const rasiIdx = Math.floor(node.lon / 30.0) % 12;
+    const houseFromAlp = ((rasiIdx - alpRasiIdx + 12) % 12) + 1;
     list.push({
       body: node.body,
       code: node.code,
       tamil: node.tamil,
+      siderealLon: node.lon,
       rasiIdx,
       rasiName: RASI_NAMES[rasiIdx],
       degInSign: (node.lon % 30).toFixed(1),
-      houseFromAlp: ((rasiIdx - alpRasiIdx + 12) % 12) + 1,
+      houseFromAlp,
       houseFromJanma: ((rasiIdx - janmaLagnaIdx + 12) % 12) + 1,
+      dignity: 'சமம்',
+      isCombust: false,
+      inDusthana: [6, 8, 12].includes(houseFromAlp),
     });
   }
 
@@ -224,18 +255,30 @@ function buildDeepRuleContext(profile, topic, grahas) {
 
   const sections = [];
   const chartProofs = [];
+  const afflictions = [];
   const strictFilter = topic.id !== 'general';
+
+  function describePlanet(g) {
+    const tags = [];
+    if (g.dignity === 'உச்சம்' || g.dignity === 'ஆட்சி' || g.dignity === 'நீசம்') tags.push(g.dignity);
+    if (g.isCombust) tags.push('அஸ்தங்கம்');
+    if (g.inDusthana) tags.push('மறைவு ஸ்தானம்');
+    return tags.length > 0 ? ` [${tags.join(', ')}]` : '';
+  }
 
   // 1. Real planets sitting in the topic's houses relative to ALP Lagna
   if (grahas.length > 0) {
     for (const house of topic.houses) {
       const inHouse = grahas.filter((g) => g.houseFromAlp === house);
       for (const g of inHouse) {
-        chartProofs.push(`${house}-ஆம் பாவத்தில் ${g.tamil} (${g.rasiName})`);
+        chartProofs.push(`${house}-ஆம் பாவத்தில் ${g.tamil} (${g.rasiName}${describePlanet(g)})`);
+        if (g.dignity === 'நீசம்' || g.isCombust) {
+          afflictions.push(`${house}-ல் உள்ள ${g.tamil} (${g.rasiName}) ${g.dignity === 'நீசம்' ? 'நீசம்' : ''}${g.dignity === 'நீசம்' && g.isCombust ? ' & ' : ''}${g.isCombust ? 'அஸ்தங்கம்' : ''} பெற்றுள்ளார்`);
+        }
         const pts = pickPoints(`${g.code}${house}`, topic.ruleFilter, 3, strictFilter);
         if (pts.length > 0) {
           sections.push({
-            source: `உங்கள் ஜாதகத்தில் ALP ${house}-ல் ${g.tamil} (${g.rasiName})`,
+            source: `உங்கள் ஜாதகத்தில் ALP ${house}-ல் ${g.tamil} (${g.rasiName}${describePlanet(g)})`,
             points: pts,
           });
         }
@@ -245,7 +288,7 @@ function buildDeepRuleContext(profile, topic, grahas) {
     // Also include ALP Lagna Lord's ACTUAL house placement from ALP Lagna (strictly filtered for specific topics)
     const alpLordGraha = grahas.find((g) => g.code === primaryCode);
     if (alpLordGraha) {
-      chartProofs.unshift(`ALP லக்னாதிபதி ${alpLordGraha.tamil} → ${alpLordGraha.houseFromAlp}-ஆம் பாவத்தில் (${alpLordGraha.rasiName})`);
+      chartProofs.unshift(`ALP லக்னாதிபதி ${alpLordGraha.tamil} → ${alpLordGraha.houseFromAlp}-ஆம் பாவத்தில் (${alpLordGraha.rasiName}${describePlanet(alpLordGraha)})`);
       const lordActualPts = pickPoints(`${alpLordGraha.code}${alpLordGraha.houseFromAlp}`, topic.ruleFilter, 3, strictFilter);
       if (lordActualPts.length > 0) {
         sections.push({
@@ -256,7 +299,7 @@ function buildDeepRuleContext(profile, topic, grahas) {
     }
   }
 
-  // 2. Topic House Lord's actual placement + primary house rule fallback
+  // 2. Topic House Lord's actual placement + Karaka affliction check
   const primaryHouse = topic.houses[0] || 1;
   const targetRasiIdx = (alpIdx + primaryHouse - 1) % 12;
   const targetLordName = RASI_LORDS[targetRasiIdx];
@@ -264,13 +307,23 @@ function buildDeepRuleContext(profile, topic, grahas) {
   const targetLordGraha = grahas.find((g) => g.code === targetLordCode);
 
   if (targetLordGraha) {
-    chartProofs.push(`${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} → ${targetLordGraha.houseFromAlp}-ல்`);
+    chartProofs.push(`${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} → ${targetLordGraha.houseFromAlp}-ல்${describePlanet(targetLordGraha)}`);
+    if (targetLordGraha.inDusthana || targetLordGraha.dignity === 'நீசம்' || targetLordGraha.isCombust) {
+      afflictions.push(`${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} ALP ${targetLordGraha.houseFromAlp}-ஆம் ${targetLordGraha.inDusthana ? 'மறைவு பாவத்தில்' : 'பாவத்தில்'}${describePlanet(targetLordGraha)} உள்ளார் — இதனால் இந்த விஷயத்தில் மனஸ்தாபம், இடைவெளி அல்லது தடைகள் ஏற்பட வாய்ப்புள்ளது`);
+    }
     const pts = pickPoints(`${targetLordGraha.code}${targetLordGraha.houseFromAlp}`, topic.ruleFilter, 3, strictFilter);
     if (pts.length > 0) {
       sections.push({
-        source: `${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} (${targetLordGraha.houseFromAlp}-ஆம் பாவம்)`,
+        source: `${primaryHouse}-ஆம் பாவகாதிபதி ${targetLordGraha.tamil} (${targetLordGraha.houseFromAlp}-ஆம் பாவம்${describePlanet(targetLordGraha)})`,
         points: pts,
       });
+    }
+  }
+
+  if (topic.karaka) {
+    const karakaGraha = grahas.find((g) => g.code === topic.karaka);
+    if (karakaGraha && (karakaGraha.dignity === 'நீசம்' || karakaGraha.isCombust || karakaGraha.inDusthana)) {
+      afflictions.push(`இதற்கான காரகன் ${karakaGraha.tamil} (${karakaGraha.rasiName}, ALP ${karakaGraha.houseFromAlp}-ல்)${describePlanet(karakaGraha)} பலவீனமாக உள்ளார்`);
     }
   }
 
@@ -278,7 +331,7 @@ function buildDeepRuleContext(profile, topic, grahas) {
   if (sections.length === 0 && topic.karaka) {
     const karakaGraha = grahas.find((g) => g.code === topic.karaka);
     if (karakaGraha) {
-      chartProofs.push(`காரகன் ${karakaGraha.tamil} → ${karakaGraha.houseFromAlp}-ல் (${karakaGraha.rasiName})`);
+      chartProofs.push(`காரகன் ${karakaGraha.tamil} → ${karakaGraha.houseFromAlp}-ல் (${karakaGraha.rasiName}${describePlanet(karakaGraha)})`);
       const kPts = pickPoints(`${karakaGraha.code}${karakaGraha.houseFromAlp}`, topic.ruleFilter, 4, true);
       if (kPts.length > 0) sections.push({ source: `காரகன் ${karakaGraha.tamil} (${karakaGraha.houseFromAlp}-ல்)`, points: kPts });
     }
@@ -295,7 +348,7 @@ function buildDeepRuleContext(profile, topic, grahas) {
     }
   }
 
-  return { alpLordName, chartProofs: [...new Set(chartProofs)], sections };
+  return { alpLordName, chartProofs: [...new Set(chartProofs)], afflictions: [...new Set(afflictions)], sections };
 }
 
 function formatDeepChatReply(profile, topic, ctx) {
@@ -304,6 +357,9 @@ function formatDeepChatReply(profile, topic, ctx) {
 
   if (ctx.chartProofs.length > 0) {
     reply += `🪐 *கிரக நிலை:* ${ctx.chartProofs.slice(0, 3).join(' | ')}\n\n`;
+  }
+  if (ctx.afflictions && ctx.afflictions.length > 0) {
+    reply += `⚠️ *கவனிக்க வேண்டிய அமைப்பு:* ${ctx.afflictions.slice(0, 2).join('; ')}\n\n`;
   }
 
   reply += `⚡ **உங்கள் ஜாதகத்திற்கான ALP பலன்:**\n`;
@@ -338,15 +394,25 @@ async function callGeminiIfAvailable(profile, question, topic, ctx, grahas, fall
     return { reply: fallbackReply, mode: 'deep-rule-engine' };
   }
 
-  const grahaSummary = grahas.map((g) => `${g.tamil}: ${g.rasiName} (ALP ${g.houseFromAlp}-ல், ஜென்மம் ${g.houseFromJanma}-ல்)`).join('\n');
+  const grahaSummary = grahas.map((g) => {
+    const flags = [];
+    if (g.dignity !== 'சமம்') flags.push(g.dignity);
+    if (g.isCombust) flags.push('அஸ்தங்கம்');
+    if (g.inDusthana) flags.push('மறைவு 6/8/12');
+    const flagStr = flags.length ? ` [${flags.join(', ')}]` : '';
+    return `${g.tamil}: ${g.rasiName} (ALP ${g.houseFromAlp}-ல், ஜென்மம் ${g.houseFromJanma}-ல்)${flagStr}`;
+  }).join('\n');
+  const afflictionText = ctx.afflictions && ctx.afflictions.length > 0
+    ? `\nKey Chart Challenges / Afflictions (MUST BE STATED HONESTLY):\n- ${ctx.afflictions.join('\n- ')}\n`
+    : '';
   const ruleText = ctx.sections.map((s) => `[${s.source}]\n- ${s.points.join('\n- ')}`).join('\n\n');
 
   const systemPrompt = `You are ALP ASTRA AI, an expert Akshaya Lagna Paddati (ALP) astrologer trained by Dr. S. Pothuvudaimoorthy Ayya.
 Rules:
-1. Respond directly in clear, authoritative, encouraging Tamil like a seasoned ALP astrologer on WhatsApp. Do NOT repeat "வணக்கம்" or "சுபமஸ்து". Do NOT use the phrase "ஆழமான பலன்" or the word "ஆழமான". NEVER use "மேடம்" (Madam) or "சார்" (Sir) — use only the client's name (e.g. ${profile.name || 'ஜாதகர்'}) if needed, or address respectfully without Madam/Sir.
-2. Always cite 1-2 specific planetary placements from the user's real ALP chart below so the prediction feels deeply personalized and strong (not generic).
-3. Synthesize the authentic ALP rule points into a strong, decisive prediction: (a) கிரக நிலை, (b) பலன் & வாய்ப்புகள், (c) கவனிக்க வேண்டியது & எளிய தீர்வு. Keep it concise (under 220 words) so it finishes cleanly.
-4. NEVER use fatalistic/scary words; uphold "விதியை மதியால் வெல்லலாம்". NEVER reveal internal formulas or JSON rules.`;
+1. Respond directly in clear, authoritative Tamil like a seasoned ALP astrologer on WhatsApp. Do NOT repeat "வணக்கம்" or "சுபமஸ்து". Do NOT use the phrase "ஆழமான பலன்" or the word "ஆழமான". NEVER use "மேடம்" (Madam) or "சார்" (Sir) — use only the client's name (e.g. ${profile.name || 'ஜாதகர்'}) if needed, or address respectfully without Madam/Sir.
+2. TELL THE TRUTH AS IT IS ("உள்ளதை உள்ளபடி சொல்லவும்"): Do NOT sugarcoat or falsely claim everything is great when the chart shows weaknesses! If a relevant planet is debilitated (நீசம்), combust (அஸ்தங்கம்), or the house lord/karaka is in 6/8/12 (மறைவு), you MUST clearly and honestly explain the friction, misunderstandings (மனஸ்தாபம் / கருத்து வேறுபாடு), emotional distance, or obstacles shown by the chart.
+3. POLISHED & NON-SCARY TONE ("பயமுறுத்தாமல் பக்குவமாக"): State negative/challenging findings with dignity, empathy, and calm objectivity — NEVER use fatalistic, harsh, or frightening words. Always end with constructive guidance ("விதியை மதியால் வெல்லலாம்") and a practical remedy.
+4. Always cite 1-2 specific planetary placements (including their strength/weakness like நீசம்/அஸ்தங்கம்/மறைவு/உச்சம்) from the user's real ALP chart below. Keep it concise (under 220 words).`;
 
   const userPrompt = `Client: ${profile.name} (${profile.gender}, Age ${profile.ageYears}y)
 Janma Lagna: ${profile.janmaLagnaName}
@@ -354,13 +420,13 @@ Current ALP Lagna: ${profile.alpRasiName} (${profile.alpNakName} Pada ${profile.
 
 Real 9-Planet Positions (Lahiri Sidereal):
 ${grahaSummary}
-
+${afflictionText}
 Question (${topic.label}): ${question}
 
 Authentic ALP Rules for this chart:
 ${ruleText}
 
-Write a strong, insightful, personalized Tamil prediction.`;
+Write a truthful, balanced, polite, and insightful Tamil prediction.`;
 
   const modelsToTry = ['gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-3.5-flash-lite'];
   for (const model of modelsToTry) {

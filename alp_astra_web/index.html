@@ -236,7 +236,14 @@
       'coimbatore': { lat: 11.01, lon: 76.95 }, 'கோவை': { lat: 11.01, lon: 76.95 },
       'trichy': { lat: 10.79, lon: 78.70 }, 'திருச்சி': { lat: 10.79, lon: 78.70 },
       'salem': { lat: 11.66, lon: 78.14 }, 'சேலம்': { lat: 11.66, lon: 78.14 },
-      'thanjavur': { lat: 10.78, lon: 79.13 }, 'தஞ்சாவூர்': { lat: 10.78, lon: 79.13 }
+      'thanjavur': { lat: 10.78, lon: 79.13 }, 'தஞ்சாவூர்': { lat: 10.78, lon: 79.13 },
+      'coondapoor': { lat: 13.62, lon: 74.69 }, 'kundapura': { lat: 13.62, lon: 74.69 },
+      'udupi': { lat: 13.34, lon: 74.74 }, 'udipi': { lat: 13.34, lon: 74.74 },
+      'mangalore': { lat: 12.91, lon: 74.86 }, 'bengaluru': { lat: 12.97, lon: 77.59 },
+      'bangalore': { lat: 12.97, lon: 77.59 }, 'mysore': { lat: 12.30, lon: 76.64 },
+      'hyderabad': { lat: 17.39, lon: 78.49 }, 'kochi': { lat: 9.93, lon: 76.27 },
+      'mumbai': { lat: 19.08, lon: 72.88 }, 'delhi': { lat: 28.61, lon: 77.21 },
+      'singapore': { lat: 1.35, lon: 103.82 }, 'dubai': { lat: 25.20, lon: 55.27 }
     };
 
     function selectGender(g) {
@@ -282,8 +289,22 @@
 
     function pickCity(name) { document.getElementById('city').value = name; }
 
-    function resolveCityCoords(cityName) {
-      return cityGeo[cityName.toLowerCase().trim()] || { lat: 10.8, lon: 79.0 };
+    async function resolveCityCoords(cityName) {
+      const key = cityName.toLowerCase().trim();
+      for (const k of Object.keys(cityGeo)) {
+        if (key === k || key.includes(k)) return cityGeo[k];
+      }
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 2500);
+        const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(cityName)}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+        if (r.ok) {
+          const arr = await r.json();
+          if (arr && arr[0]) return { lat: parseFloat(arr[0].lat), lon: parseFloat(arr[0].lon) };
+        }
+      } catch (_) {}
+      return { lat: 10.8, lon: 79.0 };
     }
 
     function calculateNirayanaLagna(birthDate, lat, lon) {
@@ -325,7 +346,7 @@
       card.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function startAlpChat() {
+    async function startAlpChat() {
       const name = document.getElementById('clientName').value.trim() || 'ஜாதகர்';
       const gender = document.getElementById('gender').value;
       const city = document.getElementById('city').value.trim() || 'திருவாரூர்';
@@ -356,7 +377,7 @@
       if (now.getDate() < birthDate.getDate()) ageMonths--;
       if (ageMonths < 0) { ageYears--; ageMonths += 12; }
 
-      const coords = resolveCityCoords(city);
+      const coords = await resolveCityCoords(city);
       const janmaLagnaLon = calculateNirayanaLagna(birthDate, coords.lat, coords.lon);
       const janmaLagnaIdx = Math.floor(janmaLagnaLon / 30.0) % 12;
       const janmaLagnaName = rasiNames[janmaLagnaIdx];
